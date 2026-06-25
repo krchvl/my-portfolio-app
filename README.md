@@ -1,73 +1,273 @@
-# React + TypeScript + Vite
+# Мой Портфель
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> Современное веб-приложение для управления инвестиционным портфелем, построенное с использованием React, TypeScript и Feature-Sliced Design.
 
-Currently, two official plugins are available:
+![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
+![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## О проекте
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Мой Портфель** — демонстрационный frontend-проект, моделирующий работу современной инвестиционной платформы.
 
-## Expanding the ESLint configuration
+Идея проекта возникла из интереса к финансовым инструментам и желания разобраться в том, как организовать сложные UI-интерфейсы с большим объёмом данных и финансовых операций.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Основная цель проекта помимо реализации продукта заключается в том, чтобы показать полный цикл разработки приложения: от проектирования архитектуры до реализации пользовательских сценариев, организации качества кода и сопровождения проекта.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Проект разрабатывается поэтапно, небольшими спринтами, с использованием практик, применяемых в коммерческой разработке:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- модульная архитектура;
+- строгая типизация;
+- единый стиль кода;
+- автоматическая проверка качества;
+- работа через Git Flow;
+- постепенное развитие функциональности.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+---
+
+# Цели проекта
+
+Проект преследует несколько целей.
+
+## Продуктовые
+
+Создать удобный инструмент для управления инвестиционным портфелем, который позволит пользователю:
+
+- анализировать структуру капитала;
+- отслеживать стоимость портфеля;
+- просматривать историю операций;
+- моделировать покупку и продажу активов;
+- контролировать баланс счетов;
+- безопасно выполнять финансовые операции.
+
+---
+
+## Технические
+
+Во время разработки особое внимание уделяется следующим аспектам:
+
+- проектирование масштабируемой frontend-архитектуры;
+- применение современных практик React-разработки;
+- строгая типизация приложения;
+- разделение бизнес-логики и пользовательского интерфейса;
+- организация качественного процесса разработки;
+- использование инструментов автоматической проверки кода.
+
+---
+
+## Данные в проекте
+
+На текущем этапе backend отсутствует, поэтому все данные в приложении моделируются на стороне клиента.
+
+Для этого используются:
+
+- наборы заранее подготовленных mock-данных для портфеля и активов;
+- генерация транзакций и истории операций через фабрики данных;
+- имитация изменения цен активов (обновление по таймеру).
+
+Такой подход позволяет:
+
+- не зависеть от внешнего API на ранней стадии;
+- стабильно разрабатывать UI и бизнес-логику;
+- заранее продумать структуру данных под будущий backend.
+
+# Что демонстрирует проект
+
+Данный проект создаётся как демонстрация навыков разработки современных frontend-приложений.
+
+Планируется использование следующих технологий и подходов:
+
+- React
+- TypeScript
+- Feature-Sliced Design
+- Redux Toolkit
+- RTK Query
+- React Hook Form
+- Zod
+- Tailwind CSS
+- Recharts
+- Git Flow
+- Husky
+- lint-staged
+- GitHub Actions
+- Vitest
+- Playwright
+
+---
+
+# Планируемый функционал
+
+После завершения разработки приложение будет включать следующие возможности.
+
+## Инвестиционный дашборд
+
+- отображение общей стоимости портфеля;
+- изменение стоимости активов;
+- аналитика распределения капитала;
+- круговая диаграмма структуры портфеля;
+- график изменения стоимости;
+- переключение временных интервалов.
+
+---
+
+## Управление портфелем
+
+- просмотр приобретённых активов;
+- покупка активов;
+- продажа активов;
+- расчёт комиссии;
+- автоматическое обновление стоимости портфеля.
+
+---
+
+## История операций
+
+- журнал операций;
+- фильтрация;
+- поиск;
+- отображение статусов операций;
+- детализация каждой транзакции.
+
+---
+
+## Работа со счетами
+
+- отображение баланса;
+- пополнение;
+- перевод средств;
+- вывод средств;
+- проверка доступного остатка.
+
+---
+
+## Безопасность
+
+- валидация банковских карт;
+- проверка по алгоритму Луна;
+- автоматическое определение платёжной системы;
+- подтверждение крупных операций через OTP;
+- ограничение операций сверх установленного лимита.
+
+---
+
+# Архитектура проекта
+
+Проект строится с использованием **Feature-Sliced Design (FSD)**.
+
+Каждый слой отвечает только за собственную область ответственности и имеет строго определённые зависимости.
+
+Подобная организация позволяет значительно упростить сопровождение проекта по мере роста кодовой базы.
+
+----
+
+# Качество кода
+
+Проект использует современные инструменты контроля качества.
+
+На текущем этапе настроены:
+
+* ESLint;
+* Prettier;
+* Husky;
+* GitHub Actions;
+* TypeScript Strict Mode.
+
+Каждый Pull Request автоматически проходит проверки:
+
+* форматирование кода;
+* анализ ESLint;
+* проверку TypeScript;
+* production-сборку проекта.
+
+Это позволяет обнаруживать большинство ошибок ещё до объединения изменений в основную ветку.
+
+---
+
+# Roadmap
+
+## Sprint 1 — Инфраструктура
+
+* [x] Инициализация проекта
+* [x] Настройка TypeScript
+* [x] Настройка ESLint
+* [x] Настройка Prettier
+* [x] Настройка Husky
+* [x] Настройка GitHub Actions
+* [x] Подготовка архитектуры проекта
+* [ ] Базовая структура FSD
+
+---
+
+## Sprint 2 — Dashboard
+
+* [ ] Главный экран
+* [ ] Виджет баланса
+* [ ] График стоимости портфеля
+* [ ] Диаграмма распределения активов
+* [ ] Адаптивная верстка
+
+---
+
+## Sprint 3 — Управление активами
+
+* [ ] Покупка активов
+* [ ] Продажа активов
+* [ ] История операций
+* [ ] Работа с API
+
+---
+
+## Sprint 4 — Финансовые операции
+
+* [ ] Пополнение счёта
+* [ ] Переводы
+* [ ] Валидация карт
+* [ ] OTP-подтверждение
+
+---
+
+## Sprint 5 — Завершение проекта
+
+* [ ] Unit-тесты
+* [ ] E2E тесты
+* [ ] Оптимизация производительности
+* [ ] Документация
+* [ ] Заключительные изменения
+
+---
+
+# Запуск проекта
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
+# Доступные команды
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+| Команда              | Назначение                                  |
+| -------------------- | ------------------------------------------- |
+| npm run dev          | Запуск dev-сервера                          |
+| npm run build        | Production-сборка                           |
+| npm run preview      | Предпросмотр production-сборки              |
+| npm run lint         | Проверка ESLint                             |
+| npm run lint:fix     | Автоматическое исправление замечаний ESLint |
+| npm run format       | Форматирование проекта                      |
+| npm run format:check | Проверка форматирования                     |
+| npm run typecheck    | Проверка TypeScript                         |
+| npm run check        | Комплексная проверка качества кода          |
+
+---
+
+# Текущее состояние
+
+На данный момент завершён первый этап разработки.
+
+Подготовлена инфраструктура проекта, настроены инструменты контроля качества, автоматизирован процесс проверки кода и сформирована архитектурная основа для дальнейшей реализации функциональности.
+
+Следующим этапом станет разработка пользовательского интерфейса, построение инвестиционного дашборда и подключение бизнес-логики.
