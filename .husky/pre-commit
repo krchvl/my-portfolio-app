@@ -1,0 +1,9 @@
+set -e
+
+echo "Running pre-commit validation..."
+
+npm run typecheck
+
+npx lint-staged
+
+echo "Ready to commit!"
