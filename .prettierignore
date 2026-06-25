@@ -1,0 +1,17 @@
+node_modules
+dist
+.pages
+.github
+
+.DS_Store
+Thumbs.db
+
+.vscode/
+
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+*.log
+
+.env
+.env.*
