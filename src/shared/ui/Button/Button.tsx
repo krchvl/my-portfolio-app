@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentPropsWithRef, type ReactNode } from 'react';
+import { forwardRef, type ComponentPropsWithRef } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import cn from '@/shared/lib/clsx';
 
@@ -27,16 +27,12 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends ComponentPropsWithRef<'button'>, VariantProps<typeof buttonVariants> {
-  children: ReactNode;
-}
+  extends ComponentPropsWithRef<'button'>, VariantProps<typeof buttonVariants> {}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, children, ...props }, ref) => {
+  ({ className, variant, size, ...props }, ref) => {
     return (
-      <button ref={ref} className={cn(buttonVariants({ variant, size, className }))} {...props}>
-        {children}
-      </button>
+      <button ref={ref} className={cn(buttonVariants({ variant, size, className }))} {...props} />
     );
   },
 );
