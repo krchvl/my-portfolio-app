@@ -26,7 +26,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
 
           <h3 className="text-foreground mb-1 text-base font-semibold">{title}</h3>
 
-          {description && <p className="text-foreground-muted mb-4 text-sm">{description}</p>}
+          {description && <p className="text-foreground-secondary mb-4 text-sm">{description}</p>}
 
           {action && <div className="flex w-full justify-center">{action}</div>}
         </div>
