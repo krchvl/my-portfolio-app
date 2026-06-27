@@ -13,6 +13,7 @@ const buttonVariants = cva(
         secondary:
           'bg-transparent border border-border text-foreground shadow-sm hover:bg-surface-secondary hover:border-border-hover',
         transparent: 'bg-transparent text-foreground hover:bg-surface-secondary',
+        danger: 'bg-danger text-danger-foreground shadow-sm hover:bg-danger/90 active:bg-danger/80',
       },
       size: {
         sm: 'rounded-ui-sm px-3 py-1.5 text-caption min-h-8',
