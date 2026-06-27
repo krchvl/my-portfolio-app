@@ -8,9 +8,7 @@ const mockAssetDistribution: AssetGroup[] = [
   { category: 'currency', title: 'Валюта', value: 90827, percent: 7.3 },
 ];
 
-export const fetchPortfolioHistory = async (
-  period: ChartPeriod,
-): Promise<HistoricalPricePoint[]> => {
+export async function fetchPortfolioHistory(period: ChartPeriod): Promise<HistoricalPricePoint[]> {
   await delay(400);
 
   switch (period) {
@@ -54,9 +52,9 @@ export const fetchPortfolioHistory = async (
     default:
       return [];
   }
-};
+}
 
-export const fetchAssetDistribution = async (): Promise<AssetGroup[]> => {
+export async function fetchAssetDistribution(): Promise<AssetGroup[]> {
   await delay(300);
   return mockAssetDistribution;
-};
+}
