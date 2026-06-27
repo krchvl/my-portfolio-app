@@ -24,7 +24,7 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
           }
         }}
         className={cn(
-          'group text-foreground flex w-fit cursor-pointer items-center gap-3 text-sm font-medium transition-colors outline-none select-none',
+          'group text-data flex w-fit cursor-pointer items-center gap-3 transition-colors outline-none select-none',
           className,
         )}
         {...props}
@@ -54,7 +54,7 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
         </div>
 
         {children && (
-          <span className="text-foreground group-hover:text-foreground/80 transition-colors">
+          <span className="text-data group-hover:text-foreground/80 transition-colors">
             {children}
           </span>
         )}

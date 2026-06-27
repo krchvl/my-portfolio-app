@@ -3,17 +3,17 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import cn from '@/shared/lib/clsx';
 
 const avatarVariants = cva(
-  'bg-muted text-foreground-secondary relative flex shrink-0 select-none items-center justify-center overflow-hidden font-semibold border border-border transition-colors',
+  'bg-surface-secondary relative flex shrink-0 select-none items-center justify-center overflow-hidden font-semibold border border-border transition-colors',
   {
     variants: {
       size: {
-        sm: 'size-8 text-xs',
-        md: 'size-10 text-sm',
-        lg: 'size-16 text-xl',
+        sm: 'size-8 text-caption',
+        md: 'size-10 text-body',
+        lg: 'size-16 text-h1',
       },
       shape: {
         circle: 'rounded-full',
-        square: 'rounded-xl',
+        square: 'rounded-ui',
       },
     },
     defaultVariants: {
@@ -43,7 +43,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
     return (
       <div ref={ref} className={cn(avatarVariants({ size, shape }), className)} {...props}>
         {showFallback ? (
-          <span className="uppercase">{fallback}</span>
+          <span className="text-foreground-secondary uppercase">{fallback}</span>
         ) : (
           <img
             src={src}

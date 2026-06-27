@@ -23,13 +23,13 @@ export const ErrorState = forwardRef<HTMLDivElement, ErrorStateProps>(({ classNa
       {...props}
     >
       <div className="flex max-w-sm flex-col items-center">
-        <div className="text-danger mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 dark:bg-red-500/20">
+        <div className="bg-status-danger-muted rounded-ui mb-4 flex h-16 w-16 items-center justify-center">
           <div className="flex h-6 w-6 items-center justify-center text-xl">{icon}</div>
         </div>
 
-        <h3 className="text-foreground mb-1 text-base font-semibold">{title}</h3>
+        <h3 className="text-h2 mb-1">{title}</h3>
 
-        {description && <p className="text-foreground-secondary mb-5 text-sm">{description}</p>}
+        {description && <p className="text-muted mb-5">{description}</p>}
 
         {onRetry && (
           <div className="flex w-full justify-center">

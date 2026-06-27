@@ -3,12 +3,8 @@ import cn from '@/shared/lib/clsx';
 
 export const Table = forwardRef<HTMLTableElement, ComponentPropsWithRef<'table'>>(
   ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-x-auto">
-      <table
-        ref={ref}
-        className={cn('text-foreground w-full caption-bottom text-sm', className)}
-        {...props}
-      />
+    <div className="relative w-full scrollbar-thin overflow-x-auto">
+      <table ref={ref} className={cn('text-body w-full caption-bottom', className)} {...props} />
     </div>
   ),
 );
@@ -30,7 +26,7 @@ export const TableHead = forwardRef<HTMLTableCellElement, ComponentPropsWithRef<
     <th
       ref={ref}
       className={cn(
-        'text-foreground-secondary h-12 px-4 text-center align-middle font-medium tracking-tight',
+        'text-h3 h-12 px-4 text-center align-middle font-semibold tracking-tight normal-case',
         className,
       )}
       {...props}
@@ -43,7 +39,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, ComponentPropsWithRef<'t
     <tr
       ref={ref}
       className={cn(
-        'border-border hover:bg-muted/20 data-[state=selected]:bg-muted border-b transition-colors',
+        'border-border hover:bg-surface-secondary data-[state=selected]:bg-surface-secondary border-b transition-colors',
         className,
       )}
       {...props}
@@ -53,6 +49,6 @@ export const TableRow = forwardRef<HTMLTableRowElement, ComponentPropsWithRef<'t
 
 export const TableCell = forwardRef<HTMLTableCellElement, ComponentPropsWithRef<'td'>>(
   ({ className, ...props }, ref) => (
-    <td ref={ref} className={cn('p-4 text-center align-middle', className)} {...props} />
+    <td ref={ref} className={cn('text-data p-4 text-center align-middle', className)} {...props} />
   ),
 );

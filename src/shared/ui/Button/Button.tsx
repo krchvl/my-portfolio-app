@@ -15,9 +15,9 @@ const buttonVariants = cva(
         transparent: 'bg-transparent text-foreground hover:bg-surface-secondary',
       },
       size: {
-        sm: 'rounded-ui-sm px-3 py-1.5 text-xs min-h-8',
-        md: 'rounded-ui px-4 py-2 text-sm min-h-10',
-        lg: 'rounded-ui px-5 py-2.5 text-base min-h-11',
+        sm: 'rounded-ui-sm px-3 py-1.5 text-caption min-h-8',
+        md: 'rounded-ui px-4 py-2 text-body min-h-10',
+        lg: 'rounded-ui px-5 py-2.5 text-data min-h-11',
       },
     },
     defaultVariants: {

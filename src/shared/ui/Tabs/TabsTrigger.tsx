@@ -31,7 +31,7 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
           }
         }}
         className={cn(
-          'relative z-10 cursor-pointer rounded-xl border border-transparent px-4 py-1.5 text-sm font-medium transition-colors duration-150',
+          'text-data rounded-ui relative z-10 cursor-pointer border border-transparent px-4 py-1.5 transition-colors duration-150',
           'text-foreground-secondary hover:text-foreground',
           'focus-visible:ring-ring focus-visible:ring-offset-surface focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
           isActive &&

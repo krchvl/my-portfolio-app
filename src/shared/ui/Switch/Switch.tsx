@@ -25,15 +25,15 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
 
         <div
           className={cn(
-            'bg-input h-6 w-11 rounded-full transition-colors duration-200',
+            'bg-surface-secondary border-border h-6 w-11 rounded-full border transition-colors duration-200',
             'peer-focus-visible:ring-ring peer-focus-visible:ring-2 peer-focus-visible:outline-hidden',
-            'peer-checked:bg-primary',
+            'peer-checked:bg-primary peer-checked:border-transparent',
           )}
         />
 
         <div
           className={cn(
-            'absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200',
+            'dark:bg-foreground absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200',
             'peer-checked:translate-x-5',
           )}
         />

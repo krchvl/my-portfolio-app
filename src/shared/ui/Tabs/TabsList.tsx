@@ -92,13 +92,13 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
         aria-label={label}
         onKeyDown={handleKeyDown}
         className={cn(
-          'bg-surface border-border relative isolate inline-flex items-center rounded-xl border p-1',
+          'bg-surface border-border rounded-ui relative isolate inline-flex items-center border p-1',
           className,
         )}
         {...props}
       >
         <div
-          className="bg-primary absolute top-1 bottom-1 left-0 z-0 rounded-lg shadow-sm transition-all duration-250 ease-out will-change-transform"
+          className="bg-primary rounded-ui-sm absolute top-1 bottom-1 left-0 z-0 shadow-sm transition-all duration-250 ease-out will-change-transform"
           style={{
             transform: `translate3d(${caretStyle.left}px, 0, 0)`,
             width: `${caretStyle.width}px`,

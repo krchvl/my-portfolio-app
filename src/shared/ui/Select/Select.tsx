@@ -10,10 +10,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="group flex w-full flex-col gap-1.5">
         {label && (
-          <label
-            htmlFor={id}
-            className="text-foreground-secondary text-xs font-medium tracking-tight"
-          >
+          <label htmlFor={id} className="text-h3">
             {label}
           </label>
         )}
@@ -22,7 +19,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             id={id}
             ref={ref}
             className={cn(
-              'bg-card border-border text-foreground h-10 w-full cursor-pointer appearance-none rounded-xl border px-3 pr-10 text-sm transition-all outline-none',
+              'bg-card border-border text-body rounded-ui h-10 w-full cursor-pointer appearance-none border px-3 pr-10 transition-all outline-none',
               'focus-visible:border-primary focus-visible:ring-primary/20 focus-visible:ring-2',
               className,
             )}
