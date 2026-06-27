@@ -121,6 +121,90 @@
   --border-width-default: 1px;
 }
 
+@utility text-display-numeric {
+  @apply text-foreground font-mono text-2xl font-bold tracking-tight md:text-3xl;
+}
+
+@utility text-h1 {
+  @apply text-foreground text-xl font-bold tracking-tight md:text-2xl;
+}
+
+@utility text-h2 {
+  @apply text-foreground text-base font-semibold tracking-tight;
+}
+
+@utility text-h3 {
+  @apply text-foreground-secondary text-sm font-medium tracking-wide uppercase;
+}
+
+@utility text-body {
+  @apply text-foreground text-sm leading-normal font-normal;
+}
+
+@utility text-data {
+  @apply text-foreground text-sm font-medium;
+}
+
+@utility text-muted {
+  @apply text-foreground-secondary text-xs leading-normal font-normal;
+}
+
+@utility text-caption {
+  @apply text-foreground-muted text-xs font-normal tracking-normal;
+}
+
+@utility text-status-success {
+  @apply text-success font-medium;
+}
+
+@utility text-status-danger {
+  @apply text-danger font-medium;
+}
+
+@utility text-status-warning {
+  @apply text-warning font-medium;
+}
+
+@utility bg-status-success-muted {
+  @apply bg-success/10 text-success;
+}
+
+@utility bg-status-danger-muted {
+  @apply bg-danger/10 text-danger;
+}
+
+@utility table-row-interactive {
+  @apply rounded-ui hover:bg-surface-secondary flex cursor-pointer items-center justify-between px-4 py-3.5 transition-colors;
+}
+
+@utility grid-layout-3 {
+  @apply grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3;
+}
+
+@utility grid-layout-2 {
+  @apply grid grid-cols-1 gap-6 md:grid-cols-2;
+}
+
+@utility text-status-info {
+  @apply text-info;
+}
+
+@utility scrollbar-thin {
+  &::-webkit-scrollbar {
+    @apply h-1.5 w-1.5;
+  }
+  &::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    @apply bg-border hover:bg-border-hover rounded-full;
+  }
+}
+
+@utility overlay-blur {
+  @apply bg-overlay backdrop-blur-sm transition-opacity;
+}
+
 body {
   @apply bg-background text-foreground;
 }
