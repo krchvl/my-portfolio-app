@@ -1,6 +1,6 @@
 import cn from '@/shared/lib/clsx';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { forwardRef, type ComponentPropsWithRef } from 'react';
+import { forwardRef, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 const inputVariants = cva(
   'flex w-full bg-surface transition-colors file:border-0 file:bg-transparent file:font-medium placeholder:text-foreground-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
@@ -27,22 +27,33 @@ const inputVariants = cva(
 export interface InputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'size'>, VariantProps<typeof inputVariants> {
   error?: boolean;
+  leftIcon?: ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, size, error, type = 'text', ...props }, ref) => {
+  ({ className, variant, size, error, leftIcon, type = 'text', ...props }, ref) => {
+    const paddingLeft = leftIcon ? 'pl-9' : '';
+
     return (
-      <input
-        type={type}
-        ref={ref}
-        className={cn(
-          inputVariants({ variant, size }),
-          error &&
-            'border-danger hover:border-danger focus-visible:border-danger focus-visible:ring-danger',
-          className,
+      <div className="relative w-full">
+        {leftIcon && (
+          <div className="text-foreground-muted pointer-events-none absolute inset-y-0 left-3 flex items-center">
+            {leftIcon}
+          </div>
         )}
-        {...props}
-      />
+        <input
+          type={type}
+          ref={ref}
+          className={cn(
+            inputVariants({ variant, size }),
+            paddingLeft,
+            error &&
+              'border-danger hover:border-danger focus-visible:border-danger focus-visible:ring-danger',
+            className,
+          )}
+          {...props}
+        />
+      </div>
     );
   },
 );
