@@ -1,9 +1,10 @@
 import { forwardRef, type ComponentPropsWithRef } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import cn from '@/shared/lib/clsx';
+import { Spinner } from '@/shared/ui/Spinner';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+  'relative inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
   {
     variants: {
       variant: {
@@ -14,9 +15,9 @@ const buttonVariants = cva(
         transparent: 'bg-transparent text-foreground hover:bg-surface-secondary',
       },
       size: {
-        sm: 'rounded-ui-sm px-3 py-1.5 text-xs',
-        md: 'rounded-ui px-4 py-2 text-sm',
-        lg: 'rounded-ui px-5 py-2.5 text-base',
+        sm: 'rounded-ui-sm px-3 py-1.5 text-xs min-h-8',
+        md: 'rounded-ui px-4 py-2 text-sm min-h-10',
+        lg: 'rounded-ui px-5 py-2.5 text-base min-h-11',
       },
     },
     defaultVariants: {
@@ -27,12 +28,34 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends ComponentPropsWithRef<'button'>, VariantProps<typeof buttonVariants> {}
+  extends ComponentPropsWithRef<'button'>, VariantProps<typeof buttonVariants> {
+  isLoading?: boolean;
+}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, ...props }, ref) => {
+  ({ className, variant, isLoading = false, size, children, disabled, ...props }, ref) => {
     return (
-      <button ref={ref} className={cn(buttonVariants({ variant, size, className }))} {...props} />
+      <button
+        disabled={disabled || isLoading}
+        ref={ref}
+        className={cn(buttonVariants({ variant, size, className }))}
+        {...props}
+      >
+        {isLoading && (
+          <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-current">
+            <Spinner size={size === 'sm' ? 'sm' : 'md'} />
+          </span>
+        )}
+
+        <span
+          className={cn(
+            'flex items-center gap-2 transition-opacity',
+            isLoading ? 'invisible opacity-0' : 'opacity-100',
+          )}
+        >
+          {children}
+        </span>
+      </button>
     );
   },
 );
