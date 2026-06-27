@@ -1,7 +1,7 @@
 import { forwardRef, type ComponentPropsWithRef } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import cn from '@/shared/lib/clsx';
-import { Spinner } from '@/shared/ui/Spinner';
+import { Spinner } from '@/shared/ui/feedback';
 
 const buttonVariants = cva(
   'relative inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
