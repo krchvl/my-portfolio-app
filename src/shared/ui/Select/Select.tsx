@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef, forwardRef } from 'react';
 import cn from '@/shared/lib/clsx';
+import { ChevronDown } from 'lucide-react';
 
 export interface SelectProps extends ComponentPropsWithRef<'select'> {
   label?: string;
@@ -29,18 +30,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           </select>
 
           <div className="text-foreground-secondary group-focus-within:text-primary pointer-events-none absolute inset-y-0 right-3 flex items-center transition-colors">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="h-4 w-4"
-            >
-              <path
-                fillRule="evenodd"
-                d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <ChevronDown className="text-foreground-secondary size-4 shrink-0 transition-transform duration-200 peer-data-[state=open]:rotate-180" />
           </div>
         </div>
       </div>
