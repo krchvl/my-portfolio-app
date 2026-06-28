@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { fetchAssetDistribution, fetchPortfolioHistory } from '../api/assetApi';
 import type { AssetGroup, HistoricalPricePoint, ChartPeriod } from './types';
 
