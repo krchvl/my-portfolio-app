@@ -1,4 +1,3 @@
-// src/app/store/index.ts
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector, type TypedUseSelectorHook } from 'react-redux';
 import { accountReducer } from '@/entities/account';
