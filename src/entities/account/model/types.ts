@@ -8,3 +8,11 @@ export interface FinancialAccount {
   changeAmount: number;
   changePercent: number;
 }
+
+export interface DailyChanges {
+  profitPercent: number;
+  profitCurrency: number;
+  income: number;
+  loss: number;
+  dividends: number;
+}

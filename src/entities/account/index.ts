@@ -1,2 +1,2 @@
-export type { AccountType, FinancialAccount } from './model/types';
-export { accountReducer, getAccountsThunk } from './model/accountSlice';
+export type { AccountType, FinancialAccount, DailyChanges } from './model/types';
+export { accountReducer, getAccountsThunk, getDailyChangesThunk } from './model/accountSlice';

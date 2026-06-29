@@ -1,4 +1,4 @@
-import type { FinancialAccount } from '../model/types';
+import type { DailyChanges, FinancialAccount } from '../model/types';
 import delay from '@/shared/lib/delay';
 
 const mockAccounts: FinancialAccount[] = [
@@ -20,8 +20,22 @@ const mockAccounts: FinancialAccount[] = [
   },
 ];
 
-export default async function fetchAccounts(): Promise<FinancialAccount[]> {
+const mockDailyChanges: DailyChanges = {
+  profitPercent: 12.45,
+  profitCurrency: 136607,
+  income: 15320,
+  loss: -3287,
+  dividends: 1250,
+};
+
+export async function fetchAccounts(): Promise<FinancialAccount[]> {
   await delay(750);
 
   return mockAccounts;
+}
+
+export async function fetchDailyChanges(): Promise<DailyChanges> {
+  await delay(750);
+
+  return mockDailyChanges;
 }

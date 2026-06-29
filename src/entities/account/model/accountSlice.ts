@@ -1,17 +1,31 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import fetchAccounts from '../api/accountApi';
-import { type FinancialAccount } from './types';
+import { fetchAccounts, fetchDailyChanges } from '../api/accountApi';
+import { type DailyChanges, type FinancialAccount } from './types';
 
 interface AccountState {
-  items: FinancialAccount[];
-  isLoading: boolean;
-  error: string | null;
+  accounts: {
+    items: FinancialAccount[];
+    isLoading: boolean;
+    error: string | null;
+  };
+  dailyChanges: {
+    items: DailyChanges | null;
+    isLoading: boolean;
+    error: string | null;
+  };
 }
 
 const initialState: AccountState = {
-  items: [],
-  isLoading: false,
-  error: null,
+  accounts: {
+    items: [],
+    isLoading: false,
+    error: null,
+  },
+  dailyChanges: {
+    items: null,
+    isLoading: false,
+    error: null,
+  },
 };
 
 export const getAccountsThunk = createAsyncThunk(
@@ -25,6 +39,17 @@ export const getAccountsThunk = createAsyncThunk(
   },
 );
 
+export const getDailyChangesThunk = createAsyncThunk(
+  'account/dailyChanges',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await fetchDailyChanges();
+    } catch {
+      return rejectWithValue('Не удалось загрузить данные об изменениях за день');
+    }
+  },
+);
+
 const accountSlice = createSlice({
   name: 'account',
   initialState,
@@ -32,18 +57,32 @@ const accountSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(getAccountsThunk.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
+        state.accounts.isLoading = true;
+        state.accounts.error = null;
       })
       .addCase(getAccountsThunk.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.items = action.payload;
+        state.accounts.isLoading = false;
+        state.accounts.items = action.payload;
       })
       .addCase(getAccountsThunk.rejected, (state, action) => {
         if (action.meta.aborted) return;
 
-        state.isLoading = false;
-        state.error = action.payload as string;
+        state.accounts.isLoading = false;
+        state.accounts.error = action.payload as string;
+      })
+
+      .addCase(getDailyChangesThunk.pending, (state) => {
+        state.dailyChanges.isLoading = true;
+        state.dailyChanges.error = null;
+      })
+      .addCase(getDailyChangesThunk.fulfilled, (state, action) => {
+        state.dailyChanges.isLoading = false;
+        state.dailyChanges.items = action.payload;
+      })
+      .addCase(getDailyChangesThunk.rejected, (state, action) => {
+        if (action.meta.aborted) return;
+        state.dailyChanges.isLoading = false;
+        state.dailyChanges.error = action.payload as string;
       });
   },
 });

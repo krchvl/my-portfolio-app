@@ -9,7 +9,7 @@ import { Button } from '@/shared/ui/controls';
 
 export default function AccountCards() {
   const dispatch = useAppDispatch();
-  const { items: accounts, isLoading, error } = useAppSelector((state) => state.account);
+  const { items: accounts, isLoading, error } = useAppSelector((state) => state.account.accounts);
 
   const handleFetchAccounts = useCallback(() => {
     dispatch(getAccountsThunk());
