@@ -119,7 +119,7 @@
 }
 
 @utility text-caption {
-  @apply text-foreground-muted text-xs font-normal tracking-normal;
+  @apply text-foreground-secondary text-xs font-normal tracking-normal;
 }
 
 @utility bg-status-success-muted {

@@ -86,7 +86,7 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
       <div className="flex flex-col gap-1">
         <div className="text-foreground-muted flex items-center gap-1.5 font-mono text-xs">
           <span className="bg-primary h-2 w-2 shrink-0 rounded-full" />
-          <span className="whitespace-nowrap">Стоимость портфеля</span>
+          <span className="text-caption whitespace-nowrap">Стоимость портфеля</span>
         </div>
         <div className="text-h2 font-sans whitespace-nowrap">{formatCurrency(data.value)}</div>
 
@@ -129,7 +129,7 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
                 />
               )}
             </svg>
-            <span>Изменение за период</span>
+            <span className="text-caption">Изменение за период</span>
           </div>
           <span
             className={cn(
