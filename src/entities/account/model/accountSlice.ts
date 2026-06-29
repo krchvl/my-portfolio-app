@@ -40,6 +40,8 @@ const accountSlice = createSlice({
         state.items = action.payload;
       })
       .addCase(getAccountsThunk.rejected, (state, action) => {
+        if (action.meta.aborted) return;
+
         state.isLoading = false;
         state.error = action.payload as string;
       });

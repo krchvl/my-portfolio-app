@@ -16,7 +16,11 @@ export default function AccountCards() {
   }, [dispatch]);
 
   useEffect(() => {
-    handleFetchAccounts();
+    const accountsPromise = dispatch(getAccountsThunk());
+
+    return () => {
+      accountsPromise.abort();
+    };
   }, [dispatch, handleFetchAccounts]);
 
   if (isLoading) {

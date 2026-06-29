@@ -71,6 +71,8 @@ const assetSlice = createSlice({
         state.distribution.items = action.payload;
       })
       .addCase(getAssetDistributionThunk.rejected, (state, action) => {
+        if (action.meta.aborted) return;
+
         state.distribution.isLoading = false;
         state.distribution.error = action.payload as string;
       })
@@ -84,6 +86,8 @@ const assetSlice = createSlice({
         state.history.points = action.payload;
       })
       .addCase(getPortfolioHistoryThunk.rejected, (state, action) => {
+        if (action.meta.aborted) return;
+
         state.history.isLoading = false;
         state.history.error = action.payload as string;
       });
