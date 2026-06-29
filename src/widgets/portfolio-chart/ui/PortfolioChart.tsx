@@ -28,7 +28,7 @@ export default function PortfolioChart() {
     history: { points, period, isLoading, error },
   } = useAppSelector((state) => state.asset);
 
-  const mainAccount = useAppSelector((state) => state.account.items[0]);
+  const mainAccount = useAppSelector((state) => state.account.accounts.items[0]);
 
   const handleFetchHistory = useCallback(() => {
     dispatch(getPortfolioHistoryThunk(period));
