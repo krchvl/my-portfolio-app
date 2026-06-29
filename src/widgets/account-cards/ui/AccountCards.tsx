@@ -21,7 +21,7 @@ export default function AccountCards() {
     return () => {
       accountsPromise.abort();
     };
-  }, [dispatch, handleFetchAccounts]);
+  }, [dispatch]);
 
   if (isLoading) {
     return (
