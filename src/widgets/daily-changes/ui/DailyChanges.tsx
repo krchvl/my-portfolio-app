@@ -52,7 +52,7 @@ export default function DailyChanges() {
 
       <div className="flex flex-col gap-4 text-sm">
         <div className="border-border/40 flex items-start justify-between border-b pb-3">
-          <span className="text-foreground-muted font-medium">Прибыль</span>
+          <span className="text-foreground text-body font-medium">Прибыль</span>
           <div className="flex flex-col items-end gap-0.5">
             <span
               className={cn(
@@ -74,19 +74,19 @@ export default function DailyChanges() {
         </div>
 
         <div className="flex items-center justify-between py-1">
-          <span className="text-foreground-muted font-medium">Доход за день</span>
+          <span className="text-foreground text-body font-medium">Доход за день</span>
           <span className="text-success font-sans font-semibold">
             +{formatCurrency(data.income)}
           </span>
         </div>
 
         <div className="flex items-center justify-between py-1">
-          <span className="text-foreground-muted font-medium">Убыток за день</span>
+          <span className="text-foreground text-body font-medium">Убыток за день</span>
           <span className="text-danger font-sans font-semibold">{formatCurrency(data.loss)}</span>
         </div>
 
         <div className="flex items-center justify-between py-1">
-          <span className="text-foreground-muted font-medium">Дивиденды</span>
+          <span className="text-foreground text-body font-medium">Дивиденды</span>
           <span className="text-success font-sans font-semibold">
             +{formatCurrency(data.dividends)}
           </span>

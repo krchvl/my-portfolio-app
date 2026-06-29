@@ -107,7 +107,7 @@ export default function AssetDistribution() {
           </ResponsiveContainer>
 
           <div className="absolute flex flex-col items-center justify-center text-center">
-            <span className="text-foreground font-sans text-lg font-bold tracking-tight">
+            <span className="text-foreground text-h2 font-sans font-bold tracking-tight">
               {formatCurrency(totalValue)}
             </span>
             <span className="text-caption tracking-wider lowercase">Всего</span>
@@ -127,7 +127,7 @@ export default function AssetDistribution() {
                 )}
               />
 
-              <span className="text-foreground col-start-2 row-start-1 truncate font-medium">
+              <span className="text-foreground text-body col-start-2 row-start-1 truncate font-medium">
                 {title}
               </span>
 
