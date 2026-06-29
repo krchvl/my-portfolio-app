@@ -9,7 +9,7 @@ const mockAssetDistribution: AssetGroup[] = [
 ];
 
 export async function fetchPortfolioHistory(period: ChartPeriod): Promise<HistoricalPricePoint[]> {
-  await delay(400);
+  await delay(1000);
 
   switch (period) {
     case '1Д':
