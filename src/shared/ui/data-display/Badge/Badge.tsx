@@ -14,7 +14,7 @@ const badgeVariants = cva(
         neutral: 'bg-surface-secondary border-border text-foreground-secondary',
       },
       size: {
-        sm: 'px-1.5 py-0.5 scale-95 origin-center',
+        sm: 'px-1 py-0.5 scale-95 text-xs origin-center',
         md: 'px-1 py-0.5',
       },
     },
