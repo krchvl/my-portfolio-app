@@ -55,6 +55,6 @@ export async function fetchPortfolioHistory(period: ChartPeriod): Promise<Histor
 }
 
 export async function fetchAssetDistribution(): Promise<AssetGroup[]> {
-  await delay(300);
+  await delay(1500);
   return mockAssetDistribution;
 }
