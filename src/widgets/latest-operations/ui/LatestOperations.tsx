@@ -1,20 +1,13 @@
-import { useEffect } from 'react';
-import { useAppDispatch, useAppSelector } from '@/app/store/store';
-import { getOperationsThunk, OperationTable } from '@/entities/operation';
 import { Card } from '@/shared/ui/layout';
 import { Skeleton, ErrorState } from '@/shared/ui/feedback';
 import { Link } from 'react-router-dom';
+import { OperationTable, useGetOperationsQuery } from '@/entities/operation';
+import isCustomError from '@/shared/lib/api';
 
 export default function LatestOperations() {
-  const dispatch = useAppDispatch();
-  const { items: operations, isLoading, error } = useAppSelector((state) => state.operation);
+  const { data: operations = [], isLoading, error, refetch } = useGetOperationsQuery(4);
 
-  useEffect(() => {
-    const promise = dispatch(getOperationsThunk(4));
-    return () => {
-      promise.abort();
-    };
-  }, [dispatch]);
+  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
   if (isLoading) {
     return (
@@ -37,7 +30,7 @@ export default function LatestOperations() {
   if (error) {
     return (
       <Card variant="raised" className="flex w-full items-center justify-center p-6">
-        <ErrorState description={error} onRetry={() => dispatch(getOperationsThunk(4))} />
+        <ErrorState description={errorMessage} onRetry={refetch} />
       </Card>
     );
   }

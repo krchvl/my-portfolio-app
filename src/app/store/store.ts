@@ -1,15 +1,12 @@
+import { baseApi } from '@/shared/api/baseApi';
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector, type TypedUseSelectorHook } from 'react-redux';
-import { accountReducer } from '@/entities/account';
-import { assetReducer } from '@/entities/asset';
-import { operationReducer } from '@/entities/operation';
 
 export const store = configureStore({
   reducer: {
-    account: accountReducer,
-    asset: assetReducer,
-    operation: operationReducer,
+    [baseApi.reducerPath]: baseApi.reducer,
   },
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),
 });
 
 type RootState = ReturnType<typeof store.getState>;
