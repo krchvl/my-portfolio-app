@@ -1,22 +1,14 @@
-import { useEffect } from 'react';
-import { useAppDispatch, useAppSelector } from '@/app/store/store';
-import { getDailyChangesThunk } from '@/entities/account';
 import { Card } from '@/shared/ui/layout';
 import { Skeleton, ErrorState } from '@/shared/ui/feedback';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
 import cn from '@/shared/lib/clsx';
+import { useGetDailyChangesQuery } from '@/entities/account';
+import isCustomError from '@/shared/lib/api';
 
 export default function DailyChanges() {
-  const dispatch = useAppDispatch();
-  const { items: data, isLoading, error } = useAppSelector((state) => state.account.dailyChanges);
+  const { data, isLoading, error, refetch } = useGetDailyChangesQuery();
 
-  useEffect(() => {
-    const promise = dispatch(getDailyChangesThunk());
-
-    return () => {
-      promise.abort();
-    };
-  }, [dispatch]);
+  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
   if (isLoading) {
     return (
@@ -37,7 +29,7 @@ export default function DailyChanges() {
   if (error) {
     return (
       <Card variant="raised" className="flex h-64 w-full items-center justify-center p-6">
-        <ErrorState description={error} onRetry={() => dispatch(getDailyChangesThunk())} />
+        <ErrorState description={errorMessage} onRetry={refetch} />
       </Card>
     );
   }

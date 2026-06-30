@@ -12,9 +12,3 @@ export interface Operation {
   currency: 'RUB' | 'USD';
   date: string;
 }
-
-export interface OperationState {
-  items: Operation[];
-  isLoading: boolean;
-  error: string | null;
-}
