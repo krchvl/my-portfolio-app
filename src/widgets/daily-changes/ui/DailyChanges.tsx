@@ -20,7 +20,7 @@ export default function DailyChanges() {
 
   if (isLoading) {
     return (
-      <Card variant="raised" className="flex w-full flex-col gap-5 p-6 lg:w-80">
+      <Card variant="raised" className="flex w-full flex-col gap-5 p-6">
         <Skeleton className="h-6 w-1/2" />
         <div className="mt-2 flex flex-col gap-5">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -36,7 +36,7 @@ export default function DailyChanges() {
 
   if (error) {
     return (
-      <Card variant="raised" className="flex h-64 w-full items-center justify-center p-6 lg:w-80">
+      <Card variant="raised" className="flex h-64 w-full items-center justify-center p-6">
         <ErrorState description={error} onRetry={() => dispatch(getDailyChangesThunk())} />
       </Card>
     );
@@ -47,11 +47,11 @@ export default function DailyChanges() {
   const isProfitPositive = data.profitCurrency >= 0;
 
   return (
-    <Card variant="raised" className="flex w-full flex-col gap-5 p-6 lg:w-80">
+    <Card variant="raised" className="flex w-full flex-col gap-5 p-6">
       <span className="text-muted tracking-wide uppercase">Изменение за день</span>
 
       <div className="flex flex-col gap-4 text-sm">
-        <div className="border-border/40 flex items-start justify-between border-b pb-3">
+        <div className="flex items-start justify-between">
           <span className="text-foreground text-body font-medium">Прибыль</span>
           <div className="flex flex-col items-end gap-0.5">
             <span

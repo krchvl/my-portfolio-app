@@ -36,7 +36,7 @@ export default function LatestOperations() {
 
   if (error) {
     return (
-      <Card variant="raised" className="flex h-64 w-full items-center justify-center p-6">
+      <Card variant="raised" className="flex w-full items-center justify-center p-6">
         <ErrorState description={error} onRetry={() => dispatch(getOperationsThunk(4))} />
       </Card>
     );

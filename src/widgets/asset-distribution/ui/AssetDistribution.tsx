@@ -45,9 +45,9 @@ export default function AssetDistribution() {
 
   if (isLoading) {
     return (
-      <Card variant="raised" className="flex flex-col gap-5 p-6">
+      <Card variant="raised" className="flex h-full flex-col gap-5 p-6">
         <Skeleton className="h-6 w-1/4" />
-        <div className="flex h-60 flex-col items-center justify-between gap-6 sm:flex-row">
+        <div className="flex w-full flex-1 flex-col items-center justify-between gap-6 sm:flex-row">
           <div className="flex h-full w-full items-center justify-center sm:w-1/2">
             <Skeleton className="size-44 shrink-0 rounded-full" />
           </div>
@@ -68,7 +68,7 @@ export default function AssetDistribution() {
 
   if (error) {
     return (
-      <Card variant="raised" className="flex h-90 items-center justify-center p-6">
+      <Card variant="raised" className="flex h-full items-center justify-center p-6">
         <ErrorState description={error} onRetry={handleFetch} />
       </Card>
     );
@@ -84,21 +84,22 @@ export default function AssetDistribution() {
   }));
 
   return (
-    <Card variant="raised" className="flex flex-col gap-5 p-6">
+    <Card variant="raised" className="flex h-full flex-col gap-5 p-6">
       <span className="text-muted tracking-wide uppercase">Распределение активов</span>
 
-      <div className="flex h-60 flex-col items-center justify-between gap-6 sm:flex-row">
-        <div className="relative flex h-full w-full items-center justify-center sm:w-1/2">
+      <div className="flex w-full flex-1 flex-col items-center justify-between gap-6 sm:flex-row">
+        <div className="relative flex h-full min-h-55 w-full items-center justify-center sm:w-1/2">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart accessibilityLayer={false} className="[&_path]:outline-none">
               <Pie
                 data={chartData}
                 cx="50%"
                 cy="50%"
-                innerRadius="65%"
-                outerRadius="85%"
+                innerRadius={75}
+                outerRadius={95}
                 dataKey="value"
                 stroke="var(--bg-surface)"
+                strokeWidth={3}
                 isAnimationActive={true}
                 animationBegin={0}
                 animationDuration={1000}
@@ -114,11 +115,11 @@ export default function AssetDistribution() {
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-3 sm:w-1/2">
+        <div className="flex w-full flex-col justify-center gap-3 sm:w-1/2">
           {distribution.map(({ category, title, percent, value }: AssetGroup) => (
             <div
               key={category}
-              className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2.5 text-sm"
+              className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-2.5 text-sm"
             >
               <span
                 className={cn(
@@ -135,7 +136,7 @@ export default function AssetDistribution() {
                 {formatPercent(percent, false)}
               </span>
 
-              <span className="text-foreground col-start-3 row-start-2 mt-0.5 text-right font-sans font-semibold">
+              <span className="text-foreground col-start-3 row-span-2 row-start-1 self-center text-right font-sans font-semibold">
                 {formatCurrency(value)}
               </span>
             </div>

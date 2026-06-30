@@ -144,12 +144,12 @@
   }
 }
 
-@utility grid-layout-3 {
-  @apply grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3;
+@utility grid-layout-12 {
+  @apply grid grid-cols-1 gap-3 lg:grid-cols-12;
 }
 
 @utility grid-layout-2 {
-  @apply grid grid-cols-1 gap-6 md:grid-cols-2;
+  @apply grid grid-cols-1 gap-3 md:grid-cols-2;
 }
 
 @utility overlay-blur {
