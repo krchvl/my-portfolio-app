@@ -24,9 +24,7 @@ const POS_Y_FIXED = 30;
 export default function PortfolioChart() {
   const dispatch = useAppDispatch();
 
-  const {
-    history: { points, period, isLoading, error },
-  } = useAppSelector((state) => state.asset);
+  const { points, period, isLoading, error } = useAppSelector((state) => state.asset.history);
 
   const mainAccount = useAppSelector((state) => state.account.accounts.items[0]);
 
@@ -176,6 +174,9 @@ export default function PortfolioChart() {
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#chartGradient)"
+                isAnimationActive={true}
+                animationBegin={0}
+                animationDuration={1000}
               />
             </AreaChart>
           </ResponsiveContainer>
