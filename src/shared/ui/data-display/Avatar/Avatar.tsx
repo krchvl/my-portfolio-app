@@ -43,7 +43,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
     return (
       <div ref={ref} className={cn(avatarVariants({ size, shape }), className)} {...props}>
         {showFallback ? (
-          <span className="text-foreground-secondary uppercase">{fallback}</span>
+          <span className="uppercase">{fallback}</span>
         ) : (
           <img
             src={src}

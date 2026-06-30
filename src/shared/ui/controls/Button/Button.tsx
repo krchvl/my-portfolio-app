@@ -9,16 +9,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover active:bg-primary-active',
+          'bg-primary text-surface shadow-sm hover:bg-primary-hover active:bg-primary-active',
         secondary:
           'bg-transparent border border-border text-foreground shadow-sm hover:bg-surface-secondary hover:border-border-hover',
         transparent: 'bg-transparent text-foreground hover:bg-surface-secondary',
-        danger: 'bg-danger text-danger-foreground shadow-sm hover:bg-danger/90 active:bg-danger/80',
+        danger: 'bg-danger text-white shadow-sm hover:bg-danger/90 active:bg-danger/80',
       },
       size: {
-        sm: 'rounded-ui-sm px-3 py-1.5 text-caption min-h-8',
-        md: 'rounded-ui px-4 py-2 text-body min-h-10',
-        lg: 'rounded-ui px-5 py-2.5 text-data min-h-11',
+        sm: 'rounded-ui-sm px-3 py-1.5 min-h-8',
+        md: 'rounded-ui px-4 py-2 min-h-10',
+        lg: 'rounded-ui px-5 py-2.5 min-h-11',
       },
     },
     defaultVariants: {
