@@ -1,5 +1,6 @@
-import type { DailyChanges, FinancialAccount } from '../model/types';
+import { baseApi } from '@/shared/api/baseApi';
 import delay from '@/shared/lib/delay';
+import type { DailyChanges, FinancialAccount } from '../model/types';
 
 const mockAccounts: FinancialAccount[] = [
   {
@@ -28,14 +29,31 @@ const mockDailyChanges: DailyChanges = {
   dividends: 1250,
 };
 
-export async function fetchAccounts(): Promise<FinancialAccount[]> {
-  await delay(750);
+export const accountApi = baseApi.injectEndpoints({
+  endpoints: (build) => ({
+    getAccounts: build.query<FinancialAccount[], void>({
+      queryFn: async () => {
+        try {
+          await delay(750);
+          return { data: mockAccounts };
+        } catch {
+          return { error: 'Не удалось загрузить данные счетов' };
+        }
+      },
+      providesTags: ['Account'],
+    }),
+    getDailyChanges: build.query<DailyChanges, void>({
+      queryFn: async () => {
+        try {
+          await delay(750);
+          return { data: mockDailyChanges };
+        } catch {
+          return { error: 'Не удалось загрузить данные об изменениях за день' };
+        }
+      },
+      providesTags: ['Account'],
+    }),
+  }),
+});
 
-  return mockAccounts;
-}
-
-export async function fetchDailyChanges(): Promise<DailyChanges> {
-  await delay(750);
-
-  return mockDailyChanges;
-}
+export const { useGetAccountsQuery, useGetDailyChangesQuery } = accountApi;

@@ -1,27 +1,15 @@
-import { useAppDispatch, useAppSelector } from '@/app/store/store';
-import { getAccountsThunk } from '@/entities/account';
 import { Card } from '@/shared/ui/layout';
 import { Skeleton, ErrorState, EmptyState } from '@/shared/ui/feedback';
 import { Wallet } from 'lucide-react';
 import AccountCardsItem from './AccountCardsItem';
-import { useCallback, useEffect } from 'react';
 import { Button } from '@/shared/ui/controls';
+import { useGetAccountsQuery } from '@/entities/account';
+import isCustomError from '@/shared/lib/api';
 
 export default function AccountCards() {
-  const dispatch = useAppDispatch();
-  const { items: accounts, isLoading, error } = useAppSelector((state) => state.account.accounts);
+  const { data: accounts = [], isLoading, error, refetch } = useGetAccountsQuery();
 
-  const handleFetchAccounts = useCallback(() => {
-    dispatch(getAccountsThunk());
-  }, [dispatch]);
-
-  useEffect(() => {
-    const accountsPromise = dispatch(getAccountsThunk());
-
-    return () => {
-      accountsPromise.abort();
-    };
-  }, [dispatch]);
+  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
   if (isLoading) {
     return (
@@ -55,7 +43,7 @@ export default function AccountCards() {
             size="md"
             className="flex min-h-36 w-full items-start justify-between"
           >
-            <ErrorState description={error} onRetry={handleFetchAccounts} />
+            <ErrorState description={errorMessage} onRetry={refetch} />
           </Card>
         ))}
       </div>
