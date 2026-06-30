@@ -10,15 +10,20 @@ export function PageSection({ title, description, children }: PageSectionProps) 
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="mx-auto flex w-full flex-col gap-3 p-4 md:p-6">
-      <div className="flex flex-col gap-1">
-        <h1 id={titleId} className="text-foreground text-2xl font-bold tracking-tight md:text-3xl">
+    <section
+      aria-labelledby={titleId}
+      className="mx-auto flex w-full flex-col gap-7 p-8 md:gap-6 md:p-6"
+    >
+      <div className="flex flex-col gap-2">
+        <h1 id={titleId} className="text-h1">
           {title}
         </h1>
-        {description && <p className="text-foreground-muted text-sm">{description}</p>}
+        {description && (
+          <p className="text-foreground-muted hidden text-sm md:block">{description}</p>
+        )}
       </div>
 
-      {children}
+      <div className="flex flex-col gap-4 md:gap-6">{children}</div>
     </section>
   );
 }

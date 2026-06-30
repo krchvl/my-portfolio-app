@@ -42,8 +42,8 @@ export default function Sidebar() {
       variant="default"
       size="none"
       className={cn(
-        'border-border relative flex h-screen flex-col justify-between rounded-none border-y-0 border-r border-l-0 p-6 transition-all duration-300 ease-in-out select-none',
-        isCollapsed ? 'w-20 px-4' : 'w-64 px-6',
+        'border-border relative flex h-screen flex-col justify-between rounded-none border-y-0 border-r border-l-0 p-5 transition-[width] duration-300 ease-in-out will-change-[width] select-none',
+        isCollapsed ? 'w-20' : 'w-64',
       )}
     >
       <button
@@ -55,19 +55,17 @@ export default function Sidebar() {
       </button>
 
       <div className="flex flex-col gap-8">
-        <div
-          className={cn('flex items-center gap-2', isCollapsed ? 'justify-center px-0' : 'px-2')}
-        >
+        <div className={cn('flex items-center gap-3 px-1', isCollapsed && 'justify-center px-0')}>
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
             <img src={logo} alt="logo" className="h-full w-full object-contain" />
           </div>
           <div
             className={cn(
-              'grid transition-all duration-300 ease-in-out',
-              isCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100',
+              'min-w-0 transition-opacity duration-200',
+              isCollapsed ? 'pointer-events-none absolute opacity-0' : 'opacity-100',
             )}
           >
-            <span className="text-foreground text-h2 block truncate font-bold capitalize">
+            <span className="text-foreground text-h2 block truncate font-bold whitespace-nowrap capitalize">
               Мой Портфель
             </span>
           </div>
@@ -84,22 +82,21 @@ export default function Sidebar() {
                 to={path}
                 title={isCollapsed ? label : undefined}
                 className={cn(
-                  'rounded-ui hover:bg-surface-secondary/70 hover:text-foreground text-body flex items-center transition-colors',
-                  isCollapsed ? 'mx-auto h-10 w-10 justify-center p-2.5' : 'gap-3 px-3 py-2.5',
+                  'rounded-ui hover:bg-surface-secondary/70 hover:text-foreground text-body flex h-11 items-center px-3 transition-colors',
+                  isCollapsed ? 'mx-auto w-11 justify-center px-0' : 'w-full gap-3',
                   {
-                    'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary font-semibold hover:font-semibold':
-                      isActive,
+                    'bg-primary/10 text-primary font-semibold': isActive,
                   },
                 )}
               >
                 <Icon className="h-5 w-5 shrink-0" strokeWidth={isActive ? 2 : 1.75} />
                 <div
                   className={cn(
-                    'grid transition-all duration-200 ease-in-out',
-                    isCollapsed ? 'invisible w-0 opacity-0' : 'visible w-auto opacity-100',
+                    'min-w-0 transition-opacity duration-200',
+                    isCollapsed ? 'pointer-events-none absolute opacity-0' : 'opacity-100',
                   )}
                 >
-                  <span className="block truncate">{label}</span>
+                  <span className="block truncate whitespace-nowrap">{label}</span>
                 </div>
               </Link>
             );
@@ -127,9 +124,7 @@ export default function Sidebar() {
             </button>
           )
         ) : isLoading ? (
-          <div
-            className={cn('flex items-center gap-3', isCollapsed ? 'justify-center px-0' : 'px-2')}
-          >
+          <div className={cn('flex items-center gap-3 px-1', isCollapsed && 'justify-center px-0')}>
             <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
             {!isCollapsed && (
               <div className="flex flex-1 flex-col gap-1.5">
@@ -143,8 +138,8 @@ export default function Sidebar() {
             to="/settings"
             title={isCollapsed ? user?.name || 'Гость' : undefined}
             className={cn(
-              'hover:bg-surface-secondary/70 rounded-ui flex min-w-0 items-center transition-colors',
-              isCollapsed ? 'mx-auto h-10 w-10 justify-center p-0' : 'gap-3 px-2 py-1.5',
+              'hover:bg-surface-secondary/70 rounded-ui flex h-12 min-w-0 items-center px-2 transition-colors',
+              isCollapsed ? 'mx-auto w-12 justify-center px-0' : 'w-full gap-3',
             )}
           >
             <img
@@ -154,12 +149,16 @@ export default function Sidebar() {
             />
             <div
               className={cn(
-                'flex min-w-0 flex-col transition-all duration-200 ease-in-out',
-                isCollapsed ? 'invisible w-0 opacity-0' : 'visible w-auto opacity-100',
+                'flex min-w-0 flex-col transition-opacity duration-200',
+                isCollapsed ? 'pointer-events-none absolute opacity-0' : 'opacity-100',
               )}
             >
-              <span className="text-body block truncate font-bold">{user?.name || 'Гость'}</span>
-              <span className="text-caption text-muted block truncate">Профиль</span>
+              <span className="text-body block truncate font-bold whitespace-nowrap">
+                {user?.name || 'Гость'}
+              </span>
+              <span className="text-caption text-muted block truncate whitespace-nowrap">
+                Профиль
+              </span>
             </div>
           </Link>
         )}

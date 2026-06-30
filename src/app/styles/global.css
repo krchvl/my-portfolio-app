@@ -99,7 +99,7 @@
 }
 
 @utility text-h1 {
-  @apply text-foreground text-2xl font-bold tracking-tight md:text-2xl;
+  @apply text-foreground text-3xl font-bold tracking-tight md:text-4xl;
 }
 
 @utility text-h2 {
@@ -158,4 +158,11 @@
 
 body {
   @apply bg-background text-foreground;
+}
+
+.recharts-wrapper,
+.recharts-wrapper *:focus,
+.recharts-surface:focus {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
