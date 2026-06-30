@@ -75,6 +75,8 @@ export default function PortfolioChart() {
 
   const firstPointValue = points && points.length > 0 ? points[0].value : 0;
 
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+
   const enrichedPoints = points?.map((point) => {
     const changeAbsolute = point.value - firstPointValue;
     const changePercent = firstPointValue !== 0 ? (changeAbsolute / firstPointValue) * 100 : 0;
@@ -115,6 +117,7 @@ export default function PortfolioChart() {
               data={enrichedPoints}
               margin={{ top: 10, right: 4, left: 0, bottom: 0 }}
               tabIndex={-1}
+              style={{ outline: 'none' }}
             >
               <defs>
                 <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
@@ -128,6 +131,7 @@ export default function PortfolioChart() {
                 stroke="var(--foreground-muted)"
                 tickLine={false}
                 axisLine={false}
+                minTickGap={25}
                 tick={(props) => {
                   const { x, y, payload, index } = props;
                   let textAnchor: 'start' | 'middle' | 'end' = 'middle';
@@ -157,11 +161,13 @@ export default function PortfolioChart() {
                   value >= 1000 ? `${(value / 1000).toFixed(0)}К` : value.toString()
                 }
               />
-              <Tooltip
-                content={<ChartTooltip variant="area" />}
-                cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '4 4' }}
-                position={{ y: POS_Y_FIXED }}
-              />
+              {!isMobile && (
+                <Tooltip
+                  content={<ChartTooltip />}
+                  cursor={{ stroke: 'var(--border)', strokeWidth: 1 }}
+                  position={{ y: POS_Y_FIXED }}
+                />
+              )}
               <Area
                 type="monotone"
                 dataKey="value"
@@ -172,6 +178,7 @@ export default function PortfolioChart() {
                 isAnimationActive={true}
                 animationBegin={0}
                 animationDuration={1000}
+                activeDot={!isMobile}
               />
             </AreaChart>
           </ResponsiveContainer>
