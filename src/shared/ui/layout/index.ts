@@ -12,3 +12,4 @@ export {
   TabsTrigger,
   type TabsTriggerProps,
 } from './Tabs';
+export { PageSection, type PageSectionProps } from './PageSection';
