@@ -1,13 +1,15 @@
+import Layout from '@/app/layout/Layout';
+import DashboardPage from '@/pages/dashboard';
 import { createBrowserRouter } from 'react-router-dom';
 
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <div>Layout</div>,
+    element: <Layout />,
     children: [
       {
         path: '',
-        element: <div>Home Page in the future</div>,
+        element: <DashboardPage />,
       },
       {
         path: 'about',
