@@ -1,12 +1,11 @@
-import { useCallback, useEffect } from 'react';
 import { PieChart, Pie, ResponsiveContainer } from 'recharts';
 import cn from '@/shared/lib/clsx';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
 import { Card } from '@/shared/ui/layout';
-import { getAssetDistributionThunk } from '@/entities/asset';
+import { useGetAssetDistributionQuery } from '@/entities/asset';
 import type { AssetCategory, AssetGroup } from '@/entities/asset';
-import { useAppDispatch, useAppSelector } from '@/app/store/store';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
+import isCustomError from '@/shared/lib/api';
 
 const CATEGORY_CSS_VARS: Record<AssetCategory, string> = {
   shares: 'var(--warning)',
@@ -23,25 +22,9 @@ const CATEGORY_BG_CLASSES: Record<AssetCategory, string> = {
 };
 
 export default function AssetDistribution() {
-  const dispatch = useAppDispatch();
+  const { data: distribution = [], isLoading, error, refetch } = useGetAssetDistributionQuery();
 
-  const {
-    items: distribution,
-    isLoading,
-    error,
-  } = useAppSelector((state) => state.asset.distribution);
-
-  const handleFetch = useCallback(() => {
-    dispatch(getAssetDistributionThunk());
-  }, [dispatch]);
-
-  useEffect(() => {
-    const distributionPromise = dispatch(getAssetDistributionThunk());
-
-    return () => {
-      distributionPromise.abort();
-    };
-  }, [dispatch]);
+  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
   if (isLoading) {
     return (
@@ -69,7 +52,7 @@ export default function AssetDistribution() {
   if (error) {
     return (
       <Card variant="raised" className="flex h-full items-center justify-center p-6">
-        <ErrorState description={error} onRetry={handleFetch} />
+        <ErrorState description={errorMessage} onRetry={refetch} />
       </Card>
     );
   }

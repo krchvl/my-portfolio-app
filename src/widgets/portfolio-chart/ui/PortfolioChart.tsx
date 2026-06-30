@@ -1,6 +1,4 @@
-import { useEffect, useCallback } from 'react';
-import { useAppDispatch, useAppSelector } from '@/app/store/store';
-import { getPortfolioHistoryThunk, setChartPeriod } from '@/entities/asset';
+import { useGetPortfolioHistoryQuery } from '@/entities/asset';
 import { Card } from '@/shared/ui/layout';
 import { ChartTooltip, Skeleton } from '@/shared/ui/feedback';
 import { ErrorState } from '@/shared/ui/feedback';
@@ -16,41 +14,30 @@ import {
 } from 'recharts';
 import PeriodSelector from './PeriodSelector';
 import type { ChartPeriod } from '@/entities/asset';
-import { getAccountsThunk } from '@/entities/account';
+import { useGetAccountsQuery } from '@/entities/account';
 import { Badge } from '@/shared/ui/data-display';
+import isCustomError from '@/shared/lib/api';
+import { useState } from 'react';
 
 const POS_Y_FIXED = 30;
 
 export default function PortfolioChart() {
-  const dispatch = useAppDispatch();
+  const { data: accounts = [], error: accError, refetch: accRefetch } = useGetAccountsQuery();
+  const accErrorMessage = isCustomError(accError)
+    ? accError.error
+    : 'Произошла непредвиденная ошибка';
+  const mainAccount = accounts?.[0];
 
-  const { points, period, isLoading, error } = useAppSelector((state) => state.asset.history);
+  const [period, setPeriod] = useState<ChartPeriod>('1Д');
 
-  const mainAccount = useAppSelector((state) => state.account.accounts.items[0]);
-
-  const handleFetchHistory = useCallback(() => {
-    dispatch(getPortfolioHistoryThunk(period));
-  }, [dispatch, period]);
-
-  useEffect(() => {
-    const accountsPromise = dispatch(getAccountsThunk());
-    return () => accountsPromise.abort();
-  }, [dispatch]);
-
-  useEffect(() => {
-    const historyPromise = dispatch(getPortfolioHistoryThunk(period));
-
-    return () => {
-      historyPromise.abort();
-    };
-  }, [dispatch, period]);
-
-  const handlePeriodChange = useCallback(
-    (newPeriod: ChartPeriod) => {
-      dispatch(setChartPeriod(newPeriod));
-    },
-    [dispatch],
-  );
+  const {
+    data: points = [],
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGetPortfolioHistoryQuery(period);
+  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
   if (!mainAccount) {
     return (
@@ -67,10 +54,18 @@ export default function PortfolioChart() {
     );
   }
 
+  if (accError) {
+    return (
+      <Card variant="default" className="flex min-h-96 w-full items-center justify-center">
+        <ErrorState description={accErrorMessage} onRetry={accRefetch} />
+      </Card>
+    );
+  }
+
   if (error) {
     return (
       <Card variant="default" className="flex min-h-96 w-full items-center justify-center">
-        <ErrorState description={error} onRetry={handleFetchHistory} />
+        <ErrorState description={errorMessage} onRetry={refetch} />
       </Card>
     );
   }
@@ -104,15 +99,15 @@ export default function PortfolioChart() {
             </Badge>
           </div>
         </div>
-        <PeriodSelector selected={period as ChartPeriod} onChange={handlePeriodChange} />
+        <PeriodSelector selected={period as ChartPeriod} onChange={setPeriod} />
       </div>
 
       <div className="text-caption relative h-64 w-full font-mono">
         {error ? (
           <div className="absolute inset-0 flex items-center justify-center">
-            <ErrorState description={error} onRetry={handleFetchHistory} />
+            <ErrorState description={errorMessage} onRetry={refetch} />
           </div>
-        ) : isLoading ? (
+        ) : isLoading || isFetching ? (
           <Skeleton className="rounded-ui h-full w-full" />
         ) : (
           <ResponsiveContainer width="100%" height="100%" minHeight={256}>
