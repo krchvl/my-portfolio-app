@@ -1,5 +1,5 @@
 export function formatPercent(value: number, showSign = true, maximumFractionDigits = 2): string {
-  const formatted = new Intl.NumberFormat('ru-RU', {
+  const formatted = new Intl.NumberFormat('en-US', {
     style: 'percent',
     maximumFractionDigits,
   }).format(value / 100);
