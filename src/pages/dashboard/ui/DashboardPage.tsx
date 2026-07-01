@@ -1,4 +1,4 @@
-import AccountCards from '@/widgets/account-cards';
+import { AccountCards } from '@/widgets/account-cards';
 import PortfolioChart from '@/widgets/portfolio-chart';
 import AssetDistribution from '@/widgets/asset-distribution';
 import LatestOperations from '@/widgets/latest-operations';

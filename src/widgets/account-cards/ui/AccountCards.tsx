@@ -1,20 +1,34 @@
 import { Card } from '@/shared/ui/layout';
 import { Skeleton, ErrorState, EmptyState } from '@/shared/ui/feedback';
 import { Wallet } from 'lucide-react';
-import AccountCardsItem from './AccountCardsItem';
+import { AccountCardsItem } from './AccountCardsItem';
 import { Button } from '@/shared/ui/controls';
-import { useGetAccountsQuery } from '@/entities/account';
+import { useGetAccountsQuery, type FinancialAccount } from '@/entities/account';
 import isCustomError from '@/shared/lib/api';
+import { useMemo } from 'react';
 
-export default function AccountCards() {
+export interface AccountCardsProps {
+  accountType?: FinancialAccount['type'];
+  title?: string;
+  showIcon?: boolean;
+}
+
+export function AccountCards({ accountType, title, showIcon }: AccountCardsProps) {
   const { data: accounts = [], isLoading, error, refetch } = useGetAccountsQuery();
 
   const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
+  const filteredAccounts: FinancialAccount[] = useMemo(() => {
+    if (!accountType) return accounts;
+    return accounts.filter((acc) => acc.type === accountType);
+  }, [accounts, accountType]);
+
   if (isLoading) {
+    const skeletonCount = accountType ? 1 : 2;
+
     return (
-      <div className="grid-layout-2 w-full">
-        {Array.from({ length: 2 }).map((_, index: number) => (
+      <div className={accountType ? 'w-full' : 'grid-layout-2 w-full'}>
+        {Array.from({ length: skeletonCount }).map((_, index: number) => (
           <Card
             key={index}
             variant="raised"
@@ -50,7 +64,7 @@ export default function AccountCards() {
     );
   }
 
-  if (accounts.length === 0) {
+  if (filteredAccounts.length === 0) {
     return (
       <Card variant="default" className="flex min-h-36 w-full items-center justify-center">
         <EmptyState
@@ -64,9 +78,9 @@ export default function AccountCards() {
   }
 
   return (
-    <div className="grid-layout-2 w-full">
-      {accounts.map((account) => (
-        <AccountCardsItem key={account.id} account={account} />
+    <div className={accountType ? 'w-full' : 'grid-layout-2 w-full'}>
+      {filteredAccounts.map((account) => (
+        <AccountCardsItem title={title} showIcon={showIcon} key={account.id} account={account} />
       ))}
     </div>
   );

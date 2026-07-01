@@ -5,11 +5,17 @@ import { Card } from '@/shared/ui/layout';
 import { Badge } from '@/shared/ui/data-display';
 import cn from '@/shared/lib/clsx';
 
-interface AccountCardItemProps {
+export interface AccountCardsItemProps {
   account: FinancialAccount;
+  title?: string;
+  showIcon?: boolean;
 }
 
-export default function AccountCardItem({ account }: AccountCardItemProps) {
+export function AccountCardsItem({
+  account,
+  title: customTitle,
+  showIcon = true,
+}: AccountCardsItemProps) {
   const { title, balance, changePercent, type } = account;
   const isPositive = changePercent >= 0;
 
@@ -19,7 +25,7 @@ export default function AccountCardItem({ account }: AccountCardItemProps) {
   return (
     <Card variant="raised" size="md" className="flex w-full items-start justify-between">
       <div className="flex flex-col gap-2">
-        <span className="text-muted tracking-wide uppercase">{title}</span>
+        <span className="text-muted tracking-wide uppercase">{customTitle || title}</span>
         <span className="text-display-numeric">{formattedBalance}</span>
 
         <div className="mt-1 flex items-center gap-1.5">
@@ -37,16 +43,22 @@ export default function AccountCardItem({ account }: AccountCardItemProps) {
         </div>
       </div>
 
-      <div
-        className={cn(
-          'rounded-ui flex size-15 shrink-0 items-center justify-center transition-colors',
-          type === 'investment'
-            ? 'bg-primary text-surface'
-            : 'bg-surface-secondary text-foreground-secondary',
-        )}
-      >
-        {type === 'investment' ? <TrendingUp className="size-9" /> : <Wallet className="size-9" />}
-      </div>
+      {showIcon && (
+        <div
+          className={cn(
+            'rounded-ui flex size-15 shrink-0 items-center justify-center transition-colors',
+            type === 'investment'
+              ? 'bg-primary text-surface'
+              : 'bg-surface-secondary text-foreground-secondary',
+          )}
+        >
+          {type === 'investment' ? (
+            <TrendingUp className="size-9" />
+          ) : (
+            <Wallet className="size-9" />
+          )}
+        </div>
+      )}
     </Card>
   );
 }
