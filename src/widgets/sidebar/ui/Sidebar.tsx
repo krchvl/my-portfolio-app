@@ -85,7 +85,8 @@ export default function Sidebar() {
                   'rounded-ui hover:bg-surface-secondary/70 hover:text-foreground text-body flex h-11 items-center px-3 transition-colors',
                   isCollapsed ? 'mx-auto w-11 justify-center px-0' : 'w-full gap-3',
                   {
-                    'bg-primary/10 text-primary font-semibold': isActive,
+                    'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary font-semibold':
+                      isActive,
                   },
                 )}
               >

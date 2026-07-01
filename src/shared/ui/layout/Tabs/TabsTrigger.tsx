@@ -31,10 +31,11 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
           }
         }}
         className={cn(
-          'text-data rounded-ui relative z-10 cursor-pointer border border-transparent px-4 py-1.5 transition-colors duration-150',
-          'text-foreground-secondary hover:text-foreground',
+          'rounded-ui relative z-10 border border-transparent px-4 py-1.5 transition-colors duration-250 ease-out',
           'focus-visible:ring-ring focus-visible:ring-offset-surface focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-          isActive && 'text-surface hover:text-primary-foreground cursor-default font-semibold',
+          isActive
+            ? 'text-surface cursor-default font-semibold'
+            : 'text-foreground-secondary hover:text-foreground cursor-pointer',
           className,
         )}
         {...props}
