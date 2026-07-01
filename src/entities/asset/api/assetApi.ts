@@ -1,12 +1,75 @@
 import { baseApi } from '@/shared/api/baseApi';
 import delay from '@/shared/lib/delay';
-import type { AssetGroup, ChartPeriod, HistoricalPricePoint } from '../model/types';
+import type { AssetGroup, ChartPeriod, HistoricalPricePoint, PortfolioAsset } from '../model/types';
 
 const mockAssetDistribution: AssetGroup[] = [
   { category: 'shares', title: 'Акции', value: 742810, percent: 60.2 },
   { category: 'etf', title: 'ETF', value: 248000, percent: 20.1 },
   { category: 'bonds', title: 'Облигации', value: 152930, percent: 12.4 },
   { category: 'currency', title: 'Валюта', value: 90827, percent: 7.3 },
+];
+
+const mockPortfolioAssets: PortfolioAsset[] = [
+  {
+    id: '1',
+    category: 'shares',
+    name: 'Сбербанк',
+    amount: '10 шт.',
+    avgPrice: 300.5,
+    currentPrice: 327.45,
+    totalValue: 3274.5,
+    changePercent: 8.96,
+  },
+  {
+    id: '2',
+    category: 'shares',
+    name: 'Apple Inc.',
+    amount: '5 шт.',
+    avgPrice: 17000.0,
+    currentPrice: 17884.2,
+    totalValue: 89421.0,
+    changePercent: 5.2,
+  },
+  {
+    id: '3',
+    category: 'shares',
+    name: 'ВТБ',
+    amount: '20 шт.',
+    avgPrice: 95.6,
+    currentPrice: 102.45,
+    totalValue: 2049.0,
+    changePercent: 7.17,
+  },
+  {
+    id: '4',
+    category: 'etf',
+    name: 'SPDR S&P 500 ETF',
+    amount: '3 шт.',
+    avgPrice: 49000.0,
+    currentPrice: 50123.5,
+    totalValue: 150370.5,
+    changePercent: 2.29,
+  },
+  {
+    id: '5',
+    category: 'bonds',
+    name: 'ОФЗ 26241',
+    amount: '15 шт.',
+    avgPrice: 1050.0,
+    currentPrice: 1024.35,
+    totalValue: 15365.25,
+    changePercent: -2.44,
+  },
+  {
+    id: '6',
+    category: 'currency',
+    name: 'USD',
+    amount: '1 000 $',
+    avgPrice: 90.5,
+    currentPrice: 92.3,
+    totalValue: 92300.0,
+    changePercent: 1.39,
+  },
 ];
 
 export const assetApi = baseApi.injectEndpoints({
@@ -78,7 +141,22 @@ export const assetApi = baseApi.injectEndpoints({
       },
       providesTags: ['Asset'],
     }),
+    getPortfolioAssets: build.query<PortfolioAsset[], void>({
+      queryFn: async () => {
+        try {
+          await delay(800);
+          return { data: mockPortfolioAssets };
+        } catch {
+          return { error: 'Не удалось загрузить список активов портфеля' };
+        }
+      },
+      providesTags: ['Asset'],
+    }),
   }),
 });
 
-export const { useGetAssetDistributionQuery, useGetPortfolioHistoryQuery } = assetApi;
+export const {
+  useGetAssetDistributionQuery,
+  useGetPortfolioHistoryQuery,
+  useGetPortfolioAssetsQuery,
+} = assetApi;
