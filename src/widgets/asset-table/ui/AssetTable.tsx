@@ -121,8 +121,8 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                     <TableHead className="h-auto pb-3">Количество</TableHead>
                     <TableHead className="h-auto pb-3">Средняя цена</TableHead>
                     <TableHead className="h-auto pb-3">Текущая цена</TableHead>
-                    <TableHead className="h-auto pb-3 text-right">Стоимость</TableHead>
-                    <TableHead className="h-auto pb-3 text-right">Изменение</TableHead>
+                    <TableHead className="h-auto pb-3">Стоимость</TableHead>
+                    <TableHead className="h-auto pb-3">Изменение</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -169,11 +169,11 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                           {formatCurrency(asset.currentPrice)}
                         </TableCell>
 
-                        <TableCell className="py-3.5 text-right align-middle font-semibold">
+                        <TableCell className="py-3.5 align-middle font-semibold">
                           {formatCurrency(asset.totalValue)}
                         </TableCell>
 
-                        <TableCell className="py-3.5 text-right align-middle">
+                        <TableCell className="py-3.5 align-middle">
                           <span className={isPositive ? 'text-success' : 'text-danger'}>
                             {formatPercent(asset.changePercent)}
                           </span>
