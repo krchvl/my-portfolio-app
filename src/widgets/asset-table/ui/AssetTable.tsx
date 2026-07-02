@@ -191,9 +191,9 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                   />
                   <div className="flex flex-col">
                     <span className="text-body leading-tight font-semibold">{asset.name}</span>
-                    <span className="text-foreground-secondary mt-0.5 text-xs uppercase">
-                      {asset.ticker ? `${asset.ticker} · ` : ''}
-                      {asset.amount.replace('.', '')} · {formatCurrency(asset.currentPrice)}
+                    <span className="text-foreground-secondary mt-0.5 text-xs lowercase">
+                      <span className="uppercase">{asset.ticker ? `${asset.ticker} · ` : ''}</span>
+                      {asset.amount} · {formatCurrency(asset.currentPrice)}
                     </span>
                   </div>
                 </div>
