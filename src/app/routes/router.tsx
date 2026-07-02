@@ -1,4 +1,5 @@
 import Layout from '@/app/layout/Layout';
+import { AssetDetailsPage } from '@/pages/asset-details';
 import DashboardPage from '@/pages/dashboard';
 import PortfolioPage from '@/pages/portfolio';
 import { createBrowserRouter } from 'react-router-dom';
@@ -15,6 +16,10 @@ const router = createBrowserRouter([
       {
         path: 'portfolio',
         element: <PortfolioPage />,
+      },
+      {
+        path: 'portfolio/:id',
+        element: <AssetDetailsPage />,
       },
     ],
   },
