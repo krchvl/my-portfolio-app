@@ -265,10 +265,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
     <div className="flex flex-col gap-4">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="flex items-center justify-between">
-          <TabsList
-            label="Категории активов"
-            className="border-border/50 snap-x scrollbar-none justify-start overflow-x-auto whitespace-nowrap"
-          >
+          <TabsList label="Категории активов" className="border-border/50">
             {filterTabs.map((tab) => (
               <TabsTrigger key={tab.id} value={tab.id} className="snap-mini">
                 {tab.label}
