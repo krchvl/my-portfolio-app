@@ -1,5 +1,5 @@
-import AccountCards from '@/widgets/account-cards';
-import PortfolioChart from '@/widgets/portfolio-chart';
+import { AccountCards } from '@/widgets/account-cards';
+import PortfolioChart from './PortfolioChart';
 import AssetDistribution from '@/widgets/asset-distribution';
 import LatestOperations from '@/widgets/latest-operations';
 import DailyChanges from '@/widgets/daily-changes';

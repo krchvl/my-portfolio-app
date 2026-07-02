@@ -1,1 +1,1 @@
-export { default } from './ui/AccountCards';
+export { AccountCards, type AccountCardsProps } from './ui/AccountCards';
