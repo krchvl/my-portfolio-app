@@ -8,7 +8,6 @@ import {
   CircleDollarSign,
   Calendar,
   Bell,
-  Settings,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -27,7 +26,6 @@ const menuItems = [
   { id: 'operations', label: 'Операции', path: '/operations', icon: CircleDollarSign },
   { id: 'calendar', label: 'Календарь', path: '/calendar', icon: Calendar },
   { id: 'notifications', label: 'Уведомления', path: '/notifications', icon: Bell },
-  { id: 'settings', label: 'Настройки', path: '/settings', icon: Settings },
 ];
 
 export default function Sidebar() {
