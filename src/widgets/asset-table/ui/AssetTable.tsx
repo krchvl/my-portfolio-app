@@ -16,6 +16,7 @@ import { Button } from '@/shared/ui/controls';
 import { Plus, LayoutGrid, List } from 'lucide-react';
 import cn from '@/shared/lib/clsx';
 import { Badge } from '@/shared/ui/data-display';
+import isCustomError from '@/shared/lib/api';
 
 type ViewMode = 'grid' | 'list';
 
@@ -37,6 +38,8 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
 
   const { data: assets = [], isLoading, error, refetch } = useGetPortfolioAssetsQuery();
 
+  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+
   const filteredAssets = useMemo(() => {
     if (activeTab === 'all') return assets;
     return assets.filter((asset) => asset.category === activeTab);
@@ -47,7 +50,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   }
 
   if (error) {
-    return <ErrorState description="Не удалось загрузить активы" onRetry={refetch} />;
+    return <ErrorState description={errorMessage} onRetry={refetch} />;
   }
 
   const renderContent = () => {
@@ -259,12 +262,12 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   };
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <div className="flex w-full items-center justify-between">
+        <div className="flex items-center justify-between">
           <TabsList
             label="Категории активов"
-            className="border-border/50 w-full snap-x scrollbar-none justify-start overflow-x-auto whitespace-nowrap"
+            className="border-border/50 snap-x scrollbar-none justify-start overflow-x-auto whitespace-nowrap"
           >
             {filterTabs.map((tab) => (
               <TabsTrigger key={tab.id} value={tab.id} className="snap-mini">

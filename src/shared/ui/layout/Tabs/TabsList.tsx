@@ -92,7 +92,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
         aria-label={label}
         onKeyDown={handleKeyDown}
         className={cn(
-          'bg-surface border-border rounded-ui relative isolate inline-flex items-center border p-1',
+          'bg-surface border-border rounded-ui relative isolate inline-flex snap-x scrollbar-none items-center justify-start overflow-x-auto border p-1 whitespace-nowrap',
           className,
         )}
         {...props}
