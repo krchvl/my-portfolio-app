@@ -15,5 +15,6 @@ export {
   useGetAssetDetailsQuery,
   useGetAssetHistoryQuery,
   useToggleFavoriteMutation,
+  useGetMarketAssetsQuery,
 } from './api/assetApi';
 export { AssetAvatar } from './ui/AssetAvatar';

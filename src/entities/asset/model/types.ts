@@ -58,3 +58,14 @@ export interface AssetHistoryArgs {
   assetId: string;
   period: ChartPeriod;
 }
+
+export interface MarketAsset {
+  id: string;
+  category: 'shares' | 'etf' | 'bonds' | 'currency';
+  name: string;
+  ticker: string;
+  currentPrice: number;
+  changePercent: number;
+  isFavorite: boolean;
+  sparklineData: HistoricalPricePoint[];
+}

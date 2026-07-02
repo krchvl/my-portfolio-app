@@ -7,6 +7,7 @@ import type {
   PortfolioAsset,
   AssetDetails,
   AssetHistoryArgs,
+  MarketAsset,
 } from '../model/types';
 
 const mockAssetDistribution: AssetGroup[] = [
@@ -434,6 +435,42 @@ export const assetApi = baseApi.injectEndpoints({
       },
       providesTags: (_, __, arg) => [{ type: 'Asset', id: `HISTORY-${arg.assetId}-${arg.period}` }],
     }),
+    getMarketAssets: build.query<MarketAsset[], void>({
+      queryFn: async () => {
+        try {
+          await delay(600);
+
+          const marketAssets: MarketAsset[] = Object.values(mockAssetDetails).map((asset) => {
+            const basePrice = asset.currentPrice;
+            const sparklineData: HistoricalPricePoint[] = [
+              { timestamp: '1', value: basePrice * 0.96 },
+              { timestamp: '2', value: basePrice * 0.98 },
+              { timestamp: '3', value: basePrice * 0.95 },
+              { timestamp: '4', value: basePrice * 0.99 },
+              { timestamp: '5', value: basePrice * 0.97 },
+              { timestamp: '6', value: basePrice * 1.01 },
+              { timestamp: '7', value: basePrice },
+            ];
+
+            return {
+              id: asset.id,
+              category: asset.category,
+              name: asset.name,
+              ticker: asset.ticker,
+              currentPrice: basePrice,
+              changePercent: asset.changePercent,
+              isFavorite: asset.isFavorite,
+              sparklineData,
+            };
+          });
+
+          return { data: marketAssets };
+        } catch {
+          return { error: 'Не удалось загрузить данные рынка' };
+        }
+      },
+      providesTags: ['Asset'],
+    }),
     toggleFavorite: build.mutation<AssetDetails, string>({
       queryFn: async (assetId) => {
         await delay(400);
@@ -457,10 +494,20 @@ export const assetApi = baseApi.injectEndpoints({
             }
           }),
         );
+
+        const patchMarketList = dispatch(
+          assetApi.util.updateQueryData('getMarketAssets', undefined, (draft) => {
+            const asset = draft?.find((a) => a.id === assetId);
+            if (asset) {
+              asset.isFavorite = !asset.isFavorite;
+            }
+          }),
+        );
         try {
           await queryFulfilled;
         } catch {
           patchResult.undo();
+          patchMarketList.undo();
         }
       },
     }),
@@ -474,4 +521,5 @@ export const {
   useGetAssetDetailsQuery,
   useGetAssetHistoryQuery,
   useToggleFavoriteMutation,
+  useGetMarketAssetsQuery,
 } = assetApi;
