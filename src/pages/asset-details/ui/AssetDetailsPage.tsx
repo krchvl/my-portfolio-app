@@ -117,7 +117,11 @@ export function AssetDetailsPage() {
   return (
     <div className="space-y-8 p-8 md:p-6">
       <div>
-        <Button variant="transparent" onClick={() => navigate(-1)} className="gap-2">
+        <Button
+          variant="transparent"
+          onClick={() => navigate(-1)}
+          className="-left-5 gap-2 sm:inset-0"
+        >
           <MoveLeft size={16} />
           <span>Назад</span>
         </Button>
