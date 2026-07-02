@@ -27,8 +27,8 @@ import isCustomError from '@/shared/lib/api';
 type ViewMode = 'grid' | 'list';
 
 const filterTabs = [
-  { id: 'favorite', label: 'Избранное' },
   { id: 'all', label: 'Все' },
+  { id: 'favorite', label: 'Избранное' },
   { id: 'shares', label: 'Акции' },
   { id: 'etf', label: 'ETF' },
   { id: 'bonds', label: 'Облигации' },
@@ -44,7 +44,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = searchParams.get('search') || '';
-  const activeTab = searchParams.get('tab') || 'favorite';
+  const activeTab = searchParams.get('tab') || 'all';
 
   const { data: assets = [], isLoading, error, refetch } = useGetMarketAssetsQuery();
   const [toggleFavorite] = useToggleFavoriteMutation();
@@ -70,7 +70,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
   const handleTabChange = (nextTab: string) => {
     setSearchParams(
       (prev) => {
-        if (nextTab && nextTab !== 'favorite') {
+        if (nextTab && nextTab !== 'all') {
           prev.set('tab', nextTab);
         } else {
           prev.delete('tab');
@@ -156,7 +156,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                         'size-5 transition-colors',
                         asset.isFavorite
                           ? 'fill-warning text-warning'
-                          : 'text-foreground-secondary/40',
+                          : 'text-foreground-secondary/80',
                       )}
                     />
                   </Button>
@@ -221,7 +221,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                         )}
                         onClick={() => onAssetClick?.(asset.id)}
                       >
-                        <TableCell className="py-3.5 pl-4 align-middle">
+                        <TableCell className="p-0 py-3.5 pl-4 align-middle">
                           <Button
                             variant="transparent"
                             size="sm"
@@ -233,7 +233,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                                 'size-4 transition-colors',
                                 asset.isFavorite
                                   ? 'fill-warning text-warning'
-                                  : 'text-foreground-secondary/40',
+                                  : 'text-foreground-secondary/80',
                               )}
                             />
                           </Button>
@@ -295,7 +295,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                     )}
                     onClick={() => onAssetClick?.(asset.id)}
                   >
-                    <div className="flex w-full items-start justify-between">
+                    <div className="relative flex w-full items-start justify-between">
                       <div className="flex items-center gap-3">
                         <AssetAvatar
                           category={asset.category}
@@ -316,7 +316,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                       <Button
                         variant="transparent"
                         size="sm"
-                        className="absolute top-4 right-4 h-auto w-auto p-0"
+                        className="absolute top-1/2 -right-1 h-auto w-auto -translate-y-1/2 p-0 hover:bg-transparent"
                         onClick={(e) => handleFavoriteClick(e, asset.id)}
                       >
                         <Star
@@ -324,14 +324,14 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                             'size-4 transition-colors',
                             asset.isFavorite
                               ? 'fill-warning text-warning'
-                              : 'text-foreground-secondary/40',
+                              : 'text-foreground-secondary/80',
                           )}
                         />
                       </Button>
                     </div>
 
                     <div className="mt-2 flex items-center justify-between">
-                      <div className="flex flex-col">
+                      <div className="relative -top-1 flex flex-col">
                         <span className="text-foreground text-lg font-bold">
                           {formatCurrency(asset.currentPrice)}
                         </span>
