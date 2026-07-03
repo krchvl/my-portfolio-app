@@ -46,13 +46,20 @@ export const DialogOverlay = forwardRef<HTMLDivElement, ComponentPropsWithRef<'d
 
 export const DialogContent = forwardRef<HTMLDivElement, ComponentPropsWithRef<'div'>>(
   ({ className, children, ...props }, ref) => {
-    const { isOpen } = useDialog();
+    const { isOpen, setIsOpen } = useDialog();
     if (!isOpen) return null;
 
     return (
       <>
         <DialogOverlay />
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsOpen(false);
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
           <div
             ref={ref}
             role="dialog"
