@@ -11,15 +11,35 @@ import type {
 } from '../model/types';
 
 const mockAssetDistribution: AssetGroup[] = [
-  { category: 'shares', title: 'Акции', value: 742810, percent: 60.2 },
-  { category: 'etf', title: 'ETF', value: 248000, percent: 20.1 },
-  { category: 'bonds', title: 'Облигации', value: 152930, percent: 12.4 },
-  { category: 'currency', title: 'Валюта', value: 90827, percent: 7.3 },
+  {
+    category: 'shares',
+    title: 'Акции',
+    value: 5323.5,
+    percent: 2.64,
+  },
+  {
+    category: 'etf',
+    title: 'ETF',
+    value: 150370.5,
+    percent: 74.56,
+  },
+  {
+    category: 'bonds',
+    title: 'Облигации',
+    value: 15365.25,
+    percent: 7.62,
+  },
+  {
+    category: 'currency',
+    title: 'Валюта',
+    value: 92300,
+    percent: 15.18,
+  },
 ];
 
 const mockPortfolioAssets: PortfolioAsset[] = [
   {
-    id: '1',
+    id: '4',
     category: 'shares',
     name: 'Сбербанк',
     amount: '10 шт.',
@@ -31,16 +51,6 @@ const mockPortfolioAssets: PortfolioAsset[] = [
   {
     id: '2',
     category: 'shares',
-    name: 'Apple Inc.',
-    amount: '5 шт.',
-    avgPrice: 17000.0,
-    currentPrice: 17884.2,
-    totalValue: 89421.0,
-    changePercent: 5.2,
-  },
-  {
-    id: '3',
-    category: 'shares',
     name: 'ВТБ',
     amount: '20 шт.',
     avgPrice: 95.6,
@@ -49,7 +59,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     changePercent: 7.17,
   },
   {
-    id: '4',
+    id: '11',
     category: 'etf',
     name: 'SPDR S&P 500 ETF',
     amount: '3 шт.',
@@ -59,7 +69,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     changePercent: 2.29,
   },
   {
-    id: '5',
+    id: '7',
     category: 'bonds',
     name: 'ОФЗ 26241',
     amount: '15 шт.',
@@ -69,14 +79,14 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     changePercent: -2.44,
   },
   {
-    id: '6',
+    id: '13',
     category: 'currency',
     name: 'USD',
     amount: '1 000 $',
     avgPrice: 90.5,
     currentPrice: 92.3,
     totalValue: 92300.0,
-    changePercent: 1.39,
+    changePercent: 1.99,
   },
 ];
 
@@ -84,55 +94,29 @@ const mockAssetDetails: Record<string, AssetDetails> = {
   '1': {
     id: '1',
     category: 'shares',
-    name: 'Сбербанк',
-    ticker: 'SBER',
-    description:
-      'Сбербанк — крупнейший банк России, один из ведущих финансовых институтов в Восточной Европе и ключевой кредитор российской экономики.',
-    currentPrice: 327.45,
-    changeAbsolute: 36.15,
-    changePercent: 12.45,
-    isFavorite: false,
+    name: 'NVIDIA',
+    ticker: 'NVDA',
+    description: 'NVIDIA — лидер в области графических процессоров и инфраструктуры ИИ.',
+    currentPrice: 160.5,
+    changeAbsolute: 4.2,
+    changePercent: 2.69,
+    isFavorite: true,
     metrics: {
-      marketCap: '7,21 трлн ₽',
-      pe: 5.21,
-      dividendYield: 10.2,
-      eps: 62.75,
+      marketCap: '3.9 трлн $',
+      pe: 65.4,
+      dividendYield: 0.03,
+      eps: 2.45,
     },
     myPosition: {
       amount: 10,
-      avgPrice: 300.5,
-      totalValue: 3274.5,
-      totalChangeAbsolute: 269.5,
-      totalChangePercent: 8.96,
+      avgPrice: 148.0,
+      totalValue: 1605.0,
+      totalChangeAbsolute: 125.0,
+      totalChangePercent: 8.4,
     },
   },
   '2': {
     id: '2',
-    category: 'shares',
-    name: 'Apple Inc.',
-    ticker: 'AAPL',
-    description:
-      'Apple Inc. — американская корпорация, один из мировых лидеров в области производства потребительской электроники, программного обеспечения и цифровых услуг.',
-    currentPrice: 17884.2,
-    changeAbsolute: 875.5,
-    changePercent: 5.2,
-    isFavorite: true,
-    metrics: {
-      marketCap: '2.95 трлн $',
-      pe: 28.4,
-      dividendYield: 0.55,
-      eps: 6.13,
-    },
-    myPosition: {
-      amount: 5,
-      avgPrice: 17000.0,
-      totalValue: 89421.0,
-      totalChangeAbsolute: 4421.0,
-      totalChangePercent: 5.2,
-    },
-  },
-  '3': {
-    id: '3',
     category: 'shares',
     name: 'ВТБ',
     ticker: 'VTBR',
@@ -156,33 +140,107 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       totalChangePercent: 7.17,
     },
   },
-  '4': {
-    id: '4',
-    category: 'etf',
-    name: 'SPDR S&P 500 ETF',
-    ticker: 'SPY',
+  '3': {
+    id: '3',
+    category: 'shares',
+    name: 'Газпром',
+    ticker: 'GAZP',
     description:
-      'SPDR S&P 500 ETF Trust — старейший и один из самых ликвидных биржевых фондов в мире, который с высокой точностью отслеживает индекс S&P 500, включающий акции 500 крупнейших компаний США.',
-    currentPrice: 50123.5,
-    changeAbsolute: 1120.0,
-    changePercent: 2.29,
+      'Газпром — крупнейшая энергетическая компания России и один из крупнейших в мире производителей и экспортеров природного газа.',
+    currentPrice: 145.3,
+    changeAbsolute: 3.8,
+    changePercent: 2.68,
     isFavorite: false,
     metrics: {
-      marketCap: '502 млрд $',
-      pe: 24.1,
-      dividendYield: 1.32,
-      eps: 0.0,
+      marketCap: '3.2 трлн ₽',
+      pe: 3.9,
+      dividendYield: 11.5,
+      eps: 37.2,
     },
     myPosition: {
-      amount: 3,
-      avgPrice: 49000.0,
-      totalValue: 150370.5,
-      totalChangeAbsolute: 3370.5,
-      totalChangePercent: 2.29,
+      amount: 50,
+      avgPrice: 138.5,
+      totalValue: 7265,
+      totalChangeAbsolute: 340,
+      totalChangePercent: 4.9,
+    },
+  },
+  '4': {
+    id: '4',
+    category: 'shares',
+    name: 'Сбербанк',
+    ticker: 'SBER',
+    description:
+      'Сбербанк — крупнейший банк России, один из ведущих финансовых институтов в Восточной Европе и ключевой кредитор российской экономики.',
+    currentPrice: 327.45,
+    changeAbsolute: 36.15,
+    changePercent: 12.45,
+    isFavorite: false,
+    metrics: {
+      marketCap: '7,21 трлн ₽',
+      pe: 5.21,
+      dividendYield: 10.2,
+      eps: 62.75,
+    },
+    myPosition: {
+      amount: 10,
+      avgPrice: 300.5,
+      totalValue: 3274.5,
+      totalChangeAbsolute: 269.5,
+      totalChangePercent: 8.96,
     },
   },
   '5': {
     id: '5',
+    category: 'shares',
+    name: 'МТС',
+    ticker: 'MTSS',
+    description: 'МТС — крупнейший телеком-оператор России.',
+    currentPrice: 310,
+    changeAbsolute: 4.5,
+    changePercent: 1.47,
+    isFavorite: false,
+    metrics: {
+      marketCap: '620 млрд ₽',
+      pe: 10.5,
+      dividendYield: 9.1,
+      eps: 29.4,
+    },
+    myPosition: {
+      amount: 40,
+      avgPrice: 300,
+      totalValue: 12400,
+      totalChangeAbsolute: 400,
+      totalChangePercent: 3.3,
+    },
+  },
+  '6': {
+    id: '6',
+    category: 'currency',
+    name: 'CNY',
+    ticker: 'CNY/RUB',
+    description:
+      'Китайский юань к российскому рублю. Один из ключевых валютных инструментов в структуре торгов РФ–КНР.',
+    currentPrice: 12.85,
+    changeAbsolute: 0.14,
+    changePercent: 1.1,
+    isFavorite: false,
+    metrics: {
+      marketCap: '—',
+      pe: 0.0,
+      dividendYield: 0.0,
+      eps: 0.0,
+    },
+    myPosition: {
+      amount: 10000,
+      avgPrice: 12.6,
+      totalValue: 128500,
+      totalChangeAbsolute: 2500,
+      totalChangePercent: 1.98,
+    },
+  },
+  '7': {
+    id: '7',
     category: 'bonds',
     name: 'ОФЗ 26241',
     ticker: 'SU26241RMFS8',
@@ -204,56 +262,6 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       totalValue: 15365.25,
       totalChangeAbsolute: -384.75,
       totalChangePercent: -2.44,
-    },
-  },
-  '6': {
-    id: '6',
-    category: 'currency',
-    name: 'USD',
-    ticker: 'USD/RUB',
-    description:
-      'Доллар США по отношению к российскому рублю на Московской бирже. Ключевой валютный инструмент для диверсификации портфеля и защиты от девальвационных рисков.',
-    currentPrice: 92.3,
-    changeAbsolute: 1.26,
-    changePercent: 1.39,
-    isFavorite: true,
-    metrics: {
-      marketCap: '—',
-      pe: 0.0,
-      dividendYield: 0.0,
-      eps: 0.0,
-    },
-    myPosition: {
-      amount: 1000,
-      avgPrice: 90.5,
-      totalValue: 92300.0,
-      totalChangeAbsolute: 1800.0,
-      totalChangePercent: 1.39,
-    },
-  },
-  '7': {
-    id: '7',
-    category: 'shares',
-    name: 'Яндекс',
-    ticker: 'YDEX',
-    description:
-      'Яндекс — ведущая российская IT-компания, развивающая поисковую систему, экосистему сервисов (Такси, Доставка, Маркет, Плюс) и технологии искусственного интеллекта.',
-    currentPrice: 4120.5,
-    changeAbsolute: 145.2,
-    changePercent: 3.65,
-    isFavorite: false,
-    metrics: {
-      marketCap: '1.48 трлн ₽',
-      pe: 18.3,
-      dividendYield: 1.9,
-      eps: 225.1,
-    },
-    myPosition: {
-      amount: 8,
-      avgPrice: 3850.0,
-      totalValue: 32964.0,
-      totalChangeAbsolute: 2164.0,
-      totalChangePercent: 7.02,
     },
   },
   '8': {
@@ -281,7 +289,239 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       totalChangePercent: 5.23,
     },
   },
+  '9': {
+    id: '9',
+    category: 'shares',
+    name: 'Apple Inc.',
+    ticker: 'AAPL',
+    description:
+      'Apple Inc. — американская корпорация, один из мировых лидеров в области производства потребительской электроники, программного обеспечения и цифровых услуг.',
+    currentPrice: 17884.2,
+    changeAbsolute: 875.5,
+    changePercent: 5.2,
+    isFavorite: true,
+    metrics: {
+      marketCap: '2.95 трлн $',
+      pe: 28.4,
+      dividendYield: 0.55,
+      eps: 6.13,
+    },
+    myPosition: {
+      amount: 5,
+      avgPrice: 17000.0,
+      totalValue: 89421.0,
+      totalChangeAbsolute: 4421.0,
+      totalChangePercent: 5.2,
+    },
+  },
+  '10': {
+    id: '10',
+    category: 'shares',
+    name: 'Лукойл',
+    ticker: 'LKOH',
+    description: 'Лукойл — одна из крупнейших частных нефтяных компаний России.',
+    currentPrice: 7600,
+    changeAbsolute: 120,
+    changePercent: 1.6,
+    isFavorite: false,
+    metrics: {
+      marketCap: '5.6 трлн ₽',
+      pe: 6.2,
+      dividendYield: 11.2,
+      eps: 1225,
+    },
+    myPosition: {
+      amount: 5,
+      avgPrice: 7400,
+      totalValue: 38000,
+      totalChangeAbsolute: 1000,
+      totalChangePercent: 2.7,
+    },
+  },
+  '11': {
+    id: '11',
+    category: 'etf',
+    name: 'SPDR S&P 500 ETF',
+    ticker: 'SPY',
+    description:
+      'SPDR S&P 500 ETF Trust — старейший и один из самых ликвидных биржевых фондов в мире, который с высокой точностью отслеживает индекс S&P 500, включающий акции 500 крупнейших компаний США.',
+    currentPrice: 50123.5,
+    changeAbsolute: 1120.0,
+    changePercent: 2.29,
+    isFavorite: false,
+    metrics: {
+      marketCap: '502 млрд $',
+      pe: 24.1,
+      dividendYield: 1.32,
+      eps: 0.0,
+    },
+    myPosition: {
+      amount: 3,
+      avgPrice: 49000.0,
+      totalValue: 150370.5,
+      totalChangeAbsolute: 3370.5,
+      totalChangePercent: 2.29,
+    },
+  },
+  '12': {
+    id: '12',
+    category: 'shares',
+    name: 'Amazon',
+    ticker: 'AMZN',
+    description: 'Amazon — крупнейший в мире e-commerce и облачный провайдер (AWS).',
+    currentPrice: 225.3,
+    changeAbsolute: 3.5,
+    changePercent: 1.58,
+    isFavorite: false,
+    metrics: {
+      marketCap: '2.3 трлн $',
+      pe: 40.2,
+      dividendYield: 0,
+      eps: 5.6,
+    },
+    myPosition: {
+      amount: 6,
+      avgPrice: 210.0,
+      totalValue: 1351.8,
+      totalChangeAbsolute: 91.8,
+      totalChangePercent: 7.3,
+    },
+  },
+  '13': {
+    id: '13',
+    category: 'currency',
+    name: 'USD',
+    ticker: 'USD/RUB',
+    description:
+      'Доллар США по отношению к российскому рублю на Московской бирже. Ключевой валютный инструмент для диверсификации портфеля и защиты от девальвационных рисков.',
+    currentPrice: 92.3,
+    changeAbsolute: 1.26,
+    changePercent: 1.39,
+    isFavorite: true,
+    metrics: {
+      marketCap: '—',
+      pe: 0.0,
+      dividendYield: 0.0,
+      eps: 0.0,
+    },
+    myPosition: {
+      amount: 1000,
+      avgPrice: 90.5,
+      totalValue: 92300.0,
+      totalChangeAbsolute: 1800.0,
+      totalChangePercent: 1.39,
+    },
+  },
+  '14': {
+    id: '14',
+    category: 'shares',
+    name: 'Яндекс',
+    ticker: 'YDEX',
+    description:
+      'Яндекс — ведущая российская IT-компания, развивающая поисковую систему, экосистему сервисов (Такси, Доставка, Маркет, Плюс) и технологии искусственного интеллекта.',
+    currentPrice: 4120.5,
+    changeAbsolute: 145.2,
+    changePercent: 3.65,
+    isFavorite: false,
+    metrics: {
+      marketCap: '1.48 трлн ₽',
+      pe: 18.3,
+      dividendYield: 1.9,
+      eps: 225.1,
+    },
+    myPosition: {
+      amount: 8,
+      avgPrice: 3850.0,
+      totalValue: 32964.0,
+      totalChangeAbsolute: 2164.0,
+      totalChangePercent: 7.02,
+    },
+  },
+  '15': {
+    id: '15',
+    category: 'shares',
+    name: 'Роснефть',
+    ticker: 'ROSN',
+    description:
+      'Роснефть — крупнейшая нефтяная компания России по добыче и запасам углеводородов.',
+    currentPrice: 470,
+    changeAbsolute: -6.2,
+    changePercent: -1.3,
+    isFavorite: false,
+    metrics: {
+      marketCap: '5.1 трлн ₽',
+      pe: 5.8,
+      dividendYield: 9.8,
+      eps: 81.0,
+    },
+    myPosition: {
+      amount: 30,
+      avgPrice: 455,
+      totalValue: 14100,
+      totalChangeAbsolute: 450,
+      totalChangePercent: 3.2,
+    },
+  },
+  '16': {
+    id: '16',
+    category: 'shares',
+    name: 'Microsoft',
+    ticker: 'MSFT',
+    description:
+      'Microsoft — глобальная технологическая компания, лидер в области облачных вычислений, ПО и корпоративных сервисов.',
+    currentPrice: 505.2,
+    changeAbsolute: 6.8,
+    changePercent: 1.36,
+    isFavorite: true,
+    metrics: {
+      marketCap: '3.75 трлн $',
+      pe: 32.1,
+      dividendYield: 0.7,
+      eps: 15.8,
+    },
+    myPosition: {
+      amount: 4,
+      avgPrice: 490.0,
+      totalValue: 2020.8,
+      totalChangeAbsolute: 60.8,
+      totalChangePercent: 3.1,
+    },
+  },
 };
+
+function generateSparkline(basePrice: number, changePercent: number, points = 7) {
+  const result: HistoricalPricePoint[] = [];
+
+  const startPrice = basePrice / (1 + changePercent / 100);
+  const targetPrice = basePrice;
+
+  const volatility =
+    Math.abs(changePercent) < 2 ? 0.004 : Math.abs(changePercent) < 10 ? 0.01 : 0.02;
+
+  let prevNoise = 0;
+
+  for (let i = 0; i < points; i++) {
+    const t = i / (points - 1);
+
+    const smoothTrend = t * t * (3 - 2 * t);
+
+    const trendValue = startPrice + (targetPrice - startPrice) * smoothTrend;
+
+    const noise = (Math.random() - 0.5) * volatility;
+    const smoothedNoise = prevNoise * 0.6 + noise * 0.4;
+
+    prevNoise = smoothedNoise;
+
+    const value = trendValue * (1 + smoothedNoise);
+
+    result.push({
+      timestamp: String(i + 1),
+      value: Number(value.toFixed(2)),
+    });
+  }
+
+  return result;
+}
 
 export const assetApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -301,46 +541,48 @@ export const assetApi = baseApi.injectEndpoints({
         try {
           await delay(1000);
 
+          const currentPortfolioValue = 263359.25;
+
           switch (period) {
             case '1Д':
               return {
                 data: [
-                  { timestamp: '00:00', value: 1120000 },
-                  { timestamp: '04:00', value: 1100000 },
-                  { timestamp: '08:00', value: 1150000 },
-                  { timestamp: '12:00', value: 1130000 },
-                  { timestamp: '16:00', value: 1210000 },
-                  { timestamp: '20:00', value: 1234567 },
+                  { timestamp: '00:00', value: 239000 },
+                  { timestamp: '04:00', value: 234500 },
+                  { timestamp: '08:00', value: 245000 },
+                  { timestamp: '12:00', value: 241000 },
+                  { timestamp: '16:00', value: 258000 },
+                  { timestamp: '20:00', value: currentPortfolioValue },
                 ],
               };
             case '1Н':
               return {
                 data: [
-                  { timestamp: 'Пн', value: 1180000 },
-                  { timestamp: 'Вт', value: 1195000 },
-                  { timestamp: 'Ср', value: 1170000 },
-                  { timestamp: 'Чт', value: 1210000 },
-                  { timestamp: 'Пт', value: 1205000 },
-                  { timestamp: 'Сб', value: 1225000 },
-                  { timestamp: 'Вс', value: 1234567 },
+                  { timestamp: 'Пн', value: 251500 },
+                  { timestamp: 'Вт', value: 254800 },
+                  { timestamp: 'Ср', value: 249500 },
+                  { timestamp: 'Чт', value: 258000 },
+                  { timestamp: 'Пт', value: 257000 },
+                  { timestamp: 'Сб', value: 261300 },
+                  { timestamp: 'Вс', value: currentPortfolioValue },
                 ],
               };
             case '1М':
               return {
                 data: [
-                  { timestamp: 'Неделя 1', value: 1050000 },
-                  { timestamp: 'Неделя 2', value: 1120000 },
-                  { timestamp: 'Неделя 3', value: 1190000 },
-                  { timestamp: 'Неделя 4', value: 1234567 },
+                  { timestamp: 'Неделя 1', value: 224000 },
+                  { timestamp: 'Неделя 2', value: 239000 },
+                  { timestamp: 'Неделя 3', value: 254000 },
+                  { timestamp: 'Неделя 4', value: currentPortfolioValue },
                 ],
               };
             case '1Г':
               return {
                 data: [
-                  { timestamp: 'Зима', value: 850000 },
-                  { timestamp: 'Весна', value: 980000 },
-                  { timestamp: 'Лето', value: 1100000 },
-                  { timestamp: 'Осень', value: 1234567 },
+                  { timestamp: 'Зима', value: 181000 },
+                  { timestamp: 'Весна', value: 209000 },
+                  { timestamp: 'Лето', value: 234500 },
+                  { timestamp: 'Осень', value: currentPortfolioValue },
                 ],
               };
             default:
@@ -442,15 +684,10 @@ export const assetApi = baseApi.injectEndpoints({
 
           const marketAssets: MarketAsset[] = Object.values(mockAssetDetails).map((asset) => {
             const basePrice = asset.currentPrice;
-            const sparklineData: HistoricalPricePoint[] = [
-              { timestamp: '1', value: basePrice * 0.96 },
-              { timestamp: '2', value: basePrice * 0.98 },
-              { timestamp: '3', value: basePrice * 0.95 },
-              { timestamp: '4', value: basePrice * 0.99 },
-              { timestamp: '5', value: basePrice * 0.97 },
-              { timestamp: '6', value: basePrice * 1.01 },
-              { timestamp: '7', value: basePrice },
-            ];
+            const sparklineData: HistoricalPricePoint[] = generateSparkline(
+              basePrice,
+              asset.changePercent,
+            );
 
             return {
               id: asset.id,

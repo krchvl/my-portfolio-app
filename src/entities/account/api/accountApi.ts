@@ -7,25 +7,25 @@ const mockAccounts: FinancialAccount[] = [
     id: 'acc-1',
     type: 'investment',
     title: 'Инвестиционный счет',
-    balance: 1234567,
-    changeAmount: 136607,
-    changePercent: 12.45,
+    balance: 352780.25,
+    changeAmount: 11394.75,
+    changePercent: 3.34,
   },
   {
     id: 'acc-2',
     type: 'regular',
     title: 'Обычный счет',
     balance: 245890,
-    changeAmount: 3020,
-    changePercent: 1.24,
+    changeAmount: 2840,
+    changePercent: 1.17,
   },
 ];
 
 const mockDailyChanges: DailyChanges = {
-  profitPercent: 12.45,
-  profitCurrency: 136607,
-  income: 15320,
-  loss: -3287,
+  profitPercent: 0.86,
+  profitCurrency: 3025,
+  income: 2380,
+  loss: -605,
   dividends: 1250,
 };
 
@@ -42,6 +42,7 @@ export const accountApi = baseApi.injectEndpoints({
       },
       providesTags: ['Account'],
     }),
+
     getDailyChanges: build.query<DailyChanges, void>({
       queryFn: async () => {
         try {
