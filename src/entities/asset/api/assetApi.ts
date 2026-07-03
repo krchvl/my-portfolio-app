@@ -12,480 +12,26 @@ import type {
   AssetCategory,
 } from '../model/types';
 
-import amazonLogo from '/logos/amazon.png';
-import appleLogo from '/logos/apple.svg';
-import gazpromLogo from '/logos/gazprom.png';
-import lukoilLogo from '/logos/lukoil.svg';
-import microsoftLogo from '/logos/microsoft.png';
-import mtcLogo from '/logos/mtc.png';
-import nvidiaLogo from '/logos/nvidia.png';
-import sberLogo from '/logos/sber.png';
-import vtbLogo from '/logos/vtb.png';
-import yandexLogo from '/logos/yandex.svg';
-import minfinLogo from '/logos/minfin.svg';
-
-import { addMockOperation } from '@/entities/operation';
-import { mockAccounts, updateAccountBalance } from '@/entities/account';
+import { addMockOperation } from '@/entities/operation/model/mocks';
+import { mockAccounts, updateAccountBalance } from '@/entities/account/model/mocks';
+import { mockAssetDetails, getMockPortfolioAssets, updateMockAssetDetail } from '../model/mocks';
+import { generateSparkline } from '../lib/generateSparkline';
 
 export const TRADING_COMMISSION_RATE = 0.001;
 
-let mockPortfolioAssets: PortfolioAsset[] = [
-  {
-    id: '4',
-    category: 'shares',
-    name: 'Сбербанк',
-    amount: '10 шт.',
-    avgPrice: 300.5,
-    currentPrice: 327.45,
-    totalValue: 3274.5,
-    changePercent: 8.96,
-  },
-  {
-    id: '2',
-    category: 'shares',
-    name: 'ВТБ',
-    amount: '20 шт.',
-    avgPrice: 95.6,
-    currentPrice: 102.45,
-    totalValue: 2049.0,
-    changePercent: 7.17,
-  },
-  {
-    id: '11',
-    category: 'etf',
-    name: 'SPDR S&P 500 ETF',
-    amount: '3 шт.',
-    avgPrice: 49000.0,
-    currentPrice: 50123.5,
-    totalValue: 150370.5,
-    changePercent: 2.29,
-  },
-  {
-    id: '7',
-    category: 'bonds',
-    name: 'ОФЗ 26241',
-    iconUrl: minfinLogo,
-    amount: '15 шт.',
-    avgPrice: 1050.0,
-    currentPrice: 1024.35,
-    totalValue: 15365.25,
-    changePercent: -2.44,
-  },
-  {
-    id: '13',
-    category: 'currency',
-    name: 'USD',
-    amount: '1 000 $',
-    avgPrice: 90.5,
-    currentPrice: 92.3,
-    totalValue: 92300.0,
-    changePercent: 1.99,
-  },
-];
-
-export let mockAssetDetails: Record<string, AssetDetails> = {
-  '1': {
-    id: '1',
-    category: 'shares',
-    name: 'NVIDIA',
-    ticker: 'NVDA',
-    iconUrl: nvidiaLogo,
-    description: 'NVIDIA — лидер в области графических процессоров и инфраструктуры ИИ.',
-    currentPrice: 160.5,
-    changeAbsolute: 4.2,
-    changePercent: 2.69,
-    isFavorite: true,
-    metrics: {
-      marketCap: '3.9 трлн $',
-      pe: 65.4,
-      dividendYield: 0.03,
-      eps: 2.45,
-    },
-    myPosition: undefined,
-  },
-  '2': {
-    id: '2',
-    category: 'shares',
-    name: 'ВТБ',
-    ticker: 'VTBR',
-    iconUrl: vtbLogo,
-    description:
-      'Банк ВТБ — системообразующий российский банк, головная компания financial группы ВТБ, один из крупнейших участников рынка банковских услуг.',
-    currentPrice: 102.45,
-    changeAbsolute: 6.85,
-    changePercent: 7.17,
-    isFavorite: false,
-    metrics: {
-      marketCap: '1.33 трлн ₽',
-      pe: 4.12,
-      dividendYield: 0.0,
-      eps: 24.85,
-    },
-    myPosition: {
-      amount: 20,
-      avgPrice: 95.6,
-      totalValue: 2049.0,
-      totalChangeAbsolute: 137.0,
-      totalChangePercent: 7.17,
-    },
-  },
-  '3': {
-    id: '3',
-    category: 'shares',
-    name: 'Газпром',
-    ticker: 'GAZP',
-    iconUrl: gazpromLogo,
-    description:
-      'Газпром — крупнейшая энергетическая компания России и один из крупнейших в мире производителей и экспортеров природного газа.',
-    currentPrice: 145.3,
-    changeAbsolute: 3.8,
-    changePercent: 2.68,
-    isFavorite: false,
-    metrics: {
-      marketCap: '3.2 трлн ₽',
-      pe: 3.9,
-      dividendYield: 11.5,
-      eps: 37.2,
-    },
-    myPosition: undefined,
-  },
-  '4': {
-    id: '4',
-    category: 'shares',
-    name: 'Сбербанк',
-    ticker: 'SBER',
-    iconUrl: sberLogo,
-    description:
-      'Сбербанк — крупнейший банк России, один из ведущих финансовых институтов в Восточной Европе и ключевой кредитор российской экономики.',
-    currentPrice: 327.45,
-    changeAbsolute: 36.15,
-    changePercent: 12.45,
-    isFavorite: false,
-    metrics: {
-      marketCap: '7,21 трлн ₽',
-      pe: 5.21,
-      dividendYield: 10.2,
-      eps: 62.75,
-    },
-    myPosition: {
-      amount: 10,
-      avgPrice: 300.5,
-      totalValue: 3274.5,
-      totalChangeAbsolute: 269.5,
-      totalChangePercent: 8.96,
-    },
-  },
-  '5': {
-    id: '5',
-    category: 'shares',
-    name: 'МТС',
-    ticker: 'MTSS',
-    iconUrl: mtcLogo,
-    description: 'МТС — крупнейший телеком-оператор России.',
-    currentPrice: 310,
-    changeAbsolute: 4.5,
-    changePercent: 1.47,
-    isFavorite: false,
-    metrics: {
-      marketCap: '620 млрд ₽',
-      pe: 10.5,
-      dividendYield: 9.1,
-      eps: 29.4,
-    },
-    myPosition: undefined,
-  },
-  '6': {
-    id: '6',
-    category: 'currency',
-    name: 'CNY',
-    ticker: 'CNY/RUB',
-    description:
-      'Китайский юань к российскому рублю. Один из ключевых валютных инструментов в структуре торгов РФ–КНР.',
-    currentPrice: 12.85,
-    changeAbsolute: 0.14,
-    changePercent: 1.1,
-    isFavorite: false,
-    metrics: {
-      marketCap: '—',
-      pe: 0.0,
-      dividendYield: 0.0,
-      eps: 0.0,
-    },
-    myPosition: undefined,
-  },
-  '7': {
-    id: '7',
-    category: 'bonds',
-    name: 'ОФЗ 26241',
-    ticker: 'SU26241RMFS8',
-    description:
-      'Облигации Федерального Займа (ОФЗ) с постоянным купонным доходом. Эмитентом выступает Министерство финансов РФ, что делает данный актив одним из самых низкорисковых инструментов в рублевой зоне.',
-    currentPrice: 1024.35,
-    changeAbsolute: -25.6,
-    changePercent: -2.44,
-    isFavorite: false,
-    metrics: {
-      marketCap: '750 млрд ₽',
-      pe: 0.0,
-      dividendYield: 9.5,
-      eps: 0.0,
-    },
-    myPosition: {
-      amount: 15,
-      avgPrice: 1050.0,
-      totalValue: 15365.25,
-      totalChangeAbsolute: -384.75,
-      totalChangePercent: -2.44,
-    },
-  },
-  '8': {
-    id: '8',
-    category: 'bonds',
-    name: 'Золото',
-    ticker: 'GLDRUB_TOM',
-    description:
-      'Биржевое золото на Московской бирже с расчетами «завтра». Традиционный защитный актив, стоимость которого привязана к мировым ценам на тройскую унцию драгоценного металла.',
-    currentPrice: 6840.2,
-    changeAbsolute: -54.3,
-    changePercent: -0.79,
-    isFavorite: false,
-    metrics: {
-      marketCap: '—',
-      pe: 0.0,
-      dividendYield: 0.0,
-      eps: 0.0,
-    },
-    myPosition: undefined,
-  },
-  '9': {
-    id: '9',
-    category: 'shares',
-    name: 'Apple Inc.',
-    ticker: 'AAPL',
-    iconUrl: appleLogo,
-    description:
-      'Apple Inc. — американская корпорация, один из мировых лидеров в области производства потребительской электроники, программного обеспечения и цифровых услуг.',
-    currentPrice: 17884.2,
-    changeAbsolute: 875.5,
-    changePercent: 5.2,
-    isFavorite: true,
-    metrics: {
-      marketCap: '2.95 трлн $',
-      pe: 28.4,
-      dividendYield: 0.55,
-      eps: 6.13,
-    },
-    myPosition: undefined,
-  },
-  '10': {
-    id: '10',
-    category: 'shares',
-    name: 'Лукойл',
-    ticker: 'LKOH',
-    iconUrl: lukoilLogo,
-    description: 'Лукойл — одна из крупнейших частных нефтяных компаний России.',
-    currentPrice: 7600,
-    changeAbsolute: 120,
-    changePercent: 1.6,
-    isFavorite: false,
-    metrics: {
-      marketCap: '5.6 трлн ₽',
-      pe: 6.2,
-      dividendYield: 11.2,
-      eps: 1225,
-    },
-    myPosition: undefined,
-  },
-  '11': {
-    id: '11',
-    category: 'etf',
-    name: 'SPDR S&P 500 ETF',
-    ticker: 'SPY',
-    description:
-      'SPDR S&P 500 ETF Trust — старейший и один из самых ликвидных биржевых фондов в мире, который с высокой точностью отслеживает индекс S&P 500, включающий акции 500 крупнейших компаний США.',
-    currentPrice: 50123.5,
-    changeAbsolute: 1120.0,
-    changePercent: 2.29,
-    isFavorite: false,
-    metrics: {
-      marketCap: '502 млрд $',
-      pe: 24.1,
-      dividendYield: 1.32,
-      eps: 0.0,
-    },
-    myPosition: {
-      amount: 3,
-      avgPrice: 49000.0,
-      totalValue: 150370.5,
-      totalChangeAbsolute: 3370.5,
-      totalChangePercent: 2.29,
-    },
-  },
-  '12': {
-    id: '12',
-    category: 'shares',
-    name: 'Amazon',
-    ticker: 'AMZN',
-    iconUrl: amazonLogo,
-    description: 'Amazon — крупнейший в мире e-commerce и облачный провайдер (AWS).',
-    currentPrice: 225.3,
-    changeAbsolute: 3.5,
-    changePercent: 1.58,
-    isFavorite: false,
-    metrics: {
-      marketCap: '2.3 трлн $',
-      pe: 40.2,
-      dividendYield: 0,
-      eps: 5.6,
-    },
-    myPosition: undefined,
-  },
-  '13': {
-    id: '13',
-    category: 'currency',
-    name: 'USD',
-    ticker: 'USD/RUB',
-    description:
-      'Доллар США по отношению к российскому рублю на Московской бирже. Ключевой валютный инструмент для диверсификации портфеля и защиты от девальвационных рисков.',
-    currentPrice: 92.3,
-    changeAbsolute: 1.26,
-    changePercent: 1.39,
-    isFavorite: true,
-    metrics: {
-      marketCap: '—',
-      pe: 0.0,
-      dividendYield: 0.0,
-      eps: 0.0,
-    },
-    myPosition: {
-      amount: 1000,
-      avgPrice: 90.5,
-      totalValue: 92300.0,
-      totalChangeAbsolute: 1800.0,
-      totalChangePercent: 1.39,
-    },
-  },
-  '14': {
-    id: '14',
-    category: 'shares',
-    name: 'Яндекс',
-    ticker: 'YDEX',
-    iconUrl: yandexLogo,
-    description:
-      'Яндекс — ведущая российская IT-компания, развивающая поисковую систему, экосистему сервисов (Такси, Доставка, Маркет, Плюс) и технологии искусственного интеллекта.',
-    currentPrice: 4120.5,
-    changeAbsolute: 145.2,
-    changePercent: 3.65,
-    isFavorite: false,
-    metrics: {
-      marketCap: '1.48 трлн ₽',
-      pe: 18.3,
-      dividendYield: 1.9,
-      eps: 225.1,
-    },
-    myPosition: undefined,
-  },
-  '15': {
-    id: '15',
-    category: 'shares',
-    name: 'Microsoft',
-    ticker: 'MSFT',
-    iconUrl: microsoftLogo,
-    description:
-      'Microsoft — глобальная технологическая компания, лидер в области облачных вычислений, ПО и корпоративных сервисов.',
-    currentPrice: 505.2,
-    changeAbsolute: 6.8,
-    changePercent: 1.36,
-    isFavorite: true,
-    metrics: {
-      marketCap: '3.75 трлн $',
-      pe: 32.1,
-      dividendYield: 0.7,
-      eps: 15.8,
-    },
-    myPosition: undefined,
-  },
+const getLiveTotalPortfolioValue = () => {
+  const assets = getMockPortfolioAssets();
+  return Number(assets.reduce((sum, asset) => sum + asset.totalValue, 0).toFixed(2));
 };
-
-function generateSparkline(basePrice: number, changePercent: number, points = 7) {
-  const result: HistoricalPricePoint[] = [];
-  const startPrice = basePrice / (1 + changePercent / 100);
-  const targetPrice = basePrice;
-  const volatility =
-    Math.abs(changePercent) < 2 ? 0.004 : Math.abs(changePercent) < 10 ? 0.01 : 0.02;
-  let prevNoise = 0;
-
-  for (let i = 0; i < points; i++) {
-    const t = i / (points - 1);
-    const smoothTrend = t * t * (3 - 2 * t);
-    const trendValue = startPrice + (targetPrice - startPrice) * smoothTrend;
-    const noise = (Math.random() - 0.5) * volatility;
-    const smoothedNoise = prevNoise * 0.6 + noise * 0.4;
-    prevNoise = smoothedNoise;
-    const value = trendValue * (1 + smoothedNoise);
-
-    result.push({
-      timestamp: String(i + 1),
-      value: Number(value.toFixed(2)),
-    });
-  }
-
-  return result;
-}
-
-function updateMockAssetDetails(assetId: string, updatedAsset: AssetDetails) {
-  mockAssetDetails = {
-    ...mockAssetDetails,
-    [assetId]: updatedAsset,
-  };
-}
-
-function updateMockPortfolioAssets(
-  assetId: string,
-  updatedPosition: AssetDetails['myPosition'],
-  updatedAsset: AssetDetails,
-) {
-  if (updatedPosition) {
-    const updatedPortfolioAsset: PortfolioAsset = {
-      id: updatedAsset.id,
-      category: updatedAsset.category,
-      name: updatedAsset.name,
-      amount: `${updatedPosition.amount} шт.`,
-      avgPrice: updatedPosition.avgPrice,
-      currentPrice: updatedAsset.currentPrice,
-      totalValue: updatedPosition.totalValue,
-      changePercent: updatedPosition.totalChangePercent,
-    };
-
-    const exists = mockPortfolioAssets.some((a) => a.id === assetId);
-    if (exists) {
-      mockPortfolioAssets = mockPortfolioAssets.map((a) =>
-        a.id === assetId ? updatedPortfolioAsset : a,
-      );
-    } else {
-      mockPortfolioAssets = [...mockPortfolioAssets, updatedPortfolioAsset];
-    }
-  } else {
-    mockPortfolioAssets = mockPortfolioAssets.filter((a) => a.id !== assetId);
-  }
-}
-
-function getLiveTotalPortfolioValue() {
-  const totalAssetsValue = mockPortfolioAssets.reduce((sum, asset) => sum + asset.totalValue, 0);
-
-  return Number(totalAssetsValue.toFixed(2));
-}
 
 export const assetApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAssetDistribution: build.query<AssetGroup[], void>({
       queryFn: async () => {
-        await delay(1000);
+        await delay(800);
 
-        const totalAssetsValue = mockPortfolioAssets.reduce(
-          (sum, asset) => sum + asset.totalValue,
-          0,
-        );
+        const assets = getMockPortfolioAssets();
+        const totalAssetsValue = getLiveTotalPortfolioValue();
         const investmentAccount = mockAccounts.find((acc) => acc.type === 'investment');
         const cash = investmentAccount ? investmentAccount.balance : 0;
         const totalPortfolioValue = totalAssetsValue + cash;
@@ -497,7 +43,7 @@ export const assetApi = baseApi.injectEndpoints({
           currency: { title: 'Валюта', value: 0 },
         };
 
-        mockPortfolioAssets.forEach((asset) => {
+        assets.forEach((asset) => {
           if (categories[asset.category]) {
             categories[asset.category].value += asset.totalValue;
           }
@@ -515,194 +61,98 @@ export const assetApi = baseApi.injectEndpoints({
 
         return { data };
       },
-      providesTags: ['Asset', 'Account'],
+      providesTags: ['AssetDistribution'],
     }),
-    getPortfolioHistory: build.query<HistoricalPricePoint[], ChartPeriod>({
-      queryFn: async (period) => {
-        try {
-          await delay(1000);
-          const currentPortfolioValue = getLiveTotalPortfolioValue();
 
-          switch (period) {
-            case '1Д':
-              return {
-                data: [
-                  { timestamp: '00:00', value: 239000 },
-                  { timestamp: '04:00', value: 234500 },
-                  { timestamp: '08:00', value: 245000 },
-                  { timestamp: '12:00', value: 241000 },
-                  { timestamp: '16:00', value: 258000 },
-                  { timestamp: '20:00', value: currentPortfolioValue },
-                ],
-              };
-            case '1Н':
-              return {
-                data: [
-                  { timestamp: 'Пн', value: 251500 },
-                  { timestamp: 'Вт', value: 254800 },
-                  { timestamp: 'Ср', value: 249500 },
-                  { timestamp: 'Чт', value: 258000 },
-                  { timestamp: 'Пт', value: 257000 },
-                  { timestamp: 'Сб', value: 261300 },
-                  { timestamp: 'Вс', value: currentPortfolioValue },
-                ],
-              };
-            case '1М':
-              return {
-                data: [
-                  { timestamp: 'Неделя 1', value: 224000 },
-                  { timestamp: 'Неделя 2', value: 239000 },
-                  { timestamp: 'Неделя 3', value: 254000 },
-                  { timestamp: 'Неделя 4', value: currentPortfolioValue },
-                ],
-              };
-            case '1Г':
-              return {
-                data: [
-                  { timestamp: 'Зима', value: 181000 },
-                  { timestamp: 'Весна', value: 209000 },
-                  { timestamp: 'Лето', value: 234500 },
-                  { timestamp: 'Осень', value: currentPortfolioValue },
-                ],
-              };
-            default:
-              return { data: [] };
-          }
-        } catch {
-          return { error: 'Не удалось загрузить историю портфеля' };
-        }
+    getPortfolioHistory: build.query<HistoricalPricePoint[], ChartPeriod>({
+      queryFn: async () => {
+        await delay(800);
+        const currentPortfolioValue = getLiveTotalPortfolioValue();
+
+        const generateMockHistory = (base: number) => [
+          { timestamp: 'Точка 1', value: base * 0.9 },
+          { timestamp: 'Точка 2', value: base * 0.95 },
+          { timestamp: 'Сейчас', value: base },
+        ];
+
+        return { data: generateMockHistory(currentPortfolioValue) };
       },
-      providesTags: ['Asset'],
+      providesTags: ['PortfolioHistory'],
     }),
+
     getPortfolioAssets: build.query<PortfolioAsset[], void>({
       queryFn: async () => {
-        try {
-          await delay(800);
-          return { data: mockPortfolioAssets };
-        } catch {
-          return { error: 'Не удалось загрузить список активов портфеля' };
-        }
+        await delay(600);
+        return { data: getMockPortfolioAssets() };
       },
-      providesTags: ['Asset'],
+      providesTags: ['PortfolioAssets'],
     }),
+
     getAssetDetails: build.query<AssetDetails, string>({
       queryFn: async (assetId) => {
-        try {
-          await delay(600);
-          const asset = mockAssetDetails[assetId];
-          if (!asset) return { error: 'Актив не найден' };
-          return { data: asset };
-        } catch {
-          return { error: 'Не удалось загрузить детали актива' };
-        }
+        await delay(500);
+        const asset = mockAssetDetails[assetId];
+        return asset ? { data: asset } : { error: 'Актив не найден' };
       },
-      providesTags: (_, __, id) => [{ type: 'Asset', id }],
+      providesTags: (_, __, id) => [{ type: 'AssetDetails', id }],
     }),
-    getAssetHistory: build.query<HistoricalPricePoint[], AssetHistoryArgs>({
-      queryFn: async ({ assetId, period }) => {
-        try {
-          await delay(500);
-          const asset = mockAssetDetails[assetId];
-          const basePrice = asset ? asset.currentPrice : 300;
 
-          switch (period) {
-            case '1Д':
-              return {
-                data: [
-                  { timestamp: '00:00', value: basePrice * 0.92 },
-                  { timestamp: '04:00', value: basePrice * 0.95 },
-                  { timestamp: '08:00', value: basePrice * 0.98 },
-                  { timestamp: '12:00', value: basePrice * 0.97 },
-                  { timestamp: '16:00', value: basePrice * 1.01 },
-                  { timestamp: '20:00', value: basePrice },
-                ],
-              };
-            case '1Н':
-              return {
-                data: [
-                  { timestamp: 'Пн', value: basePrice * 0.95 },
-                  { timestamp: 'Вт', value: basePrice * 0.97 },
-                  { timestamp: 'Ср', value: basePrice * 0.96 },
-                  { timestamp: 'Чт', value: basePrice * 0.99 },
-                  { timestamp: 'Пт', value: basePrice * 0.98 },
-                  { timestamp: 'Сб', value: basePrice * 1.02 },
-                  { timestamp: 'Вс', value: basePrice },
-                ],
-              };
-            case '1М':
-              return {
-                data: [
-                  { timestamp: 'Неделя 1', value: basePrice * 0.88 },
-                  { timestamp: 'Неделя 2', value: basePrice * 0.94 },
-                  { timestamp: 'Неделя 3', value: basePrice * 1.03 },
-                  { timestamp: 'Неделя 4', value: basePrice },
-                ],
-              };
-            case '1Г':
-              return {
-                data: [
-                  { timestamp: 'Зима', value: basePrice * 0.75 },
-                  { timestamp: 'Весна', value: basePrice * 0.85 },
-                  { timestamp: 'Лето', value: basePrice * 0.95 },
-                  { timestamp: 'Осень', value: basePrice },
-                ],
-              };
-            default:
-              return { data: [] };
-          }
-        } catch {
-          return { error: 'Не удалось загрузить историю цену актива' };
-        }
+    getAssetHistory: build.query<HistoricalPricePoint[], AssetHistoryArgs>({
+      queryFn: async ({ assetId }) => {
+        await delay(500);
+        const asset = mockAssetDetails[assetId];
+        const basePrice = asset ? asset.currentPrice : 300;
+
+        return {
+          data: generateSparkline(basePrice, asset?.changePercent ?? 0, 10),
+        };
       },
-      providesTags: (_, __, arg) => [{ type: 'Asset', id: `HISTORY-${arg.assetId}-${arg.period}` }],
+      providesTags: (_, __, arg) => [{ type: 'AssetDetails', id: `HISTORY-${arg.assetId}` }],
     }),
+
     getMarketAssets: build.query<MarketAsset[], void>({
       queryFn: async () => {
-        try {
-          await delay(600);
-          const marketAssets: MarketAsset[] = Object.values(mockAssetDetails).map((asset) => {
-            const basePrice = asset.currentPrice;
-            const sparklineData: HistoricalPricePoint[] = generateSparkline(
-              basePrice,
-              asset.changePercent,
-            );
+        await delay(600);
+        const marketAssets: MarketAsset[] = Object.values(mockAssetDetails).map((asset) => ({
+          id: asset.id,
+          category: asset.category,
+          name: asset.name,
+          ticker: asset.ticker,
+          currentPrice: asset.currentPrice,
+          changePercent: asset.changePercent,
+          isFavorite: asset.isFavorite,
+          iconUrl: asset.iconUrl,
+          sparklineData: generateSparkline(asset.currentPrice, asset.changePercent),
+        }));
 
-            return {
-              id: asset.id,
-              category: asset.category,
-              name: asset.name,
-              ticker: asset.ticker,
-              currentPrice: basePrice,
-              changePercent: asset.changePercent,
-              isFavorite: asset.isFavorite,
-              iconUrl: asset.iconUrl,
-              sparklineData,
-            };
-          });
-
-          return { data: marketAssets };
-        } catch {
-          return { error: 'Не удалось загрузить данные рынка' };
-        }
+        return { data: marketAssets };
       },
-      providesTags: ['Asset'],
+      providesTags: ['MarketAssets'],
     }),
+
     toggleFavorite: build.mutation<AssetDetails, string>({
       queryFn: async (assetId) => {
-        await delay(400);
+        await delay(300);
         const asset = mockAssetDetails[assetId];
         if (!asset) return { error: 'Актив не найден' };
 
-        const updatedAsset = {
-          ...asset,
-          isFavorite: !asset.isFavorite,
-        };
+        const updatedAsset = { ...asset, isFavorite: !asset.isFavorite };
+        updateMockAssetDetail(assetId, updatedAsset);
 
-        mockAssetDetails[assetId] = updatedAsset;
         return { data: updatedAsset };
       },
+
       async onQueryStarted(assetId, { dispatch, queryFulfilled }) {
-        const patchResult = dispatch(
+        const patchMarket = dispatch(
+          assetApi.util.updateQueryData('getMarketAssets', undefined, (draft) => {
+            const asset = draft.find((a) => a.id === assetId);
+            if (asset) {
+              asset.isFavorite = !asset.isFavorite;
+            }
+          }),
+        );
+
+        const patchDetails = dispatch(
           assetApi.util.updateQueryData('getAssetDetails', assetId, (draft) => {
             if (draft) {
               draft.isFavorite = !draft.isFavorite;
@@ -710,22 +160,15 @@ export const assetApi = baseApi.injectEndpoints({
           }),
         );
 
-        const patchMarketList = dispatch(
-          assetApi.util.updateQueryData('getMarketAssets', undefined, (draft) => {
-            const asset = draft?.find((a) => a.id === assetId);
-            if (asset) {
-              asset.isFavorite = !asset.isFavorite;
-            }
-          }),
-        );
         try {
           await queryFulfilled;
         } catch {
-          patchResult.undo();
-          patchMarketList.undo();
+          patchMarket.undo();
+          patchDetails.undo();
         }
       },
     }),
+
     tradeAsset: build.mutation<AssetDetails, TradeAssetArgs>({
       queryFn: async ({ assetId, quantity, type }) => {
         try {
@@ -803,14 +246,10 @@ export const assetApi = baseApi.injectEndpoints({
             }
           }
 
-          const updatedAsset: AssetDetails = {
-            ...originalAsset,
-            myPosition: updatedPosition,
-          };
+          const updatedAsset: AssetDetails = { ...originalAsset, myPosition: updatedPosition };
+          updateMockAssetDetail(assetId, updatedAsset);
 
           updateAccountBalance(investmentAccount.id, nextBalance);
-          updateMockAssetDetails(assetId, updatedAsset);
-          updateMockPortfolioAssets(assetId, updatedPosition, updatedAsset);
 
           addMockOperation({
             id: `op-${Date.now()}`,
@@ -830,7 +269,14 @@ export const assetApi = baseApi.injectEndpoints({
           return { error: 'Ошибка при проведении торговой операции' };
         }
       },
-      invalidatesTags: () => ['Account', 'Operation', 'Asset'],
+      invalidatesTags: (_, __, { assetId }) => [
+        'Account',
+        'Operation',
+        'AssetDistribution',
+        'PortfolioAssets',
+        'PortfolioHistory',
+        { type: 'AssetDetails', id: assetId },
+      ],
     }),
   }),
 });
