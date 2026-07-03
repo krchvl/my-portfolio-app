@@ -8,6 +8,7 @@ import type {
   AssetDetails,
   AssetHistoryArgs,
   MarketAsset,
+  TradeAssetArgs,
 } from '../model/types';
 
 import amazonLogo from '/logos/amazon.png';
@@ -20,6 +21,12 @@ import nvidiaLogo from '/logos/nvidia.png';
 import sberLogo from '/logos/sber.png';
 import vtbLogo from '/logos/vtb.png';
 import yandexLogo from '/logos/yandex.svg';
+import minfinLogo from '/logos/minfin.svg';
+
+import { addMockOperation } from '@/entities/operation';
+import { mockAccounts, updateAccountBalance } from '@/entities/account';
+
+export const TRADING_COMMISSION_RATE = 0.001;
 
 const mockAssetDistribution: AssetGroup[] = [
   {
@@ -48,7 +55,7 @@ const mockAssetDistribution: AssetGroup[] = [
   },
 ];
 
-const mockPortfolioAssets: PortfolioAsset[] = [
+let mockPortfolioAssets: PortfolioAsset[] = [
   {
     id: '4',
     category: 'shares',
@@ -83,6 +90,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     id: '7',
     category: 'bonds',
     name: 'ОФЗ 26241',
+    iconUrl: minfinLogo,
     amount: '15 шт.',
     avgPrice: 1050.0,
     currentPrice: 1024.35,
@@ -101,7 +109,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
   },
 ];
 
-const mockAssetDetails: Record<string, AssetDetails> = {
+export let mockAssetDetails: Record<string, AssetDetails> = {
   '1': {
     id: '1',
     category: 'shares',
@@ -119,13 +127,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 0.03,
       eps: 2.45,
     },
-    myPosition: {
-      amount: 10,
-      avgPrice: 148.0,
-      totalValue: 1605.0,
-      totalChangeAbsolute: 125.0,
-      totalChangePercent: 8.4,
-    },
+    myPosition: undefined,
   },
   '2': {
     id: '2',
@@ -134,7 +136,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     ticker: 'VTBR',
     iconUrl: vtbLogo,
     description:
-      'Банк ВТБ — системообразующий российский банк, головная компания финансовой группы ВТБ, один из крупнейших участников рынка банковских услуг.',
+      'Банк ВТБ — системообразующий российский банк, головная компания financial группы ВТБ, один из крупнейших участников рынка банковских услуг.',
     currentPrice: 102.45,
     changeAbsolute: 6.85,
     changePercent: 7.17,
@@ -171,13 +173,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 11.5,
       eps: 37.2,
     },
-    myPosition: {
-      amount: 50,
-      avgPrice: 138.5,
-      totalValue: 7265,
-      totalChangeAbsolute: 340,
-      totalChangePercent: 4.9,
-    },
+    myPosition: undefined,
   },
   '4': {
     id: '4',
@@ -222,13 +218,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 9.1,
       eps: 29.4,
     },
-    myPosition: {
-      amount: 40,
-      avgPrice: 300,
-      totalValue: 12400,
-      totalChangeAbsolute: 400,
-      totalChangePercent: 3.3,
-    },
+    myPosition: undefined,
   },
   '6': {
     id: '6',
@@ -247,13 +237,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 0.0,
       eps: 0.0,
     },
-    myPosition: {
-      amount: 10000,
-      avgPrice: 12.6,
-      totalValue: 128500,
-      totalChangeAbsolute: 2500,
-      totalChangePercent: 1.98,
-    },
+    myPosition: undefined,
   },
   '7': {
     id: '7',
@@ -297,13 +281,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 0.0,
       eps: 0.0,
     },
-    myPosition: {
-      amount: 5,
-      avgPrice: 6500.0,
-      totalValue: 34201.0,
-      totalChangeAbsolute: 1701.0,
-      totalChangePercent: 5.23,
-    },
+    myPosition: undefined,
   },
   '9': {
     id: '9',
@@ -323,13 +301,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 0.55,
       eps: 6.13,
     },
-    myPosition: {
-      amount: 5,
-      avgPrice: 17000.0,
-      totalValue: 89421.0,
-      totalChangeAbsolute: 4421.0,
-      totalChangePercent: 5.2,
-    },
+    myPosition: undefined,
   },
   '10': {
     id: '10',
@@ -348,13 +320,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 11.2,
       eps: 1225,
     },
-    myPosition: {
-      amount: 5,
-      avgPrice: 7400,
-      totalValue: 38000,
-      totalChangeAbsolute: 1000,
-      totalChangePercent: 2.7,
-    },
+    myPosition: undefined,
   },
   '11': {
     id: '11',
@@ -398,13 +364,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 0,
       eps: 5.6,
     },
-    myPosition: {
-      amount: 6,
-      avgPrice: 210.0,
-      totalValue: 1351.8,
-      totalChangeAbsolute: 91.8,
-      totalChangePercent: 7.3,
-    },
+    myPosition: undefined,
   },
   '13': {
     id: '13',
@@ -449,13 +409,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 1.9,
       eps: 225.1,
     },
-    myPosition: {
-      amount: 8,
-      avgPrice: 3850.0,
-      totalValue: 32964.0,
-      totalChangeAbsolute: 2164.0,
-      totalChangePercent: 7.02,
-    },
+    myPosition: undefined,
   },
   '15': {
     id: '15',
@@ -475,39 +429,25 @@ const mockAssetDetails: Record<string, AssetDetails> = {
       dividendYield: 0.7,
       eps: 15.8,
     },
-    myPosition: {
-      amount: 4,
-      avgPrice: 490.0,
-      totalValue: 2020.8,
-      totalChangeAbsolute: 60.8,
-      totalChangePercent: 3.1,
-    },
+    myPosition: undefined,
   },
 };
 
 function generateSparkline(basePrice: number, changePercent: number, points = 7) {
   const result: HistoricalPricePoint[] = [];
-
   const startPrice = basePrice / (1 + changePercent / 100);
   const targetPrice = basePrice;
-
   const volatility =
     Math.abs(changePercent) < 2 ? 0.004 : Math.abs(changePercent) < 10 ? 0.01 : 0.02;
-
   let prevNoise = 0;
 
   for (let i = 0; i < points; i++) {
     const t = i / (points - 1);
-
     const smoothTrend = t * t * (3 - 2 * t);
-
     const trendValue = startPrice + (targetPrice - startPrice) * smoothTrend;
-
     const noise = (Math.random() - 0.5) * volatility;
     const smoothedNoise = prevNoise * 0.6 + noise * 0.4;
-
     prevNoise = smoothedNoise;
-
     const value = trendValue * (1 + smoothedNoise);
 
     result.push({
@@ -517,6 +457,43 @@ function generateSparkline(basePrice: number, changePercent: number, points = 7)
   }
 
   return result;
+}
+
+function updateMockAssetDetails(assetId: string, updatedAsset: AssetDetails) {
+  mockAssetDetails = {
+    ...mockAssetDetails,
+    [assetId]: updatedAsset,
+  };
+}
+
+function updateMockPortfolioAssets(
+  assetId: string,
+  updatedPosition: AssetDetails['myPosition'],
+  updatedAsset: AssetDetails,
+) {
+  if (updatedPosition) {
+    const updatedPortfolioAsset: PortfolioAsset = {
+      id: updatedAsset.id,
+      category: updatedAsset.category,
+      name: updatedAsset.name,
+      amount: `${updatedPosition.amount} шт.`,
+      avgPrice: updatedPosition.avgPrice,
+      currentPrice: updatedAsset.currentPrice,
+      totalValue: updatedPosition.totalValue,
+      changePercent: updatedPosition.totalChangePercent,
+    };
+
+    const exists = mockPortfolioAssets.some((a) => a.id === assetId);
+    if (exists) {
+      mockPortfolioAssets = mockPortfolioAssets.map((a) =>
+        a.id === assetId ? updatedPortfolioAsset : a,
+      );
+    } else {
+      mockPortfolioAssets = [...mockPortfolioAssets, updatedPortfolioAsset];
+    }
+  } else {
+    mockPortfolioAssets = mockPortfolioAssets.filter((a) => a.id !== assetId);
+  }
 }
 
 export const assetApi = baseApi.injectEndpoints({
@@ -536,7 +513,6 @@ export const assetApi = baseApi.injectEndpoints({
       queryFn: async (period) => {
         try {
           await delay(1000);
-
           const currentPortfolioValue = 263359.25;
 
           switch (period) {
@@ -618,7 +594,6 @@ export const assetApi = baseApi.injectEndpoints({
       queryFn: async ({ assetId, period }) => {
         try {
           await delay(500);
-
           const asset = mockAssetDetails[assetId];
           const basePrice = asset ? asset.currentPrice : 300;
 
@@ -668,7 +643,7 @@ export const assetApi = baseApi.injectEndpoints({
               return { data: [] };
           }
         } catch {
-          return { error: 'Не удалось загрузить историю цен актива' };
+          return { error: 'Не удалось загрузить историю цену актива' };
         }
       },
       providesTags: (_, __, arg) => [{ type: 'Asset', id: `HISTORY-${arg.assetId}-${arg.period}` }],
@@ -677,7 +652,6 @@ export const assetApi = baseApi.injectEndpoints({
       queryFn: async () => {
         try {
           await delay(600);
-
           const marketAssets: MarketAsset[] = Object.values(mockAssetDetails).map((asset) => {
             const basePrice = asset.currentPrice;
             const sparklineData: HistoricalPricePoint[] = generateSparkline(
@@ -719,7 +693,6 @@ export const assetApi = baseApi.injectEndpoints({
         mockAssetDetails[assetId] = updatedAsset;
         return { data: updatedAsset };
       },
-
       async onQueryStarted(assetId, { dispatch, queryFulfilled }) {
         const patchResult = dispatch(
           assetApi.util.updateQueryData('getAssetDetails', assetId, (draft) => {
@@ -745,6 +718,112 @@ export const assetApi = baseApi.injectEndpoints({
         }
       },
     }),
+    tradeAsset: build.mutation<AssetDetails, TradeAssetArgs>({
+      queryFn: async ({ assetId, quantity, type }) => {
+        try {
+          await delay(600);
+
+          const originalAsset = mockAssetDetails[assetId];
+          if (!originalAsset) return { error: 'Актив не найден' };
+
+          const investmentAccount = mockAccounts.find((acc) => acc.type === 'investment');
+          if (!investmentAccount) return { error: 'Инвестиционный счет не найден' };
+
+          const rawCost = originalAsset.currentPrice * quantity;
+          const commission = Number((rawCost * TRADING_COMMISSION_RATE).toFixed(2));
+          let finalAccountDeduction = rawCost;
+          let nextBalance = investmentAccount.balance;
+
+          if (type === 'buy') {
+            finalAccountDeduction = rawCost + commission;
+            if (investmentAccount.balance < finalAccountDeduction) {
+              return { error: 'Недостаточно средств на инвестиционном счете' };
+            }
+            nextBalance = Number((investmentAccount.balance - finalAccountDeduction).toFixed(2));
+          } else {
+            finalAccountDeduction = rawCost - commission;
+            if (!originalAsset.myPosition || originalAsset.myPosition.amount < quantity) {
+              return { error: 'Недостаточно активов для продажи' };
+            }
+            nextBalance = Number((investmentAccount.balance + finalAccountDeduction).toFixed(2));
+          }
+
+          const currentPosition = originalAsset.myPosition || {
+            amount: 0,
+            avgPrice: 0,
+            totalValue: 0,
+            totalChangeAbsolute: 0,
+            totalChangePercent: 0,
+          };
+
+          let updatedPosition: AssetDetails['myPosition'] = undefined;
+          const currentAmount = currentPosition.amount;
+          const currentAvgPrice = currentPosition.avgPrice;
+
+          if (type === 'buy') {
+            const newAmount = currentAmount + quantity;
+            const avgPrice = Number(
+              ((currentAmount * currentAvgPrice + rawCost) / newAmount).toFixed(2),
+            );
+            const totalValue = Number((newAmount * originalAsset.currentPrice).toFixed(2));
+
+            updatedPosition = {
+              amount: newAmount,
+              avgPrice,
+              totalValue,
+              totalChangeAbsolute: Number((totalValue - newAmount * avgPrice).toFixed(2)),
+              totalChangePercent: Number(
+                (((originalAsset.currentPrice - avgPrice) / avgPrice) * 100).toFixed(2),
+              ),
+            };
+          } else {
+            const newAmount = currentAmount - quantity;
+            if (newAmount > 0) {
+              const totalValue = Number((newAmount * originalAsset.currentPrice).toFixed(2));
+              updatedPosition = {
+                amount: newAmount,
+                avgPrice: currentAvgPrice,
+                totalValue,
+                totalChangeAbsolute: Number((totalValue - newAmount * currentAvgPrice).toFixed(2)),
+                totalChangePercent: Number(
+                  (
+                    ((originalAsset.currentPrice - currentAvgPrice) / currentAvgPrice) *
+                    100
+                  ).toFixed(2),
+                ),
+              };
+            }
+          }
+
+          const updatedAsset: AssetDetails = {
+            ...originalAsset,
+            myPosition: updatedPosition,
+          };
+
+          updateAccountBalance(investmentAccount.id, nextBalance);
+          updateMockAssetDetails(assetId, updatedAsset);
+          updateMockPortfolioAssets(assetId, updatedPosition, updatedAsset);
+
+          addMockOperation({
+            id: `op-${Date.now()}`,
+            accountId: investmentAccount.id,
+            accountTitle: investmentAccount.title,
+            type: type,
+            title: updatedAsset.name,
+            quantity: quantity,
+            price: updatedAsset.currentPrice,
+            totalAmount: Number(finalAccountDeduction.toFixed(2)),
+            currency: updatedAsset.category === 'currency' ? 'USD' : 'RUB',
+            date: new Date().toISOString(),
+          });
+
+          return { data: updatedAsset };
+        } catch {
+          return { error: 'Ошибка при проведении торговой операции' };
+        }
+      },
+      invalidatesTags: () => ['Account', 'Operation', 'Asset'],
+    }),
   }),
 });
 
@@ -756,4 +835,5 @@ export const {
   useGetAssetHistoryQuery,
   useToggleFavoriteMutation,
   useGetMarketAssetsQuery,
+  useTradeAssetMutation,
 } = assetApi;
