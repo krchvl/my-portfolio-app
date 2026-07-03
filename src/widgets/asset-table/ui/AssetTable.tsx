@@ -102,6 +102,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
         ...asset,
         ticker: marketInfo?.ticker,
         isFavorite: marketInfo?.isFavorite || false,
+        iconUrl: marketInfo?.iconUrl,
       };
     });
   }, [assets, marketAssets]);

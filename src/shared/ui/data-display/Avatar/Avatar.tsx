@@ -15,10 +15,15 @@ const avatarVariants = cva(
         circle: 'rounded-full',
         square: 'rounded-ui',
       },
+      fit: {
+        cover: '[&>img]:object-cover',
+        contain: '[&>img]:object-contain p-1.5',
+      },
     },
     defaultVariants: {
       size: 'md',
       shape: 'circle',
+      fit: 'cover',
     },
   },
 );
@@ -31,7 +36,7 @@ export interface AvatarProps
 }
 
 export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
-  ({ className, src, alt, fallback, size, shape, ...props }, ref) => {
+  ({ className, src, alt, fallback, size, shape, fit = 'cover', ...props }, ref) => {
     const [hasError, setHasError] = useState(false);
 
     useEffect(() => {
@@ -41,7 +46,15 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
     const showFallback = !src || hasError;
 
     return (
-      <div ref={ref} className={cn(avatarVariants({ size, shape }), className)} {...props}>
+      <div
+        ref={ref}
+        className={cn(
+          avatarVariants({ size, shape, fit }),
+          className,
+          src && 'text-foreground bg-transparent',
+        )}
+        {...props}
+      >
         {showFallback ? (
           <span className="uppercase">{fallback}</span>
         ) : (

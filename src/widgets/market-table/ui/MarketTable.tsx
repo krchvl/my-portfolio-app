@@ -163,6 +163,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                   <AssetAvatar
                     category={asset.category}
                     name={asset.name}
+                    src={asset.iconUrl}
                     alt={asset.name}
                     size="sm"
                   />
@@ -244,6 +245,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                             <AssetAvatar
                               category={asset.category}
                               name={asset.name}
+                              src={asset.iconUrl}
                               alt={asset.name}
                             />
                             <div className="flex flex-col">

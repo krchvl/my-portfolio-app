@@ -34,7 +34,13 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
     return (
       <div ref={ref} className={cn('flex flex-col gap-5', className)}>
         <div className="flex w-full items-center gap-3">
-          <AssetAvatar category={asset.category} name={asset.name} size="lg" />
+          <AssetAvatar
+            src={asset.iconUrl}
+            alt={asset.name}
+            category={asset.category}
+            name={asset.name}
+            size="lg"
+          />
           <div className="flex w-full flex-col gap-1">
             <div className="flex w-full items-center justify-between gap-2.5 sm:justify-start">
               <h1 className="text-h1">{asset.name}</h1>

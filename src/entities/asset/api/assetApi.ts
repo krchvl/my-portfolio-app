@@ -10,6 +10,17 @@ import type {
   MarketAsset,
 } from '../model/types';
 
+import amazonLogo from '/logos/amazon.png';
+import appleLogo from '/logos/apple.svg';
+import gazpromLogo from '/logos/gazprom.png';
+import lukoilLogo from '/logos/lukoil.svg';
+import microsoftLogo from '/logos/microsoft.png';
+import mtcLogo from '/logos/mtc.png';
+import nvidiaLogo from '/logos/nvidia.png';
+import sberLogo from '/logos/sber.png';
+import vtbLogo from '/logos/vtb.png';
+import yandexLogo from '/logos/yandex.svg';
+
 const mockAssetDistribution: AssetGroup[] = [
   {
     category: 'shares',
@@ -96,6 +107,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'NVIDIA',
     ticker: 'NVDA',
+    iconUrl: nvidiaLogo,
     description: 'NVIDIA — лидер в области графических процессоров и инфраструктуры ИИ.',
     currentPrice: 160.5,
     changeAbsolute: 4.2,
@@ -120,6 +132,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'ВТБ',
     ticker: 'VTBR',
+    iconUrl: vtbLogo,
     description:
       'Банк ВТБ — системообразующий российский банк, головная компания финансовой группы ВТБ, один из крупнейших участников рынка банковских услуг.',
     currentPrice: 102.45,
@@ -145,6 +158,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'Газпром',
     ticker: 'GAZP',
+    iconUrl: gazpromLogo,
     description:
       'Газпром — крупнейшая энергетическая компания России и один из крупнейших в мире производителей и экспортеров природного газа.',
     currentPrice: 145.3,
@@ -170,6 +184,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'Сбербанк',
     ticker: 'SBER',
+    iconUrl: sberLogo,
     description:
       'Сбербанк — крупнейший банк России, один из ведущих финансовых институтов в Восточной Европе и ключевой кредитор российской экономики.',
     currentPrice: 327.45,
@@ -195,6 +210,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'МТС',
     ticker: 'MTSS',
+    iconUrl: mtcLogo,
     description: 'МТС — крупнейший телеком-оператор России.',
     currentPrice: 310,
     changeAbsolute: 4.5,
@@ -270,7 +286,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     name: 'Золото',
     ticker: 'GLDRUB_TOM',
     description:
-      'Биржевое золото на Московской бирсе с расчетами «завтра». Традиционный защитный актив, стоимость которого привязана к мировым ценам на тройскую унцию драгоценного металла.',
+      'Биржевое золото на Московской бирже с расчетами «завтра». Традиционный защитный актив, стоимость которого привязана к мировым ценам на тройскую унцию драгоценного металла.',
     currentPrice: 6840.2,
     changeAbsolute: -54.3,
     changePercent: -0.79,
@@ -294,6 +310,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'Apple Inc.',
     ticker: 'AAPL',
+    iconUrl: appleLogo,
     description:
       'Apple Inc. — американская корпорация, один из мировых лидеров в области производства потребительской электроники, программного обеспечения и цифровых услуг.',
     currentPrice: 17884.2,
@@ -319,6 +336,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'Лукойл',
     ticker: 'LKOH',
+    iconUrl: lukoilLogo,
     description: 'Лукойл — одна из крупнейших частных нефтяных компаний России.',
     currentPrice: 7600,
     changeAbsolute: 120,
@@ -368,6 +386,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'Amazon',
     ticker: 'AMZN',
+    iconUrl: amazonLogo,
     description: 'Amazon — крупнейший в мире e-commerce и облачный провайдер (AWS).',
     currentPrice: 225.3,
     changeAbsolute: 3.5,
@@ -417,6 +436,7 @@ const mockAssetDetails: Record<string, AssetDetails> = {
     category: 'shares',
     name: 'Яндекс',
     ticker: 'YDEX',
+    iconUrl: yandexLogo,
     description:
       'Яндекс — ведущая российская IT-компания, развивающая поисковую систему, экосистему сервисов (Такси, Доставка, Маркет, Плюс) и технологии искусственного интеллекта.',
     currentPrice: 4120.5,
@@ -440,33 +460,9 @@ const mockAssetDetails: Record<string, AssetDetails> = {
   '15': {
     id: '15',
     category: 'shares',
-    name: 'Роснефть',
-    ticker: 'ROSN',
-    description:
-      'Роснефть — крупнейшая нефтяная компания России по добыче и запасам углеводородов.',
-    currentPrice: 470,
-    changeAbsolute: -6.2,
-    changePercent: -1.3,
-    isFavorite: false,
-    metrics: {
-      marketCap: '5.1 трлн ₽',
-      pe: 5.8,
-      dividendYield: 9.8,
-      eps: 81.0,
-    },
-    myPosition: {
-      amount: 30,
-      avgPrice: 455,
-      totalValue: 14100,
-      totalChangeAbsolute: 450,
-      totalChangePercent: 3.2,
-    },
-  },
-  '16': {
-    id: '16',
-    category: 'shares',
     name: 'Microsoft',
     ticker: 'MSFT',
+    iconUrl: microsoftLogo,
     description:
       'Microsoft — глобальная технологическая компания, лидер в области облачных вычислений, ПО и корпоративных сервисов.',
     currentPrice: 505.2,
@@ -697,6 +693,7 @@ export const assetApi = baseApi.injectEndpoints({
               currentPrice: basePrice,
               changePercent: asset.changePercent,
               isFavorite: asset.isFavorite,
+              iconUrl: asset.iconUrl,
               sparklineData,
             };
           });

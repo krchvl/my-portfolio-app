@@ -67,5 +67,6 @@ export interface MarketAsset {
   currentPrice: number;
   changePercent: number;
   isFavorite: boolean;
+  iconUrl?: string;
   sparklineData: HistoricalPricePoint[];
 }
