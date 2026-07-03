@@ -9,6 +9,7 @@ import type {
   AssetHistoryArgs,
   MarketAsset,
   TradeAssetArgs,
+  AssetCategory,
 } from '../model/types';
 
 import amazonLogo from '/logos/amazon.png';
@@ -27,33 +28,6 @@ import { addMockOperation } from '@/entities/operation';
 import { mockAccounts, updateAccountBalance } from '@/entities/account';
 
 export const TRADING_COMMISSION_RATE = 0.001;
-
-const mockAssetDistribution: AssetGroup[] = [
-  {
-    category: 'shares',
-    title: 'Акции',
-    value: 5323.5,
-    percent: 2.64,
-  },
-  {
-    category: 'etf',
-    title: 'ETF',
-    value: 150370.5,
-    percent: 74.56,
-  },
-  {
-    category: 'bonds',
-    title: 'Облигации',
-    value: 15365.25,
-    percent: 7.62,
-  },
-  {
-    category: 'currency',
-    title: 'Валюта',
-    value: 92300,
-    percent: 15.18,
-  },
-];
 
 let mockPortfolioAssets: PortfolioAsset[] = [
   {
@@ -496,24 +470,58 @@ function updateMockPortfolioAssets(
   }
 }
 
+function getLiveTotalPortfolioValue() {
+  const totalAssetsValue = mockPortfolioAssets.reduce((sum, asset) => sum + asset.totalValue, 0);
+
+  return Number(totalAssetsValue.toFixed(2));
+}
+
 export const assetApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAssetDistribution: build.query<AssetGroup[], void>({
       queryFn: async () => {
-        try {
-          await delay(1500);
-          return { data: mockAssetDistribution };
-        } catch {
-          return { error: 'Не удалось загрузить распределение активов' };
-        }
+        await delay(1000);
+
+        const totalAssetsValue = mockPortfolioAssets.reduce(
+          (sum, asset) => sum + asset.totalValue,
+          0,
+        );
+        const investmentAccount = mockAccounts.find((acc) => acc.type === 'investment');
+        const cash = investmentAccount ? investmentAccount.balance : 0;
+        const totalPortfolioValue = totalAssetsValue + cash;
+
+        const categories: Record<string, { title: string; value: number }> = {
+          shares: { title: 'Акции', value: 0 },
+          etf: { title: 'ETF', value: 0 },
+          bonds: { title: 'Облигации', value: 0 },
+          currency: { title: 'Валюта', value: 0 },
+        };
+
+        mockPortfolioAssets.forEach((asset) => {
+          if (categories[asset.category]) {
+            categories[asset.category].value += asset.totalValue;
+          }
+        });
+
+        const data: AssetGroup[] = Object.entries(categories).map(([category, item]) => ({
+          category: category as AssetCategory,
+          title: item.title,
+          value: Number(item.value.toFixed(2)),
+          percent:
+            totalPortfolioValue > 0
+              ? Number(((item.value / totalPortfolioValue) * 100).toFixed(2))
+              : 0,
+        }));
+
+        return { data };
       },
-      providesTags: ['Asset'],
+      providesTags: ['Asset', 'Account'],
     }),
     getPortfolioHistory: build.query<HistoricalPricePoint[], ChartPeriod>({
       queryFn: async (period) => {
         try {
           await delay(1000);
-          const currentPortfolioValue = 263359.25;
+          const currentPortfolioValue = getLiveTotalPortfolioValue();
 
           switch (period) {
             case '1Д':
