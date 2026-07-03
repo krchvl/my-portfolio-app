@@ -1,0 +1,418 @@
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Star, TrendingUp, Search } from 'lucide-react';
+import { AssetAvatar } from '@/entities/asset';
+import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { useGetMarketAssetsQuery, useToggleFavoriteMutation } from '@/entities/asset';
+import {
+  Card,
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@/shared/ui/layout';
+import { Skeleton, ErrorState, EmptyState } from '@/shared/ui/feedback';
+import { Button, Input } from '@/shared/ui/controls';
+import { LayoutGrid, List } from 'lucide-react';
+import { MiniSparkLine } from '@/shared/ui/data-display';
+import cn from '@/shared/lib/clsx';
+import isCustomError from '@/shared/lib/api';
+
+type ViewMode = 'grid' | 'list';
+
+const filterTabs = [
+  { id: 'all', label: 'Все' },
+  { id: 'favorite', label: 'Избранное' },
+  { id: 'shares', label: 'Акции' },
+  { id: 'etf', label: 'ETF' },
+  { id: 'bonds', label: 'Облигации' },
+  { id: 'currency', label: 'Валюта' },
+];
+
+interface MarketTableProps {
+  onAssetClick?: (assetId: string) => void;
+}
+
+export default function MarketTable({ onAssetClick }: MarketTableProps) {
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = searchParams.get('search') || '';
+  const activeTab = searchParams.get('tab') || 'all';
+
+  const { data: assets = [], isLoading, error, refetch } = useGetMarketAssetsQuery();
+  const [toggleFavorite] = useToggleFavoriteMutation();
+
+  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+
+    setSearchParams(
+      (prev) => {
+        if (value.trim()) {
+          prev.set('search', value);
+        } else {
+          prev.delete('search');
+        }
+        return prev;
+      },
+      { replace: true },
+    );
+  };
+
+  const handleTabChange = (nextTab: string) => {
+    setSearchParams(
+      (prev) => {
+        if (nextTab && nextTab !== 'all') {
+          prev.set('tab', nextTab);
+        } else {
+          prev.delete('tab');
+        }
+        return prev;
+      },
+      { replace: true },
+    );
+  };
+
+  const filteredAssets = useMemo(() => {
+    return assets.filter((asset) => {
+      const matchesTab =
+        activeTab === 'favorite'
+          ? asset.isFavorite
+          : activeTab === 'all' || asset.category === activeTab;
+      if (!matchesTab) return false;
+
+      const query = searchQuery.trim().toLowerCase();
+      if (!query) return true;
+
+      return asset.name.toLowerCase().includes(query) || asset.ticker.toLowerCase().includes(query);
+    });
+  }, [assets, activeTab, searchQuery]);
+
+  if (isLoading) {
+    return <Skeleton className="rounded-ui h-64 w-full" />;
+  }
+
+  if (error) {
+    return <ErrorState description={errorMessage} onRetry={refetch} />;
+  }
+
+  const handleFavoriteClick = (e: React.MouseEvent, assetId: string) => {
+    e.stopPropagation();
+    toggleFavorite(assetId);
+  };
+
+  const renderContent = () => {
+    if (filteredAssets.length === 0) {
+      return (
+        <EmptyState
+          className="py-12"
+          icon={<TrendingUp className="size-8" />}
+          title="Активы не найдены"
+          description={
+            searchQuery.trim()
+              ? 'Попробуйте изменить поисковый запрос'
+              : activeTab === 'favorite'
+                ? 'Добавьте интересующие вас инструменты в избранное для быстрого доступа'
+                : 'В данной категории рынка пока нет доступных инструментов'
+          }
+        />
+      );
+    }
+
+    return (
+      <>
+        <div className="block w-full space-y-3 md:hidden">
+          {filteredAssets.map((asset) => {
+            const isPositive = asset.changePercent >= 0;
+
+            return (
+              <Card
+                key={asset.id}
+                variant="default"
+                size="md"
+                className={cn(
+                  'border-border/40 flex w-full items-center justify-between gap-2 border',
+                  onAssetClick && 'active:bg-surface-secondary/60 cursor-pointer transition-colors',
+                )}
+                onClick={() => onAssetClick?.(asset.id)}
+              >
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="transparent"
+                    size="sm"
+                    className="h-auto w-auto p-0"
+                    onClick={(e) => handleFavoriteClick(e, asset.id)}
+                  >
+                    <Star
+                      className={cn(
+                        'size-5 transition-colors',
+                        asset.isFavorite
+                          ? 'fill-warning text-warning'
+                          : 'text-foreground-secondary/80',
+                      )}
+                    />
+                  </Button>
+                  <AssetAvatar
+                    category={asset.category}
+                    name={asset.name}
+                    src={asset.iconUrl}
+                    alt={asset.name}
+                    size="sm"
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-body leading-tight font-semibold">{asset.name}</span>
+                    <span className="text-foreground-secondary mt-0.5 text-xs">{asset.ticker}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-end gap-y-0.5">
+                  <span className="text-foreground text-body leading-tight font-bold">
+                    {formatCurrency(asset.currentPrice)}
+                  </span>
+                  <span
+                    className={cn(
+                      'text-xs font-medium',
+                      isPositive ? 'text-success' : 'text-danger',
+                    )}
+                  >
+                    {formatPercent(asset.changePercent)}
+                  </span>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+
+        <div className="hidden w-full md:block">
+          {viewMode === 'list' ? (
+            <Card
+              variant="default"
+              size="none"
+              className="border-border/50 w-full overflow-hidden border"
+            >
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-border/50 border-b">
+                    <TableHead className="w-10 pb-3"></TableHead>
+                    <TableHead className="h-auto pb-3 text-left">Инструмент</TableHead>
+                    <TableHead className="h-auto pb-3">Цена</TableHead>
+                    <TableHead className="h-auto">Изменение</TableHead>
+                    <TableHead className="h-auto pr-6 pb-3">График</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredAssets.map((asset) => {
+                    const isPositive = asset.changePercent >= 0;
+
+                    return (
+                      <TableRow
+                        key={asset.id}
+                        className={cn(
+                          'border-border/30 border-b last:border-0',
+                          onAssetClick &&
+                            'hover:bg-surface-secondary/40 cursor-pointer transition-colors',
+                        )}
+                        onClick={() => onAssetClick?.(asset.id)}
+                      >
+                        <TableCell className="p-0 py-3.5 pl-4 align-middle">
+                          <Button
+                            variant="transparent"
+                            size="sm"
+                            className="h-auto w-auto p-0 hover:bg-transparent"
+                            onClick={(e) => handleFavoriteClick(e, asset.id)}
+                          >
+                            <Star
+                              className={cn(
+                                'size-4 transition-colors',
+                                asset.isFavorite
+                                  ? 'fill-warning text-warning'
+                                  : 'text-foreground-secondary/80',
+                              )}
+                            />
+                          </Button>
+                        </TableCell>
+
+                        <TableCell className="py-3.5 text-left align-middle">
+                          <div className="flex items-center gap-3.5">
+                            <AssetAvatar
+                              category={asset.category}
+                              name={asset.name}
+                              src={asset.iconUrl}
+                              alt={asset.name}
+                            />
+                            <div className="flex flex-col">
+                              <span className="text-foreground font-medium">{asset.name}</span>
+                              <span className="text-foreground-secondary text-xs uppercase">
+                                {asset.ticker}
+                              </span>
+                            </div>
+                          </div>
+                        </TableCell>
+
+                        <TableCell className="py-3.5 align-middle font-semibold">
+                          {formatCurrency(asset.currentPrice)}
+                        </TableCell>
+
+                        <TableCell
+                          className={cn(
+                            'py-3.5 align-middle font-medium',
+                            isPositive ? 'text-success' : 'text-danger',
+                          )}
+                        >
+                          {formatPercent(asset.changePercent)}
+                        </TableCell>
+
+                        <TableCell className="py-2 pr-6 text-right align-middle">
+                          <div className="mx-auto h-10 w-full">
+                            <MiniSparkLine points={asset.sparklineData} isPositive={isPositive} />
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </Card>
+          ) : (
+            <div className="md:grid-layout-3 grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
+              {filteredAssets.map((asset) => {
+                const isPositive = asset.changePercent >= 0;
+
+                return (
+                  <Card
+                    key={asset.id}
+                    variant="raised"
+                    size="md"
+                    className={cn(
+                      'relative flex flex-col gap-4',
+                      onAssetClick && 'hover:border-border-hover cursor-pointer transition-all',
+                    )}
+                    onClick={() => onAssetClick?.(asset.id)}
+                  >
+                    <div className="relative flex w-full items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <AssetAvatar
+                          category={asset.category}
+                          name={asset.name}
+                          src={asset.iconUrl}
+                          alt={asset.name}
+                          size="md"
+                        />
+                        <div className="flex flex-col">
+                          <span className="text-foreground text-body font-semibold">
+                            {asset.name}
+                          </span>
+                          <span className="text-foreground-secondary text-xs uppercase">
+                            {asset.ticker}
+                          </span>
+                        </div>
+                      </div>
+
+                      <Button
+                        variant="transparent"
+                        size="sm"
+                        className="absolute top-1/2 -right-1 h-auto w-auto -translate-y-1/2 p-0 hover:bg-transparent"
+                        onClick={(e) => handleFavoriteClick(e, asset.id)}
+                      >
+                        <Star
+                          className={cn(
+                            'size-4 transition-colors',
+                            asset.isFavorite
+                              ? 'fill-warning text-warning'
+                              : 'text-foreground-secondary/80',
+                          )}
+                        />
+                      </Button>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between">
+                      <div className="relative -top-1 flex flex-col">
+                        <span className="text-foreground text-lg font-bold">
+                          {formatCurrency(asset.currentPrice)}
+                        </span>
+                        <span
+                          className={cn(
+                            'mt-0.5 text-xs font-medium',
+                            isPositive ? 'text-success' : 'text-danger',
+                          )}
+                        >
+                          {formatPercent(asset.changePercent)}
+                        </span>
+                      </div>
+
+                      <div className="h-12 w-24">
+                        <MiniSparkLine points={asset.sparklineData} isPositive={isPositive} />
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Tabs value={activeTab} onValueChange={handleTabChange}>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
+          <TabsList label="Категории рынка" className="border-border/50 w-full md:w-auto">
+            {filterTabs.map((tab) => (
+              <TabsTrigger key={tab.id} value={tab.id} className="snap-mini">
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          <div className="flex items-center gap-3">
+            <div className="flex w-full items-center gap-3 md:max-w-xs md:flex-1">
+              <Input
+                variant="default"
+                size="md"
+                placeholder="Поиск инструмента или тикера..."
+                value={searchQuery}
+                onChange={handleSearchChange}
+                leftIcon={<Search className="size-4" />}
+              />
+            </div>
+
+            <div className="border-border/50 rounded-ui hidden shrink-0 gap-x-2 border md:flex">
+              <Button
+                variant={viewMode === 'grid' ? 'primary' : 'transparent'}
+                size="sm"
+                onClick={() => setViewMode('grid')}
+                className={cn('size-10', viewMode !== 'grid' && 'text-foreground-secondary')}
+              >
+                <LayoutGrid className="size-5" />
+              </Button>
+              <Button
+                variant={viewMode === 'list' ? 'primary' : 'transparent'}
+                size="sm"
+                onClick={() => setViewMode('list')}
+                className={cn('size-10', viewMode !== 'list' && 'text-foreground-secondary')}
+              >
+                <List className="size-5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {filterTabs.map((tab) => (
+          <TabsContent key={tab.id} value={tab.id} className="mt-5">
+            {renderContent()}
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  );
+}

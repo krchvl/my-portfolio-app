@@ -7,6 +7,7 @@ import cn from '@/shared/lib/clsx';
 export interface AssetAvatarProps extends Omit<AvatarProps, 'fallback'> {
   category: AssetCategory;
   name: string;
+  fit?: AvatarProps['fit'];
 }
 
 const categoryBgClasses = {
@@ -30,7 +31,10 @@ const avatarTextVariants = cva('text-surface font-semibold uppercase', {
 });
 
 export const AssetAvatar = forwardRef<HTMLDivElement, AssetAvatarProps>(
-  ({ className, category, name, size = 'sm', shape = 'circle', ...props }, ref) => {
+  (
+    { className, category, name, size = 'sm', fit = 'contain', shape = 'circle', ...props },
+    ref,
+  ) => {
     const fallbackChar = name.substring(0, 1);
 
     return (
@@ -38,6 +42,7 @@ export const AssetAvatar = forwardRef<HTMLDivElement, AssetAvatarProps>(
         ref={ref}
         size={size}
         shape={shape}
+        fit={fit}
         fallback={fallbackChar}
         className={cn(categoryBgClasses[category], avatarTextVariants({ size }), className)}
         {...props}

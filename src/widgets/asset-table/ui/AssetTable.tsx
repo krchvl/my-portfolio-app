@@ -1,19 +1,25 @@
 import { useMemo, useState } from 'react';
-import { AssetAvatar, useGetPortfolioAssetsQuery } from '@/entities/asset';
+import { useSearchParams } from 'react-router-dom';
+import {
+  AssetAvatar,
+  useGetMarketAssetsQuery,
+  useGetPortfolioAssetsQuery,
+  useToggleFavoriteMutation,
+} from '@/entities/asset';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
 import {
   Card,
   Table,
   TableHeader,
   TableBody,
-  TableHead,
   TableRow,
+  TableHead,
   TableCell,
 } from '@/shared/ui/layout';
-import { Skeleton, ErrorState } from '@/shared/ui/feedback';
+import { Skeleton, ErrorState, EmptyState } from '@/shared/ui/feedback';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/shared/ui/layout';
-import { Button } from '@/shared/ui/controls';
-import { Plus, LayoutGrid, List } from 'lucide-react';
+import { Button, Input } from '@/shared/ui/controls';
+import { Plus, LayoutGrid, List, Search, TrendingUp, Star } from 'lucide-react';
 import cn from '@/shared/lib/clsx';
 import { Badge } from '@/shared/ui/data-display';
 import isCustomError from '@/shared/lib/api';
@@ -21,7 +27,8 @@ import isCustomError from '@/shared/lib/api';
 type ViewMode = 'grid' | 'list';
 
 const filterTabs = [
-  { id: 'all', label: 'Все активы' },
+  { id: 'all', label: 'Все' },
+  { id: 'favorites', label: 'Избранное' },
   { id: 'shares', label: 'Акции' },
   { id: 'etf', label: 'ETF' },
   { id: 'bonds', label: 'Облигации' },
@@ -33,17 +40,89 @@ interface AssetTableProps {
 }
 
 export default function AssetTable({ onAssetClick }: AssetTableProps) {
-  const [activeTab, setActiveTab] = useState<string>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
 
-  const { data: assets = [], isLoading, error, refetch } = useGetPortfolioAssetsQuery();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = searchParams.get('search') || '';
+  const activeTab = searchParams.get('tab') || 'all';
+
+  const {
+    data: assets = [],
+    isLoading: isAssetsLoading,
+    error,
+    refetch,
+  } = useGetPortfolioAssetsQuery();
+
+  const { data: marketAssets = [], isLoading: isMarketLoading } = useGetMarketAssetsQuery();
+  const [toggleFavorite] = useToggleFavoriteMutation();
+
+  const isLoading = isAssetsLoading || isMarketLoading;
 
   const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchParams(
+      (prev) => {
+        if (value.trim()) {
+          prev.set('search', value);
+        } else {
+          prev.delete('search');
+        }
+        return prev;
+      },
+      { replace: true },
+    );
+  };
+
+  const handleTabChange = (nextTab: string) => {
+    setSearchParams(
+      (prev) => {
+        if (nextTab && nextTab !== 'all') {
+          prev.set('tab', nextTab);
+        } else {
+          prev.delete('tab');
+        }
+        return prev;
+      },
+      { replace: true },
+    );
+  };
+
+  const handleFavoriteClick = (e: React.MouseEvent, assetId: string) => {
+    e.stopPropagation();
+    toggleFavorite(assetId);
+  };
+
+  const extendedAssets = useMemo(() => {
+    return assets.map((asset) => {
+      const marketInfo = marketAssets.find((m) => m.id === asset.id);
+
+      return {
+        ...asset,
+        ticker: marketInfo?.ticker,
+        isFavorite: marketInfo?.isFavorite || false,
+        iconUrl: marketInfo?.iconUrl,
+      };
+    });
+  }, [assets, marketAssets]);
+
   const filteredAssets = useMemo(() => {
-    if (activeTab === 'all') return assets;
-    return assets.filter((asset) => asset.category === activeTab);
-  }, [assets, activeTab]);
+    return extendedAssets.filter((asset) => {
+      if (activeTab === 'favorites') {
+        if (!asset.isFavorite) return false;
+      } else if (activeTab !== 'all' && asset.category !== activeTab) {
+        return false;
+      }
+
+      const query = searchQuery.trim().toLowerCase();
+      if (!query) return true;
+
+      return (
+        asset.name.toLowerCase().includes(query) || asset.ticker?.toLowerCase().includes(query)
+      );
+    });
+  }, [extendedAssets, activeTab, searchQuery]);
 
   if (isLoading) {
     return <Skeleton className="rounded-ui h-64 w-full" />;
@@ -54,6 +133,21 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   }
 
   const renderContent = () => {
+    if (filteredAssets.length === 0) {
+      return (
+        <EmptyState
+          className="py-12"
+          icon={<TrendingUp className="size-8" />}
+          title="Активы не найдены"
+          description={
+            searchQuery.trim()
+              ? 'Попробуйте изменить поисковый запрос'
+              : 'В данной категории портфеля пока нет доступных активов'
+          }
+        />
+      );
+    }
+
     return (
       <>
         <div className="block w-full space-y-3 md:hidden">
@@ -74,6 +168,21 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                 tabIndex={onAssetClick ? 0 : undefined}
               >
                 <div className="flex items-center gap-3">
+                  <Button
+                    variant="transparent"
+                    size="sm"
+                    className="h-auto w-auto p-0"
+                    onClick={(e) => handleFavoriteClick(e, asset.id)}
+                  >
+                    <Star
+                      className={cn(
+                        'size-5 transition-colors',
+                        asset.isFavorite
+                          ? 'fill-warning text-warning'
+                          : 'text-foreground-secondary/80',
+                      )}
+                    />
+                  </Button>
                   <AssetAvatar
                     category={asset.category}
                     name={asset.name}
@@ -83,8 +192,9 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                   />
                   <div className="flex flex-col">
                     <span className="text-body leading-tight font-semibold">{asset.name}</span>
-                    <span className="text-foreground-secondary mt-0.5 text-xs">
-                      {asset.amount.replace('.', '')} · {formatCurrency(asset.currentPrice)}
+                    <span className="text-foreground-secondary mt-0.5 text-xs lowercase">
+                      <span className="uppercase">{asset.ticker ? `${asset.ticker} · ` : ''}</span>
+                      {asset.amount} · {formatCurrency(asset.currentPrice)}
                     </span>
                   </div>
                 </div>
@@ -117,12 +227,13 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
               <Table>
                 <TableHeader>
                   <TableRow className="border-border/50 border-b">
+                    <TableHead className="w-10 pb-3"></TableHead>
                     <TableHead className="h-auto pb-3 text-left">Актив</TableHead>
                     <TableHead className="h-auto pb-3">Количество</TableHead>
                     <TableHead className="h-auto pb-3">Средняя цена</TableHead>
                     <TableHead className="h-auto pb-3">Текущая цена</TableHead>
-                    <TableHead className="h-auto pb-3 text-right">Стоимость</TableHead>
-                    <TableHead className="h-auto pb-3 text-right">Изменение</TableHead>
+                    <TableHead className="h-auto pb-3">Стоимость</TableHead>
+                    <TableHead className="h-auto pb-3">Изменение</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -147,6 +258,24 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                           }
                         }}
                       >
+                        <TableCell className="p-0 py-3.5 pl-4 align-middle">
+                          <Button
+                            variant="transparent"
+                            size="sm"
+                            className="h-auto w-auto p-0 hover:bg-transparent"
+                            onClick={(e) => handleFavoriteClick(e, asset.id)}
+                          >
+                            <Star
+                              className={cn(
+                                'size-4 transition-colors',
+                                asset.isFavorite
+                                  ? 'fill-warning text-warning'
+                                  : 'text-foreground-secondary/80',
+                              )}
+                            />
+                          </Button>
+                        </TableCell>
+
                         <TableCell className="py-3.5 text-left align-middle">
                           <div className="flex items-center gap-3.5">
                             <AssetAvatar
@@ -155,7 +284,12 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                               src={asset.iconUrl}
                               alt={asset.name}
                             />
-                            <span>{asset.name}</span>
+                            <div className="flex flex-col">
+                              <span className="text-foreground font-medium">{asset.name}</span>
+                              <span className="text-foreground-secondary text-xs uppercase">
+                                {asset.ticker}
+                              </span>
+                            </div>
                           </div>
                         </TableCell>
 
@@ -169,11 +303,11 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                           {formatCurrency(asset.currentPrice)}
                         </TableCell>
 
-                        <TableCell className="py-3.5 text-right align-middle font-semibold">
+                        <TableCell className="py-3.5 align-middle font-semibold">
                           {formatCurrency(asset.totalValue)}
                         </TableCell>
 
-                        <TableCell className="py-3.5 text-right align-middle">
+                        <TableCell className="py-3.5 align-middle">
                           <span className={isPositive ? 'text-success' : 'text-danger'}>
                             {formatPercent(asset.changePercent)}
                           </span>
@@ -195,7 +329,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                     variant="raised"
                     size="md"
                     className={cn(
-                      'flex flex-col gap-4',
+                      'relative flex flex-col gap-4',
                       onAssetClick && 'hover:border-border-hover cursor-pointer transition-all',
                     )}
                     onClick={() => onAssetClick?.(asset.id)}
@@ -208,7 +342,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                       }
                     }}
                   >
-                    <div className="flex w-full items-start justify-between">
+                    <div className="relative flex w-full items-start justify-between">
                       <div className="flex items-center gap-3">
                         <AssetAvatar
                           category={asset.category}
@@ -221,13 +355,13 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                           <span className="text-foreground text-body font-semibold">
                             {asset.name}
                           </span>
-                          <span className="text-foreground-secondary text-body mt-0.5">
-                            {asset.amount}
+                          <span className="text-foreground-secondary mt-0.5 text-xs uppercase">
+                            {asset.ticker}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex flex-col items-end gap-y-2">
+                      <div className="mr-6 flex flex-col items-end gap-y-0.5">
                         <span className="text-foreground text-body leading-tight font-bold">
                           {formatCurrency(asset.totalValue)}
                         </span>
@@ -235,9 +369,29 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                           {formatPercent(asset.changePercent)}
                         </Badge>
                       </div>
+
+                      <Button
+                        variant="transparent"
+                        size="sm"
+                        className="absolute top-1/2 -right-1 h-auto w-auto -translate-y-1/2 p-0 hover:bg-transparent"
+                        onClick={(e) => handleFavoriteClick(e, asset.id)}
+                      >
+                        <Star
+                          className={cn(
+                            'size-4 transition-colors',
+                            asset.isFavorite
+                              ? 'fill-warning text-warning'
+                              : 'text-foreground-secondary/80',
+                          )}
+                        />
+                      </Button>
                     </div>
 
                     <div className="border-border/40 text-foreground-secondary text-body flex items-center justify-between border-t pt-3">
+                      <div className="flex flex-col gap-0.5">
+                        <span>Количество</span>
+                        <span className="text-foreground font-medium">{asset.amount}</span>
+                      </div>
                       <div className="flex flex-col gap-0.5">
                         <span>Средняя</span>
                         <span className="text-foreground font-medium">
@@ -263,9 +417,9 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <div className="flex items-center justify-between">
-          <TabsList label="Категории активов" className="border-border/50">
+      <Tabs value={activeTab} onValueChange={handleTabChange}>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
+          <TabsList label="Категории активов" className="border-border/50 w-full md:w-auto">
             {filterTabs.map((tab) => (
               <TabsTrigger key={tab.id} value={tab.id} className="snap-mini">
                 {tab.label}
@@ -273,23 +427,36 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
             ))}
           </TabsList>
 
-          <div className="border-border/50 rounded-ui hidden gap-x-2 border md:flex">
-            <Button
-              variant={viewMode === 'grid' ? 'primary' : 'transparent'}
-              size="sm"
-              onClick={() => setViewMode('grid')}
-              className={cn('size-10', viewMode !== 'grid' && 'text-foreground-secondary')}
-            >
-              <LayoutGrid className="size-5" />
-            </Button>
-            <Button
-              variant={viewMode === 'list' ? 'primary' : 'transparent'}
-              size="sm"
-              onClick={() => setViewMode('list')}
-              className={cn('size-10', viewMode !== 'list' && 'text-foreground-secondary')}
-            >
-              <List className="size-5" />
-            </Button>
+          <div className="flex items-center gap-3">
+            <div className="flex w-full items-center gap-3 md:max-w-xs md:flex-1">
+              <Input
+                variant="default"
+                size="md"
+                placeholder="Поиск инструмента или тикера..."
+                value={searchQuery}
+                onChange={handleSearchChange}
+                leftIcon={<Search className="size-4" />}
+              />
+            </div>
+
+            <div className="border-border/50 rounded-ui hidden shrink-0 gap-x-2 border md:flex">
+              <Button
+                variant={viewMode === 'grid' ? 'primary' : 'transparent'}
+                size="sm"
+                onClick={() => setViewMode('grid')}
+                className={cn('size-10', viewMode !== 'grid' && 'text-foreground-secondary')}
+              >
+                <LayoutGrid className="size-5" />
+              </Button>
+              <Button
+                variant={viewMode === 'list' ? 'primary' : 'transparent'}
+                size="sm"
+                onClick={() => setViewMode('list')}
+                className={cn('size-10', viewMode !== 'list' && 'text-foreground-secondary')}
+              >
+                <List className="size-5" />
+              </Button>
+            </div>
           </div>
         </div>
 
