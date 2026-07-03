@@ -2,7 +2,7 @@ import { baseApi } from '@/shared/api/baseApi';
 import { type Operation } from '../model/types';
 import delay from '@/shared/lib/delay';
 
-const mockOperations: Operation[] = [
+export let mockOperations: Operation[] = [
   {
     id: 'op-1',
     accountId: 'acc-1',
@@ -102,6 +102,10 @@ const mockOperations: Operation[] = [
     date: '2026-05-07T12:15:00.000Z',
   },
 ];
+
+export const addMockOperation = (operation: Operation) => {
+  mockOperations = [operation, ...mockOperations];
+};
 
 export const operationApi = baseApi.injectEndpoints({
   endpoints: (build) => ({

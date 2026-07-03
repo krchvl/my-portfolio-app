@@ -2,7 +2,7 @@ import { baseApi } from '@/shared/api/baseApi';
 import delay from '@/shared/lib/delay';
 import type { DailyChanges, FinancialAccount } from '../model/types';
 
-const mockAccounts: FinancialAccount[] = [
+export let mockAccounts: FinancialAccount[] = [
   {
     id: 'acc-1',
     type: 'investment',
@@ -27,6 +27,10 @@ const mockDailyChanges: DailyChanges = {
   income: 2380,
   loss: -605,
   dividends: 1250,
+};
+
+export const updateAccountBalance = (id: string, newBalance: number) => {
+  mockAccounts = mockAccounts.map((acc) => (acc.id === id ? { ...acc, balance: newBalance } : acc));
 };
 
 export const accountApi = baseApi.injectEndpoints({
