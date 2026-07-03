@@ -161,9 +161,7 @@ export function AssetDetailsPage() {
             />
           </div>
 
-          {asset.myPosition && (
-            <AssetPositionDetails asset={asset} className="col-span-12 w-full lg:col-span-4" />
-          )}
+          <AssetPositionDetails asset={asset} className="col-span-12 w-full lg:col-span-4" />
         </div>
 
         <AssetInfoFooter asset={asset} />
