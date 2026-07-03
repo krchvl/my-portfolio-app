@@ -38,7 +38,7 @@
 
   --foreground: var(--color-neutral-50);
   --foreground-secondary: var(--color-neutral-400);
-  --foreground-muted: var(--color-neutral-500);
+  --foreground-muted: var(--color-neutral-400);
 
   --border: var(--color-neutral-600);
   --border-hover: var(--color-neutral-500);
