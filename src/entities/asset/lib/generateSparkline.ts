@@ -1,29 +1,38 @@
-import type { HistoricalPricePoint } from '../model/types';
+import type { HistoricalPricePoint } from '@/entities/asset/model/types';
 
 export function generateSparkline(
-  basePrice: number,
+  _: number,
   changePercent: number,
-  points = 7,
+  points = 8,
 ): HistoricalPricePoint[] {
   const result: HistoricalPricePoint[] = [];
-  const startPrice = basePrice / (1 + changePercent / 100);
-  const targetPrice = basePrice;
-  const volatility =
-    Math.abs(changePercent) < 2 ? 0.004 : Math.abs(changePercent) < 10 ? 0.01 : 0.02;
-  let prevNoise = 0;
+
+  const clampedPercent = Math.max(-15, Math.min(15, changePercent));
+
+  const maxVisualSpan = 30;
+  const currentSpan = (clampedPercent / 15) * maxVisualSpan;
+
+  const startValue = 50 - currentSpan;
+  const endValue = 50 + currentSpan;
 
   for (let i = 0; i < points; i++) {
     const t = i / (points - 1);
-    const smoothTrend = t * t * (3 - 2 * t);
-    const trendValue = startPrice + (targetPrice - startPrice) * smoothTrend;
-    const noise = (Math.random() - 0.5) * volatility;
-    const smoothedNoise = prevNoise * 0.6 + noise * 0.4;
-    prevNoise = smoothedNoise;
-    const value = trendValue * (1 + smoothedNoise);
+
+    const trend = startValue + (endValue - startValue) * t;
+
+    const waveIntensity = Math.max(Math.abs(currentSpan) * 0.25, 2);
+    const wave = Math.sin(t * Math.PI) * waveIntensity;
+
+    const noise = (Math.random() - 0.5) * 3;
+
+    let finalValue = trend + wave + noise;
+
+    if (i === 0) finalValue = startValue;
+    if (i === points - 1) finalValue = endValue;
 
     result.push({
       timestamp: String(i + 1),
-      value: Number(value.toFixed(2)),
+      value: Number(finalValue.toFixed(2)),
     });
   }
 
