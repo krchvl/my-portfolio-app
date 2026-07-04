@@ -12,6 +12,11 @@ export const baseApi = createApi({
     'PortfolioAssets',
     'PortfolioHistory',
     'MarketAssets',
+    'MarketNews',
+    'MarketReports',
+    'MarketSentiment',
+    'MarketLeaders',
+    'MarketIndicators',
   ],
   endpoints: () => ({}),
 });
