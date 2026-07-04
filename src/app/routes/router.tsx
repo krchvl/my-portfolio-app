@@ -1,4 +1,5 @@
 import Layout from '@/app/layout/Layout';
+import AnalyticsPage from '@/pages/analytics';
 import { AssetDetailsPage } from '@/pages/asset-details';
 import DashboardPage from '@/pages/dashboard';
 import MarketsPage from '@/pages/markets';
@@ -25,6 +26,10 @@ const router = createBrowserRouter([
       {
         path: 'markets',
         element: <MarketsPage />,
+      },
+      {
+        path: 'analytics',
+        element: <AnalyticsPage />,
       },
     ],
   },
