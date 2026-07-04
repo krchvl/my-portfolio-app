@@ -122,6 +122,7 @@ export const assetApi = baseApi.injectEndpoints({
           changePercent: asset.changePercent,
           isFavorite: asset.isFavorite,
           iconUrl: asset.iconUrl,
+          invertOnDark: asset.invertOnDark,
           sparklineData: generateSparkline(asset.currentPrice, asset.changePercent),
         }));
 

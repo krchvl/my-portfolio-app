@@ -38,6 +38,7 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
             src={asset.iconUrl}
             alt={asset.name}
             category={asset.category}
+            invertOnDark={asset.invertOnDark}
             name={asset.name}
             size="lg"
           />

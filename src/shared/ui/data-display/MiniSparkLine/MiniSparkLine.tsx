@@ -1,15 +1,17 @@
 import { memo } from 'react';
-import { AreaChart, Area, ResponsiveContainer } from 'recharts';
+import { AreaChart, Area, ResponsiveContainer, YAxis } from 'recharts';
 import type { HistoricalPricePoint } from '@/entities/asset';
 
 interface MiniSparkLineProps {
   points: HistoricalPricePoint[];
   isPositive: boolean;
+  needDividers?: boolean;
 }
 
 export const MiniSparkLine = memo(function MiniSparkline({
   points = [],
   isPositive,
+  needDividers = false,
 }: MiniSparkLineProps) {
   const strokeColor = isPositive ? 'var(--color-success)' : 'var(--color-danger)';
   const gradientId = `sparklineGradient-${isPositive ? 'pos' : 'neg'}`;
@@ -29,6 +31,7 @@ export const MiniSparkLine = memo(function MiniSparkline({
             <stop offset="95%" stopColor={strokeColor} stopOpacity={0.0} />
           </linearGradient>
         </defs>
+        {needDividers && <YAxis type="number" domain={['dataMin', 'dataMax']} hide />}
         <Area
           type="monotone"
           dataKey="value"

@@ -7,7 +7,7 @@ const cardVariants = cva('rounded-ui border border-border bg-surface text-body t
     variant: {
       default: 'shadow-none',
       raised: 'shadow-sm',
-      secondary: 'bg-surface-secondary border-transparent',
+      secondary: 'bg-surface-secondary/40 border-transparent',
     },
     size: {
       none: 'p-0',

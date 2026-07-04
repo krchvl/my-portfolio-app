@@ -8,6 +8,7 @@ export interface AssetAvatarProps extends Omit<AvatarProps, 'fallback'> {
   category: AssetCategory;
   name: string;
   fit?: AvatarProps['fit'];
+  invertOnDark?: boolean;
 }
 
 const categoryBgClasses = {
@@ -17,7 +18,7 @@ const categoryBgClasses = {
   currency: 'bg-purple-500',
 };
 
-const avatarTextVariants = cva('text-surface font-semibold uppercase', {
+const avatarTextVariants = cva('text-white font-semibold uppercase', {
   variants: {
     size: {
       sm: 'text-xs',
@@ -32,7 +33,16 @@ const avatarTextVariants = cva('text-surface font-semibold uppercase', {
 
 export const AssetAvatar = forwardRef<HTMLDivElement, AssetAvatarProps>(
   (
-    { className, category, name, size = 'sm', fit = 'contain', shape = 'circle', ...props },
+    {
+      className,
+      category,
+      name,
+      size = 'sm',
+      fit = 'contain',
+      shape = 'circle',
+      invertOnDark = false,
+      ...props
+    },
     ref,
   ) => {
     const fallbackChar = name.substring(0, 1);
@@ -44,6 +54,7 @@ export const AssetAvatar = forwardRef<HTMLDivElement, AssetAvatarProps>(
         shape={shape}
         fit={fit}
         fallback={fallbackChar}
+        invertOnDark={invertOnDark}
         className={cn(categoryBgClasses[category], avatarTextVariants({ size }), className)}
         {...props}
       />
