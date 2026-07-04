@@ -16,7 +16,7 @@ export default function MarketIndicators() {
           <Skeleton className="h-6 w-1/4" />
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+        <div className="mt-5 grid w-full grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {[...Array(5)].map((_, i) => (
             <Card
               key={i}
@@ -56,7 +56,7 @@ export default function MarketIndicators() {
         <h2 className="text-muted tracking-wide uppercase">Индикаторы рынка</h2>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+      <div className="mt-5 grid w-full grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {indicators.map((indicator) => {
           const isPositive = indicator.changePercent >= 0;
 
@@ -66,22 +66,22 @@ export default function MarketIndicators() {
               variant="secondary"
               size="none"
               hoverable
-              className="flex h-28 cursor-auto flex-col justify-between p-3 select-none"
+              className="flex h-28 w-full min-w-0 cursor-auto flex-col justify-between p-3 select-none"
             >
               <div className="flex min-w-0 flex-col">
                 <span className="text-caption text-foreground-secondary truncate font-medium">
                   {indicator.name}
                 </span>
 
-                <div className="mt-1 flex items-baseline gap-x-2 overflow-hidden">
-                  <span className="text-body text-foreground truncate font-bold">
+                <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 overflow-hidden">
+                  <span className="text-body text-foreground font-bold whitespace-nowrap">
                     {indicator.currentPrice.toLocaleString('ru-RU', {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}
                   </span>
                   <span
-                    className={`text-caption shrink-0 font-semibold ${
+                    className={`text-caption shrink-0 font-semibold whitespace-nowrap ${
                       isPositive ? 'text-success' : 'text-danger'
                     }`}
                   >

@@ -15,7 +15,7 @@ export default function MarketNews() {
           <Skeleton className="h-6 w-1/4" />
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="flex gap-x-4">
               <Skeleton className="rounded-ui-sm h-20 w-32 shrink-0" />
@@ -48,13 +48,13 @@ export default function MarketNews() {
         <h2 className="text-muted tracking-wide uppercase">Главные новости</h2>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {news.slice(0, 3).map((item) => (
           <a
             key={item.id}
             href={item.sourceUrl}
             target="_blank"
-            className="group rounded-ui-sm flex items-start gap-x-4 transition-opacity select-none hover:opacity-90"
+            className="group rounded-ui-sm flex min-w-0 items-start gap-x-4 transition-opacity select-none hover:opacity-90"
           >
             {item.imageUrl && (
               <img
@@ -64,15 +64,15 @@ export default function MarketNews() {
               />
             )}
 
-            <div className="flex h-full min-w-0 flex-col">
+            <div className="flex min-w-0 flex-1 flex-col">
               <h3 className="text-body text-foreground group-hover:text-primary-hover line-clamp-2 leading-snug font-medium transition-colors">
                 {item.title}
               </h3>
 
-              <div className="text-caption text-foreground-secondary mt-2 flex items-center gap-x-1.5 whitespace-nowrap">
-                <span>{item.source}</span>
+              <div className="text-caption text-foreground-secondary mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="max-w-30 truncate">{item.source}</span>
                 <span className="text-border-muted text-[10px] select-none">•</span>
-                <span>{item.timeAgo}</span>
+                <span className="whitespace-nowrap">{item.timeAgo}</span>
               </div>
             </div>
           </a>
