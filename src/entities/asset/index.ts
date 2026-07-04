@@ -20,3 +20,4 @@ export {
   TRADING_COMMISSION_RATE,
 } from './api/assetApi';
 export { AssetAvatar } from './ui/AssetAvatar';
+export { mockAssetDetails } from './model/mocks';

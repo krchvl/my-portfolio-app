@@ -193,6 +193,7 @@ export let mockAssetDetails: Record<string, AssetDetails> = {
     name: 'Apple Inc.',
     ticker: 'AAPL',
     iconUrl: appleLogo,
+    invertOnDark: true,
     description:
       'Apple Inc. — американская корпорация, один из мировых лидеров в области производства потребительской электроники, программного обеспечения и цифровых услуг.',
     currentPrice: 17884.2,

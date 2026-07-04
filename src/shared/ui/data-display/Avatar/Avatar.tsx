@@ -33,10 +33,14 @@ export interface AvatarProps
   src?: string;
   alt?: string;
   fallback: string;
+  invertOnDark?: boolean;
 }
 
 export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
-  ({ className, src, alt, fallback, size, shape, fit = 'cover', ...props }, ref) => {
+  (
+    { className, src, alt, fallback, size, shape, fit = 'cover', invertOnDark = false, ...props },
+    ref,
+  ) => {
     const [hasError, setHasError] = useState(false);
 
     useEffect(() => {
@@ -62,7 +66,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
             src={src}
             alt={alt}
             onError={() => setHasError(true)}
-            className="h-full w-full object-cover"
+            className={cn('h-full w-full object-cover', invertOnDark && 'dark:invert')}
           />
         )}
       </div>

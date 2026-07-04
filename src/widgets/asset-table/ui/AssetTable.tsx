@@ -103,6 +103,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
         ticker: marketInfo?.ticker,
         isFavorite: marketInfo?.isFavorite || false,
         iconUrl: marketInfo?.iconUrl,
+        invertOnDark: marketInfo?.invertOnDark,
       };
     });
   }, [assets, marketAssets]);
@@ -187,6 +188,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                     category={asset.category}
                     name={asset.name}
                     src={asset.iconUrl}
+                    invertOnDark={asset.invertOnDark}
                     alt={asset.name}
                     size="sm"
                   />
@@ -282,6 +284,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                               category={asset.category}
                               name={asset.name}
                               src={asset.iconUrl}
+                              invertOnDark={asset.invertOnDark}
                               alt={asset.name}
                             />
                             <div className="flex flex-col">
@@ -348,6 +351,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                           category={asset.category}
                           name={asset.name}
                           src={asset.iconUrl}
+                          invertOnDark={asset.invertOnDark}
                           alt={asset.name}
                           size="md"
                         />

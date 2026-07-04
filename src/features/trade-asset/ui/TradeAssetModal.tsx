@@ -126,6 +126,7 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
               src={asset.iconUrl}
               name={asset.name}
               category={asset.category}
+              invertOnDark={asset.invertOnDark}
               size="lg"
               className="h-10 w-10 rounded-xl"
             />

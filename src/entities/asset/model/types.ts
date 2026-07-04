@@ -38,6 +38,7 @@ export interface AssetDetails {
   category: AssetCategory;
   name: string;
   iconUrl?: string;
+  invertOnDark?: boolean;
   ticker: string;
   description: string;
   currentPrice: number;
@@ -68,6 +69,7 @@ export interface MarketAsset {
   changePercent: number;
   isFavorite: boolean;
   iconUrl?: string;
+  invertOnDark?: boolean;
   sparklineData: HistoricalPricePoint[];
 }
 
