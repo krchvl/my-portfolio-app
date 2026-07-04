@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AssetAvatar,
   useGetMarketAssetsQuery,
@@ -468,10 +468,12 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
       </Tabs>
 
       <div className="mt-2 flex justify-center">
-        <Button variant="transparent" size="md" className="text-primary font-semibold">
-          <Plus className="size-4" />
-          Добавить актив
-        </Button>
+        <Link to="/markets">
+          <Button variant="transparent" size="md" className="text-primary font-semibold">
+            <Plus className="size-4" />
+            Добавить актив
+          </Button>
+        </Link>
       </div>
     </div>
   );

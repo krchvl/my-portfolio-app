@@ -17,11 +17,15 @@ import isCustomError from '@/shared/lib/api';
 import { AssetInfo } from './AssetInfo';
 import { AssetPositionDetails } from '@/pages/asset-details/ui/AssetPositionDetails';
 import { AssetInfoFooter } from '@/pages/asset-details/ui/AssetInfoFooter';
+import { TradeAssetModal } from '@/features/trade-asset';
 
 export function AssetDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [period, setPeriod] = useState<ChartPeriod>('1Д');
+
+  const [isTradeOpen, setIsTradeOpen] = useState(false);
+  const [tab, setTab] = useState<'buy' | 'sell' | undefined>(undefined);
 
   const assetId = id ?? '';
 
@@ -115,42 +119,59 @@ export function AssetDetailsPage() {
   const historyErrorMessage = isCustomError(historyError) ? historyError.error : null;
 
   return (
-    <div className="space-y-8 p-8 md:p-6">
-      <div>
-        <Button
-          variant="transparent"
-          onClick={() => navigate(-1)}
-          className="-left-5 gap-2 sm:inset-0"
-        >
-          <MoveLeft size={16} />
-          <span>Назад</span>
-        </Button>
-      </div>
-
-      <AssetInfo asset={asset} onFavoriteToggle={() => toggleFavorite(asset.id)} />
-
-      <div className="grid-layout-12">
-        <div className="col-span-12 space-y-6 lg:col-span-8">
-          <BaseLineChart
-            title={`Цена ${asset.ticker}`}
-            value={asset.currentPrice}
-            changePercent={asset.changePercent}
-            period={period}
-            onPeriodChange={setPeriod}
-            points={history}
-            isLoading={isHistoryLoading}
-            isFetching={isHistoryFetching}
-            error={historyErrorMessage}
-            onRetry={refetchHistory}
-          />
+    <>
+      <div className="space-y-8 p-8 md:p-6">
+        <div>
+          <Button
+            variant="transparent"
+            onClick={() => navigate(-1)}
+            className="-left-5 gap-2 sm:inset-0"
+          >
+            <MoveLeft size={16} />
+            <span>Назад</span>
+          </Button>
         </div>
 
-        {asset.myPosition && (
-          <AssetPositionDetails asset={asset} className="col-span-12 w-full lg:col-span-4" />
-        )}
-      </div>
+        <AssetInfo
+          onBuy={() => {
+            setTab('buy');
+            setIsTradeOpen(true);
+          }}
+          onSell={() => {
+            setTab('sell');
+            setIsTradeOpen(true);
+          }}
+          asset={asset}
+          onFavoriteToggle={() => toggleFavorite(asset.id)}
+        />
 
-      <AssetInfoFooter asset={asset} />
-    </div>
+        <div className="grid-layout-12">
+          <div className="col-span-12 space-y-6 lg:col-span-8">
+            <BaseLineChart
+              title={`Цена ${asset.ticker}`}
+              value={asset.currentPrice}
+              changePercent={asset.changePercent}
+              period={period}
+              onPeriodChange={setPeriod}
+              points={history}
+              isLoading={isHistoryLoading}
+              isFetching={isHistoryFetching}
+              error={historyErrorMessage}
+              onRetry={refetchHistory}
+            />
+          </div>
+
+          <AssetPositionDetails asset={asset} className="col-span-12 w-full lg:col-span-4" />
+        </div>
+
+        <AssetInfoFooter asset={asset} />
+      </div>
+      <TradeAssetModal
+        asset={asset}
+        open={isTradeOpen}
+        onOpenChange={setIsTradeOpen}
+        initialType={tab}
+      />
+    </>
   );
 }

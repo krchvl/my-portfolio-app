@@ -20,7 +20,7 @@ export default function PortfolioChart() {
 
   const mainAccount = accounts?.[0];
 
-  if (!mainAccount && !accError) {
+  if (!mainAccount || isLoading) {
     return (
       <Card variant="raised" size="md" className="flex min-h-96 w-full flex-col gap-6">
         <div className="flex items-start justify-between">
@@ -45,7 +45,7 @@ export default function PortfolioChart() {
   return (
     <BaseLineChart
       title="Стоимость портфеля"
-      value={mainAccount?.balance ?? 0}
+      value={points?.[points.length - 1]?.value ?? 0}
       changePercent={mainAccount?.changePercent ?? 0}
       period={period}
       onPeriodChange={setPeriod}

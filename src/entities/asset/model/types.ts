@@ -70,3 +70,9 @@ export interface MarketAsset {
   iconUrl?: string;
   sparklineData: HistoricalPricePoint[];
 }
+
+export interface TradeAssetArgs {
+  assetId: string;
+  quantity: number;
+  type: 'buy' | 'sell';
+}

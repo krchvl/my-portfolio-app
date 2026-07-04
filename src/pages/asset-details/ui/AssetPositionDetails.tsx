@@ -2,6 +2,8 @@ import { Card } from '@/shared/ui/layout';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
 import cn from '@/shared/lib/clsx';
 import type { AssetDetails } from '@/entities/asset';
+import { EmptyState } from '@/shared/ui/feedback';
+import { BriefcaseIcon } from 'lucide-react';
 
 export interface AssetPositionDetailsProps {
   asset: AssetDetails;
@@ -11,7 +13,21 @@ export interface AssetPositionDetailsProps {
 export function AssetPositionDetails({ asset, className }: AssetPositionDetailsProps) {
   const position = asset.myPosition;
 
-  if (!position) return null;
+  if (!position) {
+    return (
+      <Card
+        variant="raised"
+        size="md"
+        className={cn('flex min-h-80 flex-col justify-center', className)}
+      >
+        <EmptyState
+          icon={<BriefcaseIcon className="size-8" />}
+          title="Актива нет в портфеле"
+          description={`Вы еще не приобрели активы ${asset.name}.`}
+        />
+      </Card>
+    );
+  }
 
   const isPositive = position.totalChangeAbsolute >= 0;
 

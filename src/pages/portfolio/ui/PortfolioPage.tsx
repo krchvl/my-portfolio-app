@@ -8,8 +8,8 @@ export default function PortfolioPage() {
   const handleAssetClick = (id: string) => navigate(`/portfolio/${id}`);
 
   return (
-    <PageSection title="Портфель" description="Ваши активы и их текущая стоимость">
-      <AccountCards title="Общая стоимость" showIcon={false} accountType="investment" />
+    <PageSection title="Портфель" description="Ваши активы">
+      <AccountCards title="Инвестиционный счёт" showIcon={false} accountType="investment" />
       <AssetTable onAssetClick={handleAssetClick} />
     </PageSection>
   );
