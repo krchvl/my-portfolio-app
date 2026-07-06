@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AssetAvatar,
@@ -23,6 +23,7 @@ import { Plus, LayoutGrid, List, Search, TrendingUp, Star } from 'lucide-react';
 import cn from '@/shared/lib/clsx';
 import { Badge } from '@/shared/ui/data-display';
 import isCustomError from '@/shared/lib/api';
+import useDebounce from '@/shared/lib/hooks/use-debounce';
 
 type ViewMode = 'grid' | 'list';
 
@@ -43,7 +44,9 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const searchQuery = searchParams.get('search') || '';
+  const [inputValue, setInputValue] = useState(searchParams.get('search') || '');
+  const debouncedSearch = useDebounce(inputValue, 300);
+
   const activeTab = searchParams.get('tab') || 'all';
 
   const {
@@ -60,12 +63,11 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
 
   const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
+  useEffect(() => {
     setSearchParams(
       (prev) => {
-        if (value.trim()) {
-          prev.set('search', value);
+        if (debouncedSearch.trim()) {
+          prev.set('search', debouncedSearch);
         } else {
           prev.delete('search');
         }
@@ -73,6 +75,10 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
       },
       { replace: true },
     );
+  }, [debouncedSearch, setSearchParams]);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value);
   };
 
   const handleTabChange = (nextTab: string) => {
@@ -116,14 +122,14 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
         return false;
       }
 
-      const query = searchQuery.trim().toLowerCase();
+      const query = debouncedSearch.trim().toLowerCase();
       if (!query) return true;
 
       return (
         asset.name.toLowerCase().includes(query) || asset.ticker?.toLowerCase().includes(query)
       );
     });
-  }, [extendedAssets, activeTab, searchQuery]);
+  }, [extendedAssets, activeTab, debouncedSearch]);
 
   if (isLoading) {
     return <Skeleton className="rounded-ui h-64 w-full" />;
@@ -141,7 +147,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
           icon={<TrendingUp className="size-8" />}
           title="Активы не найдены"
           description={
-            searchQuery.trim()
+            inputValue.trim()
               ? 'Попробуйте изменить поисковый запрос'
               : 'В данной категории портфеля пока нет доступных активов'
           }
@@ -437,7 +443,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                 variant="default"
                 size="md"
                 placeholder="Поиск инструмента или тикера..."
-                value={searchQuery}
+                value={inputValue}
                 onChange={handleSearchChange}
                 leftIcon={<Search className="size-4" />}
               />
