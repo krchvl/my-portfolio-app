@@ -13,6 +13,7 @@ import isCustomError from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
 import { Button } from '@/shared/ui/controls';
 import { PageSection } from '@/shared/ui/layout';
+import Pagination from '@/features/pagination';
 import { OperationStats } from '@/widgets/operation-stats';
 import { Filter } from 'lucide-react';
 import { useState } from 'react';
@@ -26,12 +27,15 @@ const FILTER_MAP = {
   amountTo: 'amount_to',
 } as const;
 
+const PER_PAGE = 5;
+
 export default function OperationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   const searchInputValue = searchParams.get('search') || '';
   const debouncedSearch = useDebounce(searchInputValue, 300);
+  const currentPage = Number(searchParams.get('page')) || 1;
 
   const getFiltersFromParams = (): OperationFiltersFormValues => {
     const stringFilters = Object.entries(FILTER_MAP).reduce(
@@ -67,6 +71,7 @@ export default function OperationsPage() {
     } else {
       newParams.delete('search');
     }
+    newParams.set('page', '1');
     setSearchParams(newParams);
   };
 
@@ -97,16 +102,27 @@ export default function OperationsPage() {
       newParams.delete('types');
     }
 
+    newParams.set('page', '1');
     setSearchParams(newParams);
     setIsFiltersOpen(false);
+  };
+
+  const handlePageChange = (page: number) => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('page', String(page));
+    setSearchParams(newParams);
   };
 
   const queryParams = {
     ...appliedFilters,
     search: debouncedSearch || undefined,
+    page: currentPage,
+    limit: PER_PAGE,
   };
 
-  const { data: operations = [], isLoading, error, refetch } = useGetOperationsQuery(queryParams);
+  const { data, isLoading, error, refetch } = useGetOperationsQuery(queryParams);
+  const operations = data?.data || [];
+  const totalCount = data?.totalCount || 0;
 
   const errorMessage = error
     ? isCustomError(error)
@@ -167,13 +183,23 @@ export default function OperationsPage() {
           </span>
         </Button>
       </div>
-      <OperationTable
-        operations={operations}
-        isLoading={isLoading}
-        error={errorMessage}
-        onRetry={refetch}
-        variant="extended"
-      />
+      <div className="flex flex-col gap-y-4">
+        <OperationTable
+          operations={operations}
+          isLoading={isLoading}
+          error={errorMessage}
+          onRetry={refetch}
+          variant="extended"
+        />
+        {!isLoading && !error && (
+          <Pagination
+            currentPage={currentPage}
+            totalCount={totalCount}
+            perPage={PER_PAGE}
+            onPageChange={handlePageChange}
+          />
+        )}
+      </div>
     </PageSection>
   );
 }
