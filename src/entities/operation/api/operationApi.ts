@@ -42,8 +42,8 @@ export const getMockOperationStats = () => {
 export const operationApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getOperations: build.query<
-      Operation[],
-      (OperationFiltersFormValues & { search?: string }) | void
+      { data: Operation[]; totalCount: number },
+      (OperationFiltersFormValues & { search?: string; page?: number; limit?: number }) | void
     >({
       queryFn: async (rawFilters) => {
         try {
@@ -53,7 +53,7 @@ export const operationApi = baseApi.injectEndpoints({
           if (rawFilters) {
             const parsed = operationFiltersSchema.safeParse(rawFilters);
             if (!parsed.success) {
-              return { data: result };
+              return { data: { data: result, totalCount: result.length } };
             }
 
             const filters = parsed.data;
@@ -69,7 +69,7 @@ export const operationApi = baseApi.injectEndpoints({
 
             if (types !== undefined) {
               if (Array.isArray(types) && types.length === 0) {
-                return { data: [] };
+                return { data: { data: [], totalCount: 0 } };
               }
               if (types.length > 0) {
                 result = result.filter((op) => types.includes(op.type));
@@ -137,7 +137,15 @@ export const operationApi = baseApi.injectEndpoints({
             }
           }
 
-          return { data: result };
+          const totalCount = result.length;
+          const page = rawFilters?.page || 1;
+          const limit = rawFilters?.limit || 10;
+
+          const startIndex = (page - 1) * limit;
+          const endIndex = startIndex + limit;
+          const paginatedData = result.slice(startIndex, endIndex);
+
+          return { data: { data: paginatedData, totalCount } };
         } catch {
           return { error: 'Не удалось загрузить историю операций' };
         }

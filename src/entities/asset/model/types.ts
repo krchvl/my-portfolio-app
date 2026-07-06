@@ -78,3 +78,10 @@ export interface TradeAssetArgs {
   quantity: number;
   type: 'buy' | 'sell';
 }
+
+export interface MarketAssetsArgs {
+  search?: string;
+  tab?: string;
+  page?: number;
+  limit?: number;
+}

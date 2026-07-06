@@ -1,27 +1,33 @@
 import { Card } from '@/shared/ui/layout';
 import { Link } from 'react-router-dom';
 import { OperationTable, useGetOperationsQuery } from '@/entities/operation';
+import { defaultFilters } from '@/features/operation-filter';
 import isCustomError from '@/shared/lib/api';
 
 export default function LatestOperations() {
-  const { data: operations = [], isLoading, error, refetch } = useGetOperationsQuery(undefined);
+  const { data, isLoading, error, refetch } = useGetOperationsQuery({
+    ...defaultFilters,
+    limit: 5,
+    page: 1,
+  });
 
   const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
-  const latestOperations = operations.slice(0, 5);
+  const operations = data?.data || [];
+  const totalCount = data?.totalCount || 0;
 
   return (
     <Card variant="raised" className="flex w-full flex-col gap-2 p-6">
       <span className="text-muted tracking-wide uppercase">Последние операции</span>
 
       <OperationTable
-        operations={latestOperations}
+        operations={operations}
         isLoading={isLoading}
         error={error ? errorMessage : null}
         onRetry={refetch}
       />
 
-      {!isLoading && !error && operations.length > 0 && (
+      {!isLoading && !error && totalCount > 0 && (
         <div className="border-border/50 border-t pt-2">
           <Link
             to="/operations"

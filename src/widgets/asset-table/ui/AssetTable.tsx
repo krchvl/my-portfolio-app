@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AssetAvatar,
-  useGetMarketAssetsQuery,
   useGetPortfolioAssetsQuery,
   useToggleFavoriteMutation,
 } from '@/entities/asset';
@@ -24,12 +23,13 @@ import cn from '@/shared/lib/clsx';
 import { Badge } from '@/shared/ui/data-display';
 import isCustomError from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
+import Pagination from '@/features/pagination';
 
 type ViewMode = 'grid' | 'list';
 
 const filterTabs = [
   { id: 'all', label: 'Все' },
-  { id: 'favorites', label: 'Избранное' },
+  { id: 'favorite', label: 'Избранное' },
   { id: 'shares', label: 'Акции' },
   { id: 'etf', label: 'ETF' },
   { id: 'bonds', label: 'Облигации' },
@@ -40,6 +40,8 @@ interface AssetTableProps {
   onAssetClick?: (assetId: string) => void;
 }
 
+const PER_PAGE = 3;
+
 export default function AssetTable({ onAssetClick }: AssetTableProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
 
@@ -48,34 +50,54 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   const debouncedSearch = useDebounce(inputValue, 300);
 
   const activeTab = searchParams.get('tab') || 'all';
+  const currentPage = Number(searchParams.get('page')) || 1;
+
+  const queryArgs = useMemo(
+    () => ({
+      tab: activeTab,
+      search: debouncedSearch,
+      page: currentPage,
+      limit: PER_PAGE,
+    }),
+    [activeTab, debouncedSearch, currentPage],
+  );
 
   const {
-    data: assets = [],
-    isLoading: isAssetsLoading,
+    data: portfolioData,
+    isLoading,
+    isFetching,
     error,
     refetch,
-  } = useGetPortfolioAssetsQuery();
+  } = useGetPortfolioAssetsQuery(queryArgs);
 
-  const { data: marketAssets = [], isLoading: isMarketLoading } = useGetMarketAssetsQuery();
   const [toggleFavorite] = useToggleFavoriteMutation();
 
-  const isLoading = isAssetsLoading || isMarketLoading;
+  const assets = portfolioData?.data || [];
+  const totalCount = portfolioData?.totalCount || 0;
 
   const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
+  const isSearching = inputValue.trim() !== debouncedSearch.trim();
+  const showSkeleton = isLoading || isFetching || isSearching;
+
   useEffect(() => {
-    setSearchParams(
-      (prev) => {
-        if (debouncedSearch.trim()) {
-          prev.set('search', debouncedSearch);
-        } else {
-          prev.delete('search');
-        }
-        return prev;
-      },
-      { replace: true },
-    );
-  }, [debouncedSearch, setSearchParams]);
+    const currentSearchInUrl = searchParams.get('search') || '';
+
+    if (debouncedSearch.trim() !== currentSearchInUrl.trim()) {
+      setSearchParams(
+        (prev) => {
+          if (debouncedSearch.trim()) {
+            prev.set('search', debouncedSearch);
+          } else {
+            prev.delete('search');
+          }
+          prev.set('page', '1');
+          return prev;
+        },
+        { replace: true },
+      );
+    }
+  }, [debouncedSearch, searchParams, setSearchParams]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
@@ -89,6 +111,17 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
         } else {
           prev.delete('tab');
         }
+        prev.set('page', '1');
+        return prev;
+      },
+      { replace: true },
+    );
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setSearchParams(
+      (prev) => {
+        prev.set('page', String(newPage));
         return prev;
       },
       { replace: true },
@@ -100,47 +133,16 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
     toggleFavorite(assetId);
   };
 
-  const extendedAssets = useMemo(() => {
-    return assets.map((asset) => {
-      const marketInfo = marketAssets.find((m) => m.id === asset.id);
-
-      return {
-        ...asset,
-        ticker: marketInfo?.ticker,
-        isFavorite: marketInfo?.isFavorite || false,
-        iconUrl: marketInfo?.iconUrl,
-        invertOnDark: marketInfo?.invertOnDark,
-      };
-    });
-  }, [assets, marketAssets]);
-
-  const filteredAssets = useMemo(() => {
-    return extendedAssets.filter((asset) => {
-      if (activeTab === 'favorites') {
-        if (!asset.isFavorite) return false;
-      } else if (activeTab !== 'all' && asset.category !== activeTab) {
-        return false;
-      }
-
-      const query = debouncedSearch.trim().toLowerCase();
-      if (!query) return true;
-
-      return (
-        asset.name.toLowerCase().includes(query) || asset.ticker?.toLowerCase().includes(query)
-      );
-    });
-  }, [extendedAssets, activeTab, debouncedSearch]);
-
-  if (isLoading) {
-    return <Skeleton className="rounded-ui h-64 w-full" />;
-  }
-
   if (error) {
     return <ErrorState description={errorMessage} onRetry={refetch} />;
   }
 
   const renderContent = () => {
-    if (filteredAssets.length === 0) {
+    if (showSkeleton) {
+      return <Skeleton className="rounded-ui h-64 w-full" />;
+    }
+
+    if (assets.length === 0) {
       return (
         <EmptyState
           className="py-12"
@@ -158,7 +160,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
     return (
       <>
         <div className="block w-full space-y-3 md:hidden">
-          {filteredAssets.map((asset) => {
+          {assets.map((asset) => {
             const isPositive = asset.changePercent >= 0;
 
             return (
@@ -185,7 +187,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                       className={cn(
                         'size-5 transition-colors',
                         asset.isFavorite
-                          ? 'fill-warning text-warning'
+                          ? 'fill-primary text-primary'
                           : 'text-foreground-secondary/80',
                       )}
                     />
@@ -245,7 +247,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredAssets.map((asset) => {
+                  {assets.map((asset) => {
                     const isPositive = asset.changePercent >= 0;
 
                     return (
@@ -277,7 +279,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                               className={cn(
                                 'size-4 transition-colors',
                                 asset.isFavorite
-                                  ? 'fill-warning text-warning'
+                                  ? 'fill-primary text-primary'
                                   : 'text-foreground-secondary/80',
                               )}
                             />
@@ -329,7 +331,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
             </Card>
           ) : (
             <div className="md:grid-layout-2 grid w-full grid-cols-1 gap-4">
-              {filteredAssets.map((asset) => {
+              {assets.map((asset) => {
                 const isPositive = asset.changePercent >= 0;
 
                 return (
@@ -390,7 +392,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                           className={cn(
                             'size-4 transition-colors',
                             asset.isFavorite
-                              ? 'fill-warning text-warning'
+                              ? 'fill-primary text-primary'
                               : 'text-foreground-secondary/80',
                           )}
                         />
@@ -421,6 +423,15 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
             </div>
           )}
         </div>
+
+        {totalCount > PER_PAGE && (
+          <Pagination
+            currentPage={currentPage}
+            totalCount={totalCount}
+            perPage={PER_PAGE}
+            onPageChange={handlePageChange}
+          />
+        )}
       </>
     );
   };
