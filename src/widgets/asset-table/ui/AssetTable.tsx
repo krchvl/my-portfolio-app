@@ -428,8 +428,11 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   return (
     <div className="flex flex-col gap-4">
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
-          <TabsList label="Категории активов" className="border-border/50 w-full md:w-auto">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+          <TabsList
+            label="Категории активов"
+            className="border-border/50 w-full md:mx-auto md:w-fit lg:mx-0"
+          >
             {filterTabs.map((tab) => (
               <TabsTrigger key={tab.id} value={tab.id} className="snap-mini">
                 {tab.label}
@@ -438,7 +441,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
           </TabsList>
 
           <div className="flex items-center gap-3">
-            <div className="flex w-full items-center gap-3 md:max-w-xs md:flex-1">
+            <div className="flex w-full items-center gap-3 lg:max-w-xs lg:flex-1">
               <Input
                 variant="default"
                 size="md"

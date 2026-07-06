@@ -27,7 +27,7 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
     const skeletonCount = accountType ? 1 : 2;
 
     return (
-      <div className={accountType ? 'w-full' : 'grid-layout-2 w-full'}>
+      <>
         {Array.from({ length: skeletonCount }).map((_, index: number) => (
           <Card
             key={index}
@@ -43,13 +43,13 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
             <Skeleton className="rounded-ui size-16 shrink-0" />
           </Card>
         ))}
-      </div>
+      </>
     );
   }
 
   if (error) {
     return (
-      <div className="grid-layout-2 w-full">
+      <>
         {Array.from({ length: 2 }).map((_, index: number) => (
           <Card
             key={index}
@@ -60,7 +60,7 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
             <ErrorState description={errorMessage} onRetry={refetch} />
           </Card>
         ))}
-      </div>
+      </>
     );
   }
 
@@ -78,10 +78,10 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
   }
 
   return (
-    <div className={accountType ? 'w-full' : 'grid-layout-2 w-full'}>
+    <>
       {filteredAccounts.map((account) => (
         <AccountCardsItem title={title} showIcon={showIcon} key={account.id} account={account} />
       ))}
-    </div>
+    </>
   );
 }

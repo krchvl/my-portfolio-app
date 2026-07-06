@@ -8,22 +8,24 @@ import { PageSection } from '@/shared/ui/layout';
 export default function DashboardPage() {
   return (
     <PageSection title="Дашборд" description="Обзор вашего портфеля и активов">
-      <AccountCards />
+      <div className="flex w-full flex-col gap-6 lg:flex-row">
+        <AccountCards />
+      </div>
 
-      <div className="grid-layout-12">
-        <div className="w-full min-w-0 lg:col-span-7">
+      <div className="grid-layout-12 gap-6">
+        <div className="col-span-12 w-full min-w-0 lg:col-span-8 xl:col-span-7">
           <PortfolioChart />
         </div>
-        <div className="h-full w-full min-w-0 lg:col-span-5">
+        <div className="col-span-12 h-full w-full min-w-0 lg:col-span-4 xl:col-span-5">
           <AssetDistribution />
         </div>
       </div>
 
-      <div className="grid-layout-12 items-start">
-        <div className="w-full min-w-0 lg:col-span-9">
+      <div className="grid-layout-12 mt-6 items-start gap-6">
+        <div className="col-span-12 w-full min-w-0 lg:col-span-8 xl:col-span-9">
           <LatestOperations />
         </div>
-        <div className="w-full min-w-0 lg:col-span-3">
+        <div className="col-span-12 w-full min-w-0 lg:col-span-4 xl:col-span-3">
           <DailyChanges />
         </div>
       </div>

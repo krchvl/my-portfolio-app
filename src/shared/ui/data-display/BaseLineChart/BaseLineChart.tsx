@@ -68,7 +68,7 @@ export const BaseLineChart = memo(function ({
   }
 
   return (
-    <Card variant="raised" size="md" className="flex w-full flex-col gap-6">
+    <Card variant="raised" size="md" className="flex h-full w-full flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <span className="text-muted tracking-wide uppercase">{title}</span>
@@ -82,7 +82,7 @@ export const BaseLineChart = memo(function ({
         <PeriodSelector selected={period} onChange={onPeriodChange} />
       </div>
 
-      <div className="text-caption relative h-64 w-full font-mono">
+      <div className="text-caption relative h-full w-full font-mono">
         {isLoading || isFetching ? (
           <Skeleton className="rounded-ui h-full w-full" />
         ) : (
