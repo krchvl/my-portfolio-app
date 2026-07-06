@@ -119,7 +119,7 @@ export default function AssetDistribution() {
                 {formatPercent(percent, false)}
               </span>
 
-              <span className="text-foreground col-start-3 row-span-2 row-start-1 self-center text-right font-sans font-semibold">
+              <span className="text-foreground text-body col-start-3 row-span-2 row-start-1 self-center text-right font-sans font-semibold">
                 {formatCurrency(value)}
               </span>
             </div>
