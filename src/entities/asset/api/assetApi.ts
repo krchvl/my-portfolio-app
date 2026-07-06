@@ -81,10 +81,60 @@ export const assetApi = baseApi.injectEndpoints({
       providesTags: ['PortfolioHistory'],
     }),
 
-    getPortfolioAssets: build.query<PortfolioAsset[], void>({
-      queryFn: async () => {
-        await delay(600);
-        return { data: getMockPortfolioAssets() };
+    getPortfolioAssets: build.query<
+      {
+        data: (PortfolioAsset & {
+          isFavorite?: boolean;
+          ticker?: string;
+          invertOnDark?: boolean;
+        })[];
+        totalCount: number;
+      },
+      MarketAssetsArgs | void
+    >({
+      queryFn: async (args) => {
+        try {
+          await delay(600);
+          const rawAssets = getMockPortfolioAssets();
+
+          let result = rawAssets.map((asset) => {
+            const detail = mockAssetDetails[asset.id];
+            return {
+              ...asset,
+              ticker: detail?.ticker || '',
+              isFavorite: detail?.isFavorite || false,
+              invertOnDark: detail?.invertOnDark || false,
+            };
+          });
+
+          const { search = '', tab = 'all', page = 1, limit = 10 } = args || {};
+
+          if (tab !== 'all') {
+            if (tab === 'favorite') {
+              result = result.filter((asset) => asset.isFavorite);
+            } else {
+              result = result.filter((asset) => asset.category === tab);
+            }
+          }
+
+          if (search.trim() !== '') {
+            const query = search.toLowerCase().trim();
+            result = result.filter(
+              (asset) =>
+                asset.name.toLowerCase().includes(query) ||
+                (asset.ticker && asset.ticker.toLowerCase().includes(query)),
+            );
+          }
+
+          const totalCount = result.length;
+          const startIndex = (page - 1) * limit;
+          const endIndex = startIndex + limit;
+          const paginatedData = result.slice(startIndex, endIndex);
+
+          return { data: { data: paginatedData, totalCount } };
+        } catch {
+          return { error: 'Не удалось загрузить активы портфеля' };
+        }
       },
       providesTags: ['PortfolioAssets'],
     }),
@@ -132,35 +182,31 @@ export const assetApi = baseApi.injectEndpoints({
             sparklineData: generateSparkline(detail.currentPrice, detail.changePercent),
           }));
 
-          if (args) {
-            const { search, tab, page = 1, limit = 10 } = args;
+          const { search = '', tab = 'all', page = 1, limit = 10 } = args || {};
 
-            if (tab && tab !== 'all') {
-              if (tab === 'favorite') {
-                result = result.filter((asset) => asset.isFavorite);
-              } else {
-                result = result.filter((asset) => asset.category === tab);
-              }
+          if (tab !== 'all') {
+            if (tab === 'favorite') {
+              result = result.filter((asset) => asset.isFavorite);
+            } else {
+              result = result.filter((asset) => asset.category === tab);
             }
-
-            if (search && search.trim() !== '') {
-              const query = search.toLowerCase().trim();
-              result = result.filter(
-                (asset) =>
-                  asset.name.toLowerCase().includes(query) ||
-                  asset.ticker.toLowerCase().includes(query),
-              );
-            }
-
-            const totalCount = result.length;
-            const startIndex = (page - 1) * limit;
-            const endIndex = startIndex + limit;
-            const paginatedData = result.slice(startIndex, endIndex);
-
-            return { data: { data: paginatedData, totalCount } };
           }
 
-          return { data: { data: result.slice(0, 10), totalCount: result.length } };
+          if (search.trim() !== '') {
+            const query = search.toLowerCase().trim();
+            result = result.filter(
+              (asset) =>
+                asset.name.toLowerCase().includes(query) ||
+                asset.ticker.toLowerCase().includes(query),
+            );
+          }
+
+          const totalCount = result.length;
+          const startIndex = (page - 1) * limit;
+          const endIndex = startIndex + limit;
+          const paginatedData = result.slice(startIndex, endIndex);
+
+          return { data: { data: paginatedData, totalCount } };
         } catch {
           return { error: 'Не удалось загрузить активы рынка' };
         }
