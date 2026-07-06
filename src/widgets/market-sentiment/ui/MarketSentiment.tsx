@@ -129,7 +129,7 @@ export default function MarketSentiment() {
   return (
     <Card size="md" className="flex h-full flex-col justify-between gap-y-5">
       <div>
-        <h2 className="text-muted tracking-wide uppercase">Настроения рынка</h2>
+        <h2 className="text-muted tracking-wide uppercase">Настроение рынка</h2>
       </div>
 
       <div className="my-auto flex flex-col items-center py-2">

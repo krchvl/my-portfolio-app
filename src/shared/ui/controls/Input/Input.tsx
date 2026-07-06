@@ -28,11 +28,12 @@ export interface InputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'size'>, VariantProps<typeof inputVariants> {
   error?: boolean;
   leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, size, error, leftIcon, type = 'text', ...props }, ref) => {
-    const paddingLeft = leftIcon ? 'pl-9' : '';
+  ({ className, variant, size, error, leftIcon, rightIcon, type = 'text', ...props }, ref) => {
+    const paddingLeft = leftIcon ? 'pl-10' : '';
 
     return (
       <div className="relative w-full">
@@ -53,6 +54,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
           {...props}
         />
+        {rightIcon && (
+          <div className="text-foreground-muted pointer-events-none absolute inset-y-0 right-3 flex items-center">
+            {rightIcon}
+          </div>
+        )}
       </div>
     );
   },

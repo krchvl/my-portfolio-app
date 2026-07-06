@@ -3,6 +3,7 @@ import AnalyticsPage from '@/pages/analytics';
 import { AssetDetailsPage } from '@/pages/asset-details';
 import DashboardPage from '@/pages/dashboard';
 import MarketsPage from '@/pages/markets';
+import OperationsPage from '@/pages/operations';
 import PortfolioPage from '@/pages/portfolio';
 import { createBrowserRouter } from 'react-router-dom';
 
@@ -30,6 +31,10 @@ const router = createBrowserRouter([
       {
         path: 'analytics',
         element: <AnalyticsPage />,
+      },
+      {
+        path: 'operations',
+        element: <OperationsPage />,
       },
     ],
   },

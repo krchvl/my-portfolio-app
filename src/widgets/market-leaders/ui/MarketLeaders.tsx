@@ -5,6 +5,7 @@ import { Badge } from '@/shared/ui/data-display';
 import { useGetMarketLeadersQuery } from '@/entities/market';
 import isCustomError from '@/shared/lib/api';
 import { Link } from 'react-router-dom';
+import { formatCurrency, formatPercent } from '@/shared/lib/format';
 
 export default function MarketLeaders() {
   const { data: leaders = [], isLoading, error, refetch } = useGetMarketLeadersQuery();
@@ -86,18 +87,14 @@ export default function MarketLeaders() {
 
             <div className="ml-4 flex shrink-0 items-center gap-x-4">
               <span className="text-body text-foreground font-medium">
-                {leader.currentPrice.toLocaleString('ru-RU', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}{' '}
-                $
+                {formatCurrency(leader.currentPrice, false, 2)}
               </span>
               <Badge
                 variant="success"
                 size="sm"
                 className="text-success justify-center text-xs font-semibold"
               >
-                +{leader.changePercent.toFixed(2)}%
+                {formatPercent(leader.changePercent, true)}
               </Badge>
             </div>
           </Link>

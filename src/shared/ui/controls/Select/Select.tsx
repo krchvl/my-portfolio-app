@@ -2,19 +2,12 @@ import { type ComponentPropsWithRef, forwardRef } from 'react';
 import cn from '@/shared/lib/clsx';
 import { ChevronDown } from 'lucide-react';
 
-export interface SelectProps extends ComponentPropsWithRef<'select'> {
-  label?: string;
-}
+export type SelectProps = ComponentPropsWithRef<'select'>;
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, children, label, id, ...props }, ref) => {
+  ({ className, children, id, ...props }, ref) => {
     return (
       <div className="group flex w-full flex-col gap-1.5">
-        {label && (
-          <label htmlFor={id} className="text-h3">
-            {label}
-          </label>
-        )}
         <div className="relative w-full">
           <select
             id={id}

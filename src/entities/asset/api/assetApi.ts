@@ -256,12 +256,14 @@ export const assetApi = baseApi.injectEndpoints({
             id: `op-${Date.now()}`,
             accountId: investmentAccount.id,
             accountTitle: investmentAccount.title,
+            categoryAsset: updatedAsset.category,
             type: type,
             title: updatedAsset.name,
+            iconUrl: updatedAsset.iconUrl,
+            invertOnDark: updatedAsset.invertOnDark,
             quantity: quantity,
             price: updatedAsset.currentPrice,
             totalAmount: Number(finalAccountDeduction.toFixed(2)),
-            currency: updatedAsset.category === 'currency' ? 'USD' : 'RUB',
             date: new Date().toISOString(),
           });
 
