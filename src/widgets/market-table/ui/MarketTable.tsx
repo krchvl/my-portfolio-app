@@ -59,10 +59,13 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
     limit: PER_PAGE,
   };
 
-  const { data, isLoading, error, refetch } = useGetMarketAssetsQuery(queryParams);
+  const { data, isLoading, error, isFetching, refetch } = useGetMarketAssetsQuery(queryParams);
   const assets = data?.data || [];
   const totalCount = data?.totalCount || 0;
   const [toggleFavorite] = useToggleFavoriteMutation();
+
+  const isSearching = inputValue.trim() !== debouncedSearch.trim();
+  const showSkeleton = isLoading || isFetching || isSearching;
 
   const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
@@ -117,12 +120,8 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
   };
 
   const renderContent = () => {
-    if (isLoading) {
-      return (
-        <div className="flex flex-col gap-4">
-          <Skeleton className="rounded-ui h-64 w-full" />
-        </div>
-      );
+    if (showSkeleton) {
+      return <Skeleton className="rounded-ui h-64 w-full" />;
     }
 
     if (error) {

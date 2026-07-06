@@ -37,6 +37,8 @@ export default function OperationsPage() {
   const debouncedSearch = useDebounce(searchInputValue, 300);
   const currentPage = Number(searchParams.get('page')) || 1;
 
+  const isSearching = searchInputValue.trim() !== (debouncedSearch || '').trim();
+
   const getFiltersFromParams = (): OperationFiltersFormValues => {
     const stringFilters = Object.entries(FILTER_MAP).reduce(
       (acc, [key, paramName]) => {
@@ -186,12 +188,12 @@ export default function OperationsPage() {
       <div className="flex flex-col gap-y-4">
         <OperationTable
           operations={operations}
-          isLoading={isLoading}
+          isLoading={isLoading || isSearching}
           error={errorMessage}
           onRetry={refetch}
           variant="extended"
         />
-        {!isLoading && !error && (
+        {!isLoading && !isSearching && !error && (
           <Pagination
             currentPage={currentPage}
             totalCount={totalCount}

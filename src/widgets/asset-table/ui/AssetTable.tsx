@@ -62,7 +62,13 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
     [activeTab, debouncedSearch, currentPage],
   );
 
-  const { data: portfolioData, isLoading, error, refetch } = useGetPortfolioAssetsQuery(queryArgs);
+  const {
+    data: portfolioData,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGetPortfolioAssetsQuery(queryArgs);
 
   const [toggleFavorite] = useToggleFavoriteMutation();
 
@@ -70,6 +76,9 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   const totalCount = portfolioData?.totalCount || 0;
 
   const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+
+  const isSearching = inputValue.trim() !== debouncedSearch.trim();
+  const showSkeleton = isLoading || isFetching || isSearching;
 
   useEffect(() => {
     const currentSearchInUrl = searchParams.get('search') || '';
@@ -124,15 +133,15 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
     toggleFavorite(assetId);
   };
 
-  if (isLoading) {
-    return <Skeleton className="rounded-ui h-64 w-full" />;
-  }
-
   if (error) {
     return <ErrorState description={errorMessage} onRetry={refetch} />;
   }
 
   const renderContent = () => {
+    if (showSkeleton) {
+      return <Skeleton className="rounded-ui h-64 w-full" />;
+    }
+
     if (assets.length === 0) {
       return (
         <EmptyState
