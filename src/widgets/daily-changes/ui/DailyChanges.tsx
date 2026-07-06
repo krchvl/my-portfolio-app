@@ -45,7 +45,7 @@ export default function DailyChanges() {
       <div className="flex flex-col gap-4 text-sm">
         <div className="flex items-start justify-between">
           <span className="text-foreground text-body font-medium">Прибыль</span>
-          <div className="flex flex-col items-end gap-0.5">
+          <div className="text-body flex flex-col items-end gap-0.5">
             <span
               className={cn(
                 'font-sans font-semibold',
@@ -56,7 +56,7 @@ export default function DailyChanges() {
             </span>
             <span
               className={cn(
-                'text-xs font-medium',
+                'text-body text-xs font-medium',
                 isProfitPositive ? 'text-success' : 'text-error',
               )}
             >
@@ -67,19 +67,21 @@ export default function DailyChanges() {
 
         <div className="flex items-center justify-between py-1">
           <span className="text-foreground text-body font-medium">Доход за день</span>
-          <span className="text-success font-sans font-semibold">
+          <span className="text-success text-body font-sans font-semibold">
             +{formatCurrency(data.income)}
           </span>
         </div>
 
         <div className="flex items-center justify-between py-1">
           <span className="text-foreground text-body font-medium">Убыток за день</span>
-          <span className="text-danger font-sans font-semibold">{formatCurrency(data.loss)}</span>
+          <span className="text-danger text-body font-sans font-semibold">
+            {formatCurrency(data.loss)}
+          </span>
         </div>
 
         <div className="flex items-center justify-between py-1">
           <span className="text-foreground text-body font-medium">Дивиденды</span>
-          <span className="text-success font-sans font-semibold">
+          <span className="text-success text-body font-sans font-semibold">
             +{formatCurrency(data.dividends)}
           </span>
         </div>
