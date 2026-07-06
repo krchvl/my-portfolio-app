@@ -26,7 +26,7 @@ export const TableHead = forwardRef<HTMLTableCellElement, ComponentPropsWithRef<
     <th
       ref={ref}
       className={cn(
-        'bg-surface-secondary/10 text-h3 h-12 px-4 py-4 text-center align-middle font-semibold tracking-tight normal-case',
+        'bg-surface-secondary/30 text-h3 h-12 px-4 py-4 text-center align-middle font-semibold tracking-tight normal-case',
         className,
       )}
       {...props}
