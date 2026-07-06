@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Star, TrendingUp, Search } from 'lucide-react';
 import { AssetAvatar } from '@/entities/asset';
@@ -24,6 +24,7 @@ import { MiniSparkLine } from '@/shared/ui/data-display';
 import cn from '@/shared/lib/clsx';
 import isCustomError from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
+import Pagination from '@/features/pagination';
 
 type ViewMode = 'grid' | 'list';
 
@@ -36,37 +37,53 @@ const filterTabs = [
   { id: 'currency', label: 'Валюта' },
 ];
 
+const PER_PAGE = 6;
+
 interface MarketTableProps {
   onAssetClick?: (assetId: string) => void;
 }
 
 export default function MarketTable({ onAssetClick }: MarketTableProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
-
   const [searchParams, setSearchParams] = useSearchParams();
   const [inputValue, setInputValue] = useState(searchParams.get('search') || '');
   const debouncedSearch = useDebounce(inputValue, 300);
 
   const activeTab = searchParams.get('tab') || 'all';
+  const currentPage = Number(searchParams.get('page')) || 1;
 
-  const { data: assets = [], isLoading, error, refetch } = useGetMarketAssetsQuery();
+  const queryParams = {
+    search: debouncedSearch || undefined,
+    tab: activeTab,
+    page: currentPage,
+    limit: PER_PAGE,
+  };
+
+  const { data, isLoading, error, refetch } = useGetMarketAssetsQuery(queryParams);
+  const assets = data?.data || [];
+  const totalCount = data?.totalCount || 0;
   const [toggleFavorite] = useToggleFavoriteMutation();
 
   const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
 
   useEffect(() => {
-    setSearchParams(
-      (prev) => {
-        if (debouncedSearch.trim()) {
-          prev.set('search', debouncedSearch);
-        } else {
-          prev.delete('search');
-        }
-        return prev;
-      },
-      { replace: true },
-    );
-  }, [debouncedSearch, setSearchParams]);
+    const currentSearchInUrl = searchParams.get('search') || '';
+
+    if (debouncedSearch.trim() !== currentSearchInUrl.trim()) {
+      setSearchParams(
+        (prev) => {
+          if (debouncedSearch.trim()) {
+            prev.set('search', debouncedSearch);
+          } else {
+            prev.delete('search');
+          }
+          prev.set('page', '1');
+          return prev;
+        },
+        { replace: true },
+      );
+    }
+  }, [debouncedSearch, searchParams, setSearchParams]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
@@ -80,34 +97,19 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
         } else {
           prev.delete('tab');
         }
+        prev.set('page', '1');
         return prev;
       },
       { replace: true },
     );
   };
 
-  const filteredAssets = useMemo(() => {
-    return assets.filter((asset) => {
-      const matchesTab =
-        activeTab === 'favorite'
-          ? asset.isFavorite
-          : activeTab === 'all' || asset.category === activeTab;
-      if (!matchesTab) return false;
-
-      const query = debouncedSearch.trim().toLowerCase();
-      if (!query) return true;
-
-      return asset.name.toLowerCase().includes(query) || asset.ticker.toLowerCase().includes(query);
+  const handlePageChange = (page: number) => {
+    setSearchParams((prev) => {
+      prev.set('page', String(page));
+      return prev;
     });
-  }, [assets, activeTab, debouncedSearch]);
-
-  if (isLoading) {
-    return <Skeleton className="rounded-ui h-64 w-full" />;
-  }
-
-  if (error) {
-    return <ErrorState description={errorMessage} onRetry={refetch} />;
-  }
+  };
 
   const handleFavoriteClick = (e: React.MouseEvent, assetId: string) => {
     e.stopPropagation();
@@ -115,7 +117,19 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
   };
 
   const renderContent = () => {
-    if (filteredAssets.length === 0) {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col gap-4">
+          <Skeleton className="rounded-ui h-64 w-full" />
+        </div>
+      );
+    }
+
+    if (error) {
+      return <ErrorState description={errorMessage} onRetry={refetch} />;
+    }
+
+    if (assets.length === 0) {
       return (
         <EmptyState
           className="py-12"
@@ -133,9 +147,9 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
     }
 
     return (
-      <>
+      <div className="flex flex-col gap-y-4">
         <div className="block w-full space-y-3 md:hidden">
-          {filteredAssets.map((asset) => {
+          {assets.map((asset) => {
             const isPositive = asset.changePercent >= 0;
 
             return (
@@ -160,7 +174,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                       className={cn(
                         'size-5 transition-colors',
                         asset.isFavorite
-                          ? 'fill-warning text-warning'
+                          ? 'fill-primary text-primary'
                           : 'text-foreground-secondary/80',
                       )}
                     />
@@ -215,7 +229,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredAssets.map((asset) => {
+                  {assets.map((asset) => {
                     const isPositive = asset.changePercent >= 0;
 
                     return (
@@ -239,7 +253,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                               className={cn(
                                 'size-4 transition-colors',
                                 asset.isFavorite
-                                  ? 'fill-warning text-warning'
+                                  ? 'fill-primary text-primary'
                                   : 'text-foreground-secondary/80',
                               )}
                             />
@@ -290,7 +304,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
             </Card>
           ) : (
             <div className="md:grid-layout-3 grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
-              {filteredAssets.map((asset) => {
+              {assets.map((asset) => {
                 const isPositive = asset.changePercent >= 0;
 
                 return (
@@ -334,7 +348,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                           className={cn(
                             'size-4 transition-colors',
                             asset.isFavorite
-                              ? 'fill-warning text-warning'
+                              ? 'fill-primary text-primary'
                               : 'text-foreground-secondary/80',
                           )}
                         />
@@ -366,7 +380,16 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
             </div>
           )}
         </div>
-      </>
+
+        {totalCount > PER_PAGE && (
+          <Pagination
+            currentPage={currentPage}
+            totalCount={totalCount}
+            perPage={PER_PAGE}
+            onPageChange={handlePageChange}
+          />
+        )}
+      </div>
     );
   };
 
@@ -420,7 +443,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
 
         {filterTabs.map((tab) => (
           <TabsContent key={tab.id} value={tab.id} className="mt-5">
-            {renderContent()}
+            {activeTab === tab.id && renderContent()}
           </TabsContent>
         ))}
       </Tabs>

@@ -10,6 +10,7 @@ import type {
   MarketAsset,
   TradeAssetArgs,
   AssetCategory,
+  MarketAssetsArgs,
 } from '../model/types';
 
 import { addMockOperation } from '@/entities/operation/model/mocks';
@@ -110,23 +111,59 @@ export const assetApi = baseApi.injectEndpoints({
       providesTags: (_, __, arg) => [{ type: 'AssetDetails', id: `HISTORY-${arg.assetId}` }],
     }),
 
-    getMarketAssets: build.query<MarketAsset[], void>({
-      queryFn: async () => {
-        await delay(600);
-        const marketAssets: MarketAsset[] = Object.values(mockAssetDetails).map((asset) => ({
-          id: asset.id,
-          category: asset.category,
-          name: asset.name,
-          ticker: asset.ticker,
-          currentPrice: asset.currentPrice,
-          changePercent: asset.changePercent,
-          isFavorite: asset.isFavorite,
-          iconUrl: asset.iconUrl,
-          invertOnDark: asset.invertOnDark,
-          sparklineData: generateSparkline(asset.currentPrice, asset.changePercent),
-        }));
+    getMarketAssets: build.query<
+      { data: MarketAsset[]; totalCount: number },
+      MarketAssetsArgs | void
+    >({
+      queryFn: async (args) => {
+        try {
+          await delay(600);
 
-        return { data: marketAssets };
+          let result: MarketAsset[] = Object.values(mockAssetDetails).map((detail) => ({
+            id: detail.id,
+            name: detail.name,
+            ticker: detail.ticker,
+            category: detail.category,
+            currentPrice: detail.currentPrice,
+            changePercent: detail.changePercent,
+            iconUrl: detail.iconUrl,
+            invertOnDark: detail.invertOnDark,
+            isFavorite: detail.isFavorite || false,
+            sparklineData: generateSparkline(detail.currentPrice, detail.changePercent),
+          }));
+
+          if (args) {
+            const { search, tab, page = 1, limit = 10 } = args;
+
+            if (tab && tab !== 'all') {
+              if (tab === 'favorite') {
+                result = result.filter((asset) => asset.isFavorite);
+              } else {
+                result = result.filter((asset) => asset.category === tab);
+              }
+            }
+
+            if (search && search.trim() !== '') {
+              const query = search.toLowerCase().trim();
+              result = result.filter(
+                (asset) =>
+                  asset.name.toLowerCase().includes(query) ||
+                  asset.ticker.toLowerCase().includes(query),
+              );
+            }
+
+            const totalCount = result.length;
+            const startIndex = (page - 1) * limit;
+            const endIndex = startIndex + limit;
+            const paginatedData = result.slice(startIndex, endIndex);
+
+            return { data: { data: paginatedData, totalCount } };
+          }
+
+          return { data: { data: result.slice(0, 10), totalCount: result.length } };
+        } catch {
+          return { error: 'Не удалось загрузить активы рынка' };
+        }
       },
       providesTags: ['MarketAssets'],
     }),
@@ -146,7 +183,7 @@ export const assetApi = baseApi.injectEndpoints({
       async onQueryStarted(assetId, { dispatch, queryFulfilled }) {
         const patchMarket = dispatch(
           assetApi.util.updateQueryData('getMarketAssets', undefined, (draft) => {
-            const asset = draft.find((a) => a.id === assetId);
+            const asset = draft.data.find((a) => a.id === assetId);
             if (asset) {
               asset.isFavorite = !asset.isFavorite;
             }
