@@ -107,7 +107,7 @@
 }
 
 @utility text-h3 {
-  @apply text-foreground-secondary text-lg font-medium tracking-wide uppercase;
+  @apply text-foreground text-lg font-medium tracking-wide uppercase;
 }
 
 @utility text-body {
