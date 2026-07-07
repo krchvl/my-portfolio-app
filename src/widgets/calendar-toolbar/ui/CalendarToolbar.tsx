@@ -38,7 +38,7 @@ export function CalendarToolbar({
   };
 
   return (
-    <div className="border-border/40 flex w-full flex-row items-center justify-between border-b pb-4">
+    <div className="border-border/40 flex w-full flex-col items-center justify-center gap-y-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-x-4">
         <div className="flex items-center gap-x-7">
           <Button variant="secondary" size="sm" className="p-2" onClick={handlePrevMonth}>
@@ -51,7 +51,7 @@ export function CalendarToolbar({
         </div>
       </div>
 
-      <div className="rounded-ui-sm left-1/2 flex gap-x-1 self-start p-1 sm:self-auto lg:absolute">
+      <div className="rounded-ui-sm left-1/2 flex gap-x-1 self-center p-1 sm:self-auto lg:absolute">
         {VIEW_MODES.map(({ mode, label }) => (
           <Button
             variant="secondary"

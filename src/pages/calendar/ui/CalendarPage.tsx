@@ -174,15 +174,11 @@ export default function CalendarPage() {
             />
           </div>
 
-          <div className="flex gap-6 lg:col-span-3 lg:flex-col">
-            <div
-              className={`w-full transition-all duration-300 ${
-                viewMode === 'month' ? 'min-h-1/5' : 'h-full'
-              }`}
-            >
+          <div className="flex flex-row flex-wrap items-start gap-6 lg:col-span-3 lg:flex-col lg:items-stretch">
+            <div className="w-full flex-1 transition-all duration-300 lg:flex-none">
               <CalendarAgenda selectedDate={today} events={events} isLoading={isDataLoading} />
             </div>
-            <Card size="sm" className="w-full">
+            <Card size="sm" className="w-full flex-1 lg:flex-none">
               <CalendarCategoriesFilter
                 selectedTypes={selectedTypes || []}
                 onChange={handleTypesChange}
