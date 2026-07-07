@@ -1,6 +1,7 @@
 import Layout from '@/app/layout/Layout';
 import AnalyticsPage from '@/pages/analytics';
 import { AssetDetailsPage } from '@/pages/asset-details';
+import CalendarPage from '@/pages/calendar';
 import DashboardPage from '@/pages/dashboard';
 import MarketsPage from '@/pages/markets';
 import OperationsPage from '@/pages/operations';
@@ -35,6 +36,10 @@ const router = createBrowserRouter([
       {
         path: 'operations',
         element: <OperationsPage />,
+      },
+      {
+        path: 'calendar',
+        element: <CalendarPage />,
       },
     ],
   },

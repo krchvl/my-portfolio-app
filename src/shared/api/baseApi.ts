@@ -17,6 +17,7 @@ export const baseApi = createApi({
     'MarketSentiment',
     'MarketLeaders',
     'MarketIndicators',
+    'CalendarEvent',
   ],
   endpoints: () => ({}),
 });
