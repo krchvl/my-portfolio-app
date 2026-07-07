@@ -1,8 +1,7 @@
+import type { CalendarViewMode } from '@/entities/calendar-event';
 import cn from '@/shared/lib/clsx';
 import { Button } from '@/shared/ui/controls';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-
-export type CalendarViewMode = 'month' | 'week';
 
 interface CalendarToolbarProps {
   currentDate: Date;
