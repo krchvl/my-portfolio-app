@@ -21,7 +21,7 @@ export function OperationStatsItem({
     <Card variant="raised" size="md" className="flex w-full items-start justify-between">
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-col gap-0.5">
-          <span className="text-h3">{title}</span>
+          <span className="text-muted tracking-wide uppercase">{title}</span>
           <span className="text-display-numeric">{value}</span>
         </div>
         {subValue && <span className="text-caption">{subValue}</span>}
