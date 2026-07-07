@@ -1,5 +1,7 @@
 export type CalendarEventType = 'dividend' | 'coupon' | 'report' | 'meeting' | 'ipo';
 
+export type CalendarViewMode = 'month' | 'week';
+
 export interface CalendarEvent {
   id: string;
   assetId?: string;
