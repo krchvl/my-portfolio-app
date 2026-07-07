@@ -8,7 +8,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
     type: 'report',
     date: '2026-07-10',
     time: '10:00',
-    amount: 35.2,
   },
   {
     id: '2',
@@ -25,7 +24,7 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
     type: 'coupon',
     date: '2026-07-17',
     time: '09:00',
-    amount: 35.4,
+    amount: 720,
   },
   {
     id: '4',
@@ -59,7 +58,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
     type: 'meeting',
     date: '2026-07-07',
     time: '11:00',
-    amount: 450,
   },
   {
     id: '8',
@@ -68,6 +66,5 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
     type: 'ipo',
     date: '2026-07-07',
     time: '15:00',
-    amount: 450,
   },
 ];

@@ -2,24 +2,13 @@ import { Card } from '@/shared/ui/layout';
 import { Skeleton, EmptyState } from '@/shared/ui/feedback';
 import { EventListItem, type CalendarEvent } from '@/entities/calendar-event';
 import { CalendarDays } from 'lucide-react';
+import { formatDateTitle } from '@/shared/lib/date';
 
 interface CalendarAgendaProps {
   selectedDate: Date;
   events: CalendarEvent[];
   isLoading?: boolean;
 }
-
-const formatDateTitle = (date: Date) => {
-  const today = new Date();
-  const isToday = date.toDateString() === today.toDateString();
-
-  const formatted = date.toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-  });
-
-  return isToday ? `Сегодня, ${formatted}` : formatted;
-};
 
 export default function CalendarAgenda({ selectedDate, events, isLoading }: CalendarAgendaProps) {
   const dateString = selectedDate.toLocaleDateString('sv-SE');
@@ -30,7 +19,7 @@ export default function CalendarAgenda({ selectedDate, events, isLoading }: Cale
     return (
       <Card size="sm" className="flex h-full flex-col gap-y-4">
         <div className="flex flex-col gap-y-1">
-          <h3 className="text-foreground text-h3 font-bold tracking-tight normal-case">{title}</h3>
+          <h3 className="text-muted tracking-wide uppercase">{title}</h3>
         </div>
 
         <div className="flex flex-1 scrollbar-thin flex-col gap-y-1 overflow-y-auto pr-1">
@@ -65,7 +54,7 @@ export default function CalendarAgenda({ selectedDate, events, isLoading }: Cale
             className="py-8"
             icon={<CalendarDays className="size-6" />}
             title="Нет событий"
-            description="На выбранный день ничего не запланировано"
+            description="На сегодняшний день ничего не запланировано"
           />
         </div>
       </Card>

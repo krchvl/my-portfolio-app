@@ -23,7 +23,7 @@ export function CalendarCategoriesFilter({
   };
 
   return (
-    <div className={cn('flex flex-col gap-y-4', className)}>
+    <div className={cn('flex flex-col gap-y-4 overflow-x-auto', className)}>
       <span className="text-muted tracking-wide uppercase">Категории событий</span>
 
       <div className="flex flex-col gap-y-3">
@@ -33,7 +33,7 @@ export function CalendarCategoriesFilter({
           return (
             <label
               key={category.id}
-              className="group flex cursor-pointer items-center justify-between"
+              className="group flex cursor-pointer items-center justify-between gap-x-3"
             >
               <div className="flex items-center gap-x-3">
                 <div className={cn('size-2.5 shrink-0 rounded-full', `bg-${category.color}`)} />

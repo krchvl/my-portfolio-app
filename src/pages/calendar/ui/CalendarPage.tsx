@@ -174,10 +174,10 @@ export default function CalendarPage() {
             />
           </div>
 
-          <div className="flex flex-col gap-y-6 lg:col-span-3">
+          <div className="flex gap-6 lg:col-span-3 lg:flex-col">
             <div
               className={`w-full transition-all duration-300 ${
-                viewMode === 'month' ? 'sticky top-6 min-h-1/5' : 'h-full'
+                viewMode === 'month' ? 'min-h-1/5' : 'h-full'
               }`}
             >
               <CalendarAgenda selectedDate={today} events={events} isLoading={isDataLoading} />
