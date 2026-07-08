@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/overlays';
 import { EventCellBadge, type CalendarEvent } from '@/entities/calendar-event';
 import { formatDateTitle } from '@/shared/lib/date';
@@ -16,17 +17,33 @@ export default function CalendarEventsDialog({
   onClose,
   onEventClick,
 }: CalendarEventsDialogProps) {
+  const [renderedDay, setRenderedDay] = useState(selectedDay);
+  const [renderedEvents, setRenderedEvents] = useState(events);
+
+  useEffect(() => {
+    async function changeRenderedThings() {
+      if (selectedDay) {
+        setRenderedDay(selectedDay);
+        setRenderedEvents(events);
+      }
+    }
+
+    changeRenderedThings();
+  }, [selectedDay, events]);
+
+  const isOpen = Boolean(selectedDay);
+
   return (
-    <Dialog open={Boolean(selectedDay)} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-xs sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-h2 text-left">
-            События {selectedDay && formatDateTitle(selectedDay.date, true)}
+            События {renderedDay && formatDateTitle(renderedDay.date, true)}
           </DialogTitle>
         </DialogHeader>
 
         <div className="mt-2 flex max-h-60 scrollbar-thin flex-col gap-y-2 overflow-y-auto pr-1">
-          {events.map((event) => (
+          {renderedEvents.map((event) => (
             <div key={event.id} className="flex items-center gap-x-3">
               {event.time && <span className="font-medium">{event.time}</span>}
               <EventCellBadge
