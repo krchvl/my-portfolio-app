@@ -3,6 +3,7 @@ import cn from '@/shared/lib/clsx';
 import type { Notification } from '../model/types';
 import { getNotificationStyles } from '../lib/getNotificationStyles';
 import { AssetAvatar } from '@/entities/asset';
+import { useNavigate } from 'react-router-dom';
 
 interface NotificationCardProps {
   notification: Notification;
@@ -11,8 +12,10 @@ interface NotificationCardProps {
 }
 
 export const NotificationCard = ({ notification, onRead, className }: NotificationCardProps) => {
+  const navigate = useNavigate();
   const {
     id,
+    assetId,
     title,
     description,
     category,
@@ -32,6 +35,11 @@ export const NotificationCard = ({ notification, onRead, className }: Notificati
   const handleCardClick = () => {
     if (!isRead && onRead) {
       onRead(id);
+
+      if (assetId) navigate(`/portfolio/${assetId}`);
+    }
+    if (isRead && onRead && assetId) {
+      navigate(`/portfolio/${assetId}`);
     }
   };
 
