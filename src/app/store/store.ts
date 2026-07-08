@@ -1,3 +1,4 @@
+import { toastReducer } from '@/entities/notification';
 import { baseApi } from '@/shared/api/baseApi';
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector, type TypedUseSelectorHook } from 'react-redux';
@@ -5,6 +6,7 @@ import { useDispatch, useSelector, type TypedUseSelectorHook } from 'react-redux
 export const store = configureStore({
   reducer: {
     [baseApi.reducerPath]: baseApi.reducer,
+    toast: toastReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),
 });

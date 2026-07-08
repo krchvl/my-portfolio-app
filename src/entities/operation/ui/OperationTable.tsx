@@ -121,7 +121,7 @@ export function OperationTable({
                     <div className="relative">
                       <div className="bg-primary flex size-8 shrink-0 items-center justify-center rounded-full">
                         <Icon className="text-surface size-4" />
-                        {categoryAsset && (
+                        {categoryAsset && iconUrl && (
                           <AssetAvatar
                             className="absolute size-7 translate-1/2 border-none"
                             size="sm"

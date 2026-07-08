@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import Sidebar from '@/widgets/sidebar';
 import MobileSidebar from '@/widgets/mobile-sidebar';
+import { ToastContainer } from '@/entities/notification';
 
 export default function Layout() {
   return (
@@ -18,6 +19,7 @@ export default function Layout() {
       <div className="fixed right-0 bottom-0 left-0 z-50 md:hidden">
         <MobileSidebar />
       </div>
+      <ToastContainer />
     </div>
   );
 }
