@@ -51,7 +51,7 @@ export const NotificationCard = ({ notification, onRead, className }: Notificati
           )}
         >
           <Icon className={cn('size-4')} />
-          {categoryAsset && (
+          {categoryAsset && iconUrl && (
             <AssetAvatar
               className="absolute size-7 translate-x-1/2 translate-y-1/2 border-none"
               size="sm"
