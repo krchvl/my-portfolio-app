@@ -13,6 +13,7 @@ import {
 import { useGetAccountsQuery } from '@/entities/account';
 import isCustomError from '@/shared/lib/api';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { useNotify } from '@/entities/notification';
 
 interface TradeAssetModalProps {
   asset: AssetDetails;
@@ -52,6 +53,8 @@ interface TradeAssetFormProps {
 }
 
 const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) => {
+  const { notify, notifyError } = useNotify();
+
   const { data: accounts, isLoading: isAccountLoading, isSuccess } = useGetAccountsQuery();
   const [tradeAsset, { isLoading: isTrading }] = useTradeAssetMutation();
 
@@ -101,6 +104,12 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
     setError(null);
 
     try {
+      notify({
+        title: `Активы ${asset.name} куплены`,
+        description: `Сделка на сумму ${formatCurrency(totalCostWithCommission)}`,
+        category: 'portfolio',
+        assetId: asset.id,
+      });
       await tradeAsset({
         assetId: asset.id,
         quantity,
@@ -108,6 +117,7 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
       }).unwrap();
       onClose();
     } catch (err: unknown) {
+      notifyError('Ошибка покупки', 'Недостаточно средств на балансе или сервер недоступен');
       const errorMessage = isCustomError(err) ? err.error : 'Произошла непредвиденная ошибка';
       setError(errorMessage);
     }

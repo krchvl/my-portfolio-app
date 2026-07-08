@@ -11,6 +11,7 @@ import {
   updateMockNotification,
   markAllMockNotificationsAsRead,
   getMockNotificationStats,
+  addMockNotification,
 } from '../model/mocks';
 import { mockAssetDetails } from '@/entities/asset';
 
@@ -85,12 +86,12 @@ export const notificationApi = baseApi.injectEndpoints({
 
           if (!target) return { error: 'Уведомление не найдено' };
 
-          const updated = { ...target, isRead: true };
-          updateMockNotification(id, updated);
+          updateMockNotification(id, { isRead: true });
 
+          const updated = { ...target, isRead: true };
           return { data: updated };
         } catch {
-          return { error: 'Ошибка при обновлении статуса уведомления' };
+          return { error: 'Ошибка при更新 статуса уведомления' };
         }
       },
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
@@ -151,6 +152,32 @@ export const notificationApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ['Notification', 'NotificationStats'],
     }),
+    addNotification: build.mutation<Notification, Omit<Notification, 'isRead' | 'createdAt'>>({
+      queryFn: async (notificationData) => {
+        try {
+          await delay(100);
+
+          addMockNotification(notificationData);
+
+          const latest = getMockNotifications()[0];
+          return { data: latest };
+        } catch {
+          return { error: 'Не удалось создать уведомление' };
+        }
+      },
+      invalidatesTags: ['Notification', 'NotificationStats'],
+    }),
+    updateNotification: build.mutation<void, { id: string; isRead: boolean }>({
+      queryFn: async ({ id, ...updatedFields }) => {
+        try {
+          updateMockNotification(id, updatedFields);
+          return { data: undefined };
+        } catch {
+          return { error: 'Не удалось обновить уведомление' };
+        }
+      },
+      invalidatesTags: ['Notification', 'NotificationStats'],
+    }),
   }),
 });
 
@@ -159,4 +186,6 @@ export const {
   useGetNotificationStatsQuery,
   useMarkAsReadMutation,
   useMarkAllAsReadMutation,
+  useAddNotificationMutation,
+  useUpdateNotificationMutation,
 } = notificationApi;

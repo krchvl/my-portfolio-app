@@ -32,14 +32,13 @@ export const NotificationCard = ({ notification, onRead, className }: Notificati
     minute: '2-digit',
   });
 
-  const handleCardClick = () => {
+  const handleCardClick = async () => {
     if (!isRead && onRead) {
-      onRead(id);
+      await onRead(id);
 
-      if (assetId) navigate(`/portfolio/${assetId}`);
-    }
-    if (isRead && onRead && assetId) {
-      navigate(`/portfolio/${assetId}`);
+      if (assetId) {
+        navigate(`/portfolio/${assetId}`);
+      }
     }
   };
 
@@ -53,12 +52,8 @@ export const NotificationCard = ({ notification, onRead, className }: Notificati
       )}
     >
       <div className="relative shrink-0">
-        <div
-          className={cn(
-            'bg-primary text-surface relative flex size-8 items-center justify-center rounded-full',
-          )}
-        >
-          <Icon className={cn('size-4')} />
+        <div className="bg-primary text-surface relative flex size-8 items-center justify-center rounded-full">
+          <Icon className="size-4" />
           {categoryAsset && iconUrl && (
             <AssetAvatar
               className="absolute size-7 translate-x-1/2 translate-y-1/2 border-none"
@@ -75,14 +70,13 @@ export const NotificationCard = ({ notification, onRead, className }: Notificati
 
       <div className="min-w-0 flex-1 pr-4">
         <div className="mb-1 gap-2">
-          <h4 className={cn('text-body font-semibold')}>{title}</h4>
+          <h4 className="text-body font-semibold">{title}</h4>
         </div>
-        <p className={cn('text-caption')}>{description}</p>
+        <p className="text-caption">{description}</p>
       </div>
 
       <div className="flex h-full items-center gap-x-2">
         <span className="text-caption shrink-0">{formattedTime}</span>
-
         {!isRead && <span className="bg-primary size-2 animate-pulse rounded-full" />}
       </div>
     </Card>
