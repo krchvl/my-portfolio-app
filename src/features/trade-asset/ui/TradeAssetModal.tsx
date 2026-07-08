@@ -105,7 +105,7 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
 
     try {
       notify({
-        title: `Активы ${asset.name} куплены`,
+        title: `Активы ${asset.name} ${tradeType === 'buy' ? 'куплены' : 'проданы'}`,
         description: `Сделка на сумму ${formatCurrency(totalCostWithCommission)}`,
         category: 'portfolio',
         assetId: asset.id,
