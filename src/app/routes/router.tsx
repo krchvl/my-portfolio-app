@@ -4,6 +4,7 @@ import { AssetDetailsPage } from '@/pages/asset-details';
 import CalendarPage from '@/pages/calendar';
 import DashboardPage from '@/pages/dashboard';
 import MarketsPage from '@/pages/markets';
+import NotificationsPage from '@/pages/notifications';
 import OperationsPage from '@/pages/operations';
 import PortfolioPage from '@/pages/portfolio';
 import { createBrowserRouter } from 'react-router-dom';
@@ -40,6 +41,10 @@ const router = createBrowserRouter([
       {
         path: 'calendar',
         element: <CalendarPage />,
+      },
+      {
+        path: 'notifications',
+        element: <NotificationsPage />,
       },
     ],
   },
