@@ -28,7 +28,7 @@ export function NotificationFilters({
   return (
     <div
       className={cn(
-        'flex w-full flex-col justify-between gap-4 sm:flex-row sm:items-center',
+        'flex w-full flex-col items-center justify-between gap-4 lg:flex-row',
         className,
       )}
     >
@@ -36,7 +36,10 @@ export function NotificationFilters({
         value={activeCategory}
         onValueChange={(val) => onCategoryChange(val as NotificationCategory)}
       >
-        <TabsList label="Категории уведомлений">
+        <TabsList
+          label="Категории уведомлений"
+          className="border-border/50 left-1/2 w-full -translate-x-1/2 sm:w-fit lg:left-0 lg:mx-0 lg:translate-none"
+        >
           {NOTIFICATION_FILTER_TYPES.map((cat) => (
             <TabsTrigger key={cat} value={cat}>
               {getLabel(cat)}
@@ -45,7 +48,7 @@ export function NotificationFilters({
         </TabsList>
       </Tabs>
 
-      <div className="w-full shrink-0 sm:w-56">
+      <div className="w-56 shrink-0">
         <Select
           value={activeStatus}
           onChange={(e) => onStatusChange(e.target.value as NotificationStatus)}

@@ -44,14 +44,22 @@ export default function NotificationList({ className }: NotificationListProps) {
   return (
     <div className={cn('w-full space-y-6', className)}>
       {stats && stats.totalUnread > 0 && (
-        <Card className="bg-primary/5 flex w-full justify-between gap-x-3 p-5">
-          <div className="text-primary flex items-center gap-3">
-            <Bell className="size-7 shrink-0" />
-            <span className="text-foreground text-body font-medium">
+        <Card
+          size="none"
+          className="bg-primary/5 border-primary/20 flex w-full flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+        >
+          <div className="text-primary mx-auto flex min-w-0 items-start gap-3 sm:items-center">
+            <Bell className="mt-0.5 hidden size-6 shrink-0 sm:mt-0 sm:block" />
+            <span className="text-body font-medium wrap-break-word">
               У вас есть непрочитанные уведомления
             </span>
           </div>
-          <Button type="button" onClick={() => markAllAsRead()}>
+          <Button
+            type="button"
+            variant="primary"
+            className="w-full shrink-0 sm:w-auto"
+            onClick={() => markAllAsRead()}
+          >
             Прочитать все
           </Button>
         </Card>
