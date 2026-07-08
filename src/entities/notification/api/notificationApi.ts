@@ -12,6 +12,7 @@ import {
   markAllMockNotificationsAsRead,
   getMockNotificationStats,
 } from '../model/mocks';
+import { mockAssetDetails } from '@/entities/asset';
 
 export const notificationApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -40,7 +41,21 @@ export const notificationApi = baseApi.injectEndpoints({
             return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
           });
 
-          return { data: sortedData };
+          const extendedData: Notification[] = sortedData.map((n) => {
+            if (!n.assetId) return n;
+
+            const asset = mockAssetDetails[n.assetId];
+            if (!asset) return n;
+
+            return {
+              ...n,
+              iconUrl: asset.iconUrl,
+              invertOnDark: asset.invertOnDark,
+              categoryAsset: asset.category,
+            };
+          });
+
+          return { data: extendedData };
         } catch {
           return { error: 'Не удалось загрузить список уведомлений' };
         }

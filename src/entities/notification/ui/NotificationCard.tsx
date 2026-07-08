@@ -2,6 +2,7 @@ import { Card } from '@/shared/ui/layout';
 import cn from '@/shared/lib/clsx';
 import type { Notification } from '../model/types';
 import { getNotificationStyles } from '../lib/getNotificationStyles';
+import { AssetAvatar } from '@/entities/asset';
 
 interface NotificationCardProps {
   notification: Notification;
@@ -10,8 +11,18 @@ interface NotificationCardProps {
 }
 
 export const NotificationCard = ({ notification, onRead, className }: NotificationCardProps) => {
-  const { id, title, description, category, isRead, createdAt } = notification;
-  const { icon: Icon, bgClass, iconClass } = getNotificationStyles(category);
+  const {
+    id,
+    title,
+    description,
+    category,
+    isRead,
+    createdAt,
+    iconUrl,
+    invertOnDark,
+    categoryAsset,
+  } = notification;
+  const { icon: Icon } = getNotificationStyles(category);
 
   const formattedTime = new Date(createdAt).toLocaleTimeString([], {
     hour: '2-digit',
@@ -33,10 +44,25 @@ export const NotificationCard = ({ notification, onRead, className }: Notificati
         className,
       )}
     >
-      <div
-        className={cn('rounded-ui flex h-10 w-10 shrink-0 items-center justify-center', bgClass)}
-      >
-        <Icon className={cn('h-5 w-5', iconClass)} />
+      <div className="relative shrink-0">
+        <div
+          className={cn(
+            'bg-primary text-surface relative flex size-8 items-center justify-center rounded-full',
+          )}
+        >
+          <Icon className={cn('size-4')} />
+          {categoryAsset && (
+            <AssetAvatar
+              className="absolute size-7 translate-x-1/2 translate-y-1/2 border-none"
+              size="sm"
+              src={iconUrl}
+              alt={title}
+              name={title}
+              category={categoryAsset}
+              invertOnDark={invertOnDark}
+            />
+          )}
+        </div>
       </div>
 
       <div className="min-w-0 flex-1 pr-4">

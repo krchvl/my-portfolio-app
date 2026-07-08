@@ -1,4 +1,18 @@
+import { mockAssetDetails } from '@/entities/asset';
 import type { Notification, NotificationStats } from './types';
+
+export const getNotificationAssetData = (assetId?: string) => {
+  if (!assetId) return null;
+
+  const asset = mockAssetDetails[assetId];
+  if (!asset) return null;
+
+  return {
+    iconUrl: asset.iconUrl,
+    invertOnDark: asset.invertOnDark,
+    categoryAsset: asset.category,
+  };
+};
 
 let mockNotifications: Notification[] = [
   {
@@ -8,6 +22,7 @@ let mockNotifications: Notification[] = [
     category: 'finance',
     isRead: false,
     createdAt: '2026-07-07T11:40:00.000Z',
+    assetId: '4',
   },
   {
     id: 'nt-2',
@@ -16,6 +31,7 @@ let mockNotifications: Notification[] = [
     category: 'portfolio',
     isRead: false,
     createdAt: '2026-07-07T10:55:00.000Z',
+    assetId: '3',
   },
   {
     id: 'nt-3',
@@ -24,6 +40,7 @@ let mockNotifications: Notification[] = [
     category: 'portfolio',
     isRead: false,
     createdAt: '2026-07-07T10:32:00.000Z',
+    assetId: '11',
   },
   {
     id: 'nt-4',
@@ -32,6 +49,7 @@ let mockNotifications: Notification[] = [
     category: 'market',
     isRead: true,
     createdAt: '2026-07-06T18:45:00.000Z',
+    assetId: '9',
   },
   {
     id: 'nt-5',
@@ -40,6 +58,7 @@ let mockNotifications: Notification[] = [
     category: 'market',
     isRead: true,
     createdAt: '2026-07-06T10:00:00.000Z',
+    assetId: '15',
   },
   {
     id: 'nt-6',
@@ -48,6 +67,7 @@ let mockNotifications: Notification[] = [
     category: 'finance',
     isRead: true,
     createdAt: '2026-06-06T09:15:00.000Z',
+    assetId: '7',
   },
   {
     id: 'nt-7',
