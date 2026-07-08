@@ -3,6 +3,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Checkbox, Input } from '@/shared/ui/controls';
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogClose,
+} from '@/shared/ui/overlays';
+import {
   defaultFilters,
   operationFiltersSchema,
   type OperationFiltersFormValues,
@@ -103,159 +110,154 @@ export function OperationFiltersSidebar({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <>
-      <div className="overlay-blur fixed inset-0 z-40" onClick={onClose} />
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="fixed inset-y-3 right-0 z-50 flex h-[90%] w-full max-w-md flex-col rounded-lg border p-0 shadow-xl md:inset-y-3 md:right-3 md:h-[97%]">
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="flex h-full w-full flex-col">
+          <DialogHeader className="border-border flex flex-row items-center justify-between border-b px-6 py-4">
+            <DialogTitle className="text-h2 text-foreground-secondary leading-normal font-normal tracking-wide uppercase">
+              Фильтры
+            </DialogTitle>
+            <DialogClose>
+              <Button variant="transparent" className="p-2">
+                <X />
+              </Button>
+            </DialogClose>
+          </DialogHeader>
 
-      <form
-        onSubmit={handleSubmit(handleFormSubmit)}
-        className="bg-surface border-border fixed inset-y-3 right-0 z-50 flex h-[90%] w-full max-w-md flex-col rounded-lg border shadow-xl transition-transform md:inset-y-3 md:right-3 md:h-[97%]"
-      >
-        <div className="border-border flex items-center justify-between border-b px-6 py-4">
-          <span className="text-muted text-xl tracking-wide uppercase">Фильтры</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-foreground-secondary hover:text-foreground cursor-pointer rounded-sm p-1 transition-colors"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
+          <div className="flex-1 scrollbar-thin overflow-y-auto p-6 pb-10">
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-4">
+                <span className="text-h3 normal-case">Период</span>
+                <div className="border-border grid grid-cols-2 gap-y-2 rounded-md border p-1.5">
+                  {PERIOD_OPTIONS.map((opt) => {
+                    const isActive = selectedPeriod === opt.id;
+                    return (
+                      <Button
+                        key={opt.id}
+                        type="button"
+                        variant="transparent"
+                        onClick={() => handlePeriodSelect(opt.id)}
+                        className={cn(
+                          'rounded-ui text-body cursor-pointer px-3 py-2 font-medium transition-colors last:col-start-1 last:col-end-3 [&_span]:w-full',
+                          isActive &&
+                            'bg-primary/10 border-primary/30 text-primary hover:bg-primary/10 hover:text-primary hover:border-primary/30 border hover:border',
+                        )}
+                      >
+                        {opt.label}
+                      </Button>
+                    );
+                  })}
+                </div>
 
-        <div className="flex-1 scrollbar-thin overflow-y-auto p-6 pb-10">
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-4">
-              <span className="text-h3 normal-case">Период</span>
-              <div className="border-border grid grid-cols-2 gap-y-2 rounded-md border p-1.5">
-                {PERIOD_OPTIONS.map((opt) => {
-                  const isActive = selectedPeriod === opt.id;
-                  return (
-                    <Button
-                      key={opt.id}
-                      type="button"
-                      variant="transparent"
-                      onClick={() => handlePeriodSelect(opt.id)}
-                      className={cn(
-                        'rounded-ui text-body cursor-pointer px-3 py-2 font-medium transition-colors last:col-start-1 last:col-end-3 [&_span]:w-full',
-                        isActive &&
-                          'bg-primary/10 border-primary/30 text-primary hover:bg-primary/10 hover:text-primary hover:border-primary/30 border hover:border',
-                      )}
-                    >
-                      {opt.label}
-                    </Button>
-                  );
-                })}
+                {selectedPeriod === 'custom' && (
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-3">
+                      <Input
+                        type="date"
+                        size="md"
+                        error={!!errors.dateFrom || !!errors.dateTo}
+                        rightIcon={<Calendar className="size-5" />}
+                        {...register('dateFrom')}
+                      />
+                      <span className="text-foreground-muted">—</span>
+                      <Input
+                        type="date"
+                        size="md"
+                        error={!!errors.dateTo}
+                        rightIcon={<Calendar className="size-5" />}
+                        {...register('dateTo')}
+                      />
+                    </div>
+                    {errors.dateTo?.message && (
+                      <span className="text-danger text-caption">{errors.dateTo.message}</span>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {selectedPeriod === 'custom' && (
+              <hr className="border-border" />
+
+              <div className="flex flex-col gap-4">
+                <span className="text-h3 normal-case">Тип операции</span>
+                <div className="flex flex-col gap-3">
+                  {TYPE_OPTIONS.map((opt) => (
+                    <Checkbox
+                      key={opt.id}
+                      label={opt.label}
+                      checked={selectedTypes.includes(opt.id)}
+                      onChange={(e) => handleTypeToggle(opt.id, e.target.checked)}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <hr className="border-border" />
+
+              <div className="flex flex-col gap-4">
+                <span className="text-h3 normal-case">Инструменты</span>
+                <div className="border-border grid grid-cols-2 gap-2 rounded-md border p-1.5">
+                  {INSTRUMENT_OPTIONS.map((opt) => {
+                    const isActive = selectedInstruments.includes(opt.id);
+                    return (
+                      <Button
+                        key={opt.id}
+                        type="button"
+                        variant="transparent"
+                        onClick={() => handleInstrumentToggle(opt.id)}
+                        className={cn(
+                          'rounded-ui text-body cursor-pointer px-1 py-2 font-medium transition-colors',
+                          isActive &&
+                            'bg-primary/10 border-primary/30 text-primary hover:bg-primary/10 hover:text-primary hover:border-primary/30 border hover:border',
+                        )}
+                      >
+                        {opt.label}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <hr className="border-border" />
+
+              <div className="flex flex-col gap-4">
+                <span className="text-h3 normal-case">Сумма операции</span>
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center gap-3">
                     <Input
-                      type="date"
+                      placeholder="от"
                       size="md"
-                      error={!!errors.dateFrom || !!errors.dateTo}
-                      rightIcon={<Calendar className="size-5" />}
-                      {...register('dateFrom')}
+                      error={!!errors.amountFrom || !!errors.amountTo}
+                      rightIcon={<RussianRuble className="size-5" />}
+                      {...register('amountFrom')}
                     />
                     <span className="text-foreground-muted">—</span>
                     <Input
-                      type="date"
+                      placeholder="до"
                       size="md"
-                      error={!!errors.dateTo}
-                      rightIcon={<Calendar className="size-5" />}
-                      {...register('dateTo')}
+                      error={!!errors.amountTo}
+                      rightIcon={<RussianRuble className="size-5" />}
+                      {...register('amountTo')}
                     />
                   </div>
-                  {errors.dateTo?.message && (
-                    <span className="text-danger text-caption">{errors.dateTo.message}</span>
+                  {errors.amountTo?.message && (
+                    <span className="text-danger text-caption">{errors.amountTo.message}</span>
                   )}
                 </div>
-              )}
-            </div>
-
-            <hr className="border-border" />
-
-            <div className="flex flex-col gap-4">
-              <span className="text-h3 normal-case">Тип операции</span>
-              <div className="flex flex-col gap-3">
-                {TYPE_OPTIONS.map((opt) => (
-                  <Checkbox
-                    key={opt.id}
-                    label={opt.label}
-                    checked={selectedTypes.includes(opt.id)}
-                    onChange={(e) => handleTypeToggle(opt.id, e.target.checked)}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <hr className="border-border" />
-
-            <div className="flex flex-col gap-4">
-              <span className="text-h3 normal-case">Инструменты</span>
-              <div className="border-border grid grid-cols-2 gap-2 rounded-md border p-1.5">
-                {INSTRUMENT_OPTIONS.map((opt) => {
-                  const isActive = selectedInstruments.includes(opt.id);
-                  return (
-                    <Button
-                      key={opt.id}
-                      type="button"
-                      variant="transparent"
-                      onClick={() => handleInstrumentToggle(opt.id)}
-                      className={cn(
-                        'rounded-ui text-body cursor-pointer px-1 py-2 font-medium transition-colors',
-                        isActive &&
-                          'bg-primary/10 border-primary/30 text-primary hover:bg-primary/10 hover:text-primary hover:border-primary/30 border hover:border',
-                      )}
-                    >
-                      {opt.label}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <hr className="border-border" />
-
-            <div className="flex flex-col gap-4">
-              <span className="text-h3 normal-case">Сумма операции</span>
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-3">
-                  <Input
-                    placeholder="от"
-                    size="md"
-                    error={!!errors.amountFrom || !!errors.amountTo}
-                    rightIcon={<RussianRuble className="size-5" />}
-                    {...register('amountFrom')}
-                  />
-                  <span className="text-foreground-muted">—</span>
-                  <Input
-                    placeholder="до"
-                    size="md"
-                    error={!!errors.amountTo}
-                    rightIcon={<RussianRuble className="size-5" />}
-                    {...register('amountTo')}
-                  />
-                </div>
-                {errors.amountTo?.message && (
-                  <span className="text-danger text-caption">{errors.amountTo.message}</span>
-                )}
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="border-border bg-surface sticky bottom-0 flex items-center justify-between gap-3 border-t px-6 pt-4 pb-4">
-          <Button type="button" variant="secondary" className="w-1/2" onClick={handleReset}>
-            Сбросить
-          </Button>
-          <Button type="submit" variant="primary" className="w-1/2">
-            Применить
-          </Button>
-        </div>
-      </form>
-    </>
+          <div className="border-border bg-surface sticky bottom-0 flex items-center justify-between gap-3 border-t px-6 pt-4 pb-4">
+            <Button type="button" variant="secondary" className="w-1/2" onClick={handleReset}>
+              Сбросить
+            </Button>
+            <Button type="submit" variant="primary" className="w-1/2">
+              Применить
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
