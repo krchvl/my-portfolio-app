@@ -48,7 +48,7 @@ export default function NotificationList({ className }: NotificationListProps) {
           size="none"
           className="bg-primary/5 border-primary/20 flex w-full flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
         >
-          <div className="text-primary mx-auto flex min-w-0 items-start gap-3 sm:items-center">
+          <div className="text-primary mx-auto flex min-w-0 items-start gap-3 sm:mx-0 sm:items-center">
             <Bell className="mt-0.5 hidden size-6 shrink-0 sm:mt-0 sm:block" />
             <span className="text-body font-medium wrap-break-word">
               У вас есть непрочитанные уведомления
