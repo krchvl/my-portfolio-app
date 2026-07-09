@@ -4,7 +4,9 @@ import router from './routes';
 import './styles/global.css';
 import { RouterProvider } from 'react-router-dom';
 import { Provider } from 'react-redux';
-import { store } from './store';
+import { initAppTheme, store } from './store';
+
+initAppTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
