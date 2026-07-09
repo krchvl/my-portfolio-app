@@ -1,6 +1,7 @@
 import cn from '@/shared/lib/clsx';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { forwardRef, type ComponentPropsWithRef, type ReactNode } from 'react';
+import { forwardRef, type ElementType, type ReactNode, type ComponentPropsWithRef } from 'react';
+import { IMaskInput } from 'react-imask';
 
 const inputVariants = cva(
   'flex w-full bg-surface transition-colors file:border-0 file:bg-transparent file:font-medium placeholder:text-foreground-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
@@ -24,15 +25,32 @@ const inputVariants = cva(
   },
 );
 
+type CombinedInputProps = ComponentPropsWithRef<'input'> &
+  Partial<ComponentPropsWithRef<typeof IMaskInput>>;
+
 export interface InputProps
-  extends Omit<ComponentPropsWithRef<'input'>, 'size'>, VariantProps<typeof inputVariants> {
+  extends Omit<CombinedInputProps, 'size' | 'as'>, VariantProps<typeof inputVariants> {
   error?: boolean;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
+  as?: ElementType;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, size, error, leftIcon, rightIcon, type = 'text', ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      error,
+      leftIcon,
+      rightIcon,
+      type = 'text',
+      as: Component = 'input',
+      ...props
+    },
+    ref,
+  ) => {
     const paddingLeft = leftIcon ? 'pl-10' : '';
 
     return (
@@ -42,7 +60,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {leftIcon}
           </div>
         )}
-        <input
+        <Component
           type={type}
           ref={ref}
           className={cn(
@@ -55,7 +73,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {rightIcon && (
-          <div className="text-foreground-muted pointer-events-none absolute inset-y-0 right-3 flex items-center">
+          <div className="text-foreground-muted absolute inset-y-0 right-3 flex items-center">
             {rightIcon}
           </div>
         )}

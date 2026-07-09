@@ -99,10 +99,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
 );
 
 export const DialogHeader = ({ className, ...props }: ComponentPropsWithRef<'div'>) => (
-  <div
-    className={cn('mb-5 flex flex-col gap-1.5 text-center sm:text-left', className)}
-    {...props}
-  />
+  <div className={cn('flex flex-col gap-1.5 text-center sm:text-left', className)} {...props} />
 );
 
 export const DialogFooter = ({ className, ...props }: ComponentPropsWithRef<'div'>) => (
