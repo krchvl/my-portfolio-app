@@ -7,6 +7,7 @@ import MarketsPage from '@/pages/markets';
 import NotificationsPage from '@/pages/notifications';
 import OperationsPage from '@/pages/operations';
 import PortfolioPage from '@/pages/portfolio';
+import SettingsPage from '@/pages/settings';
 import { createBrowserRouter } from 'react-router-dom';
 
 const router = createBrowserRouter([
@@ -45,6 +46,10 @@ const router = createBrowserRouter([
       {
         path: 'notifications',
         element: <NotificationsPage />,
+      },
+      {
+        path: 'settings',
+        element: <SettingsPage />,
       },
     ],
   },

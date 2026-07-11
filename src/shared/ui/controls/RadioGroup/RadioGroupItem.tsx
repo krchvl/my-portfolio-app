@@ -40,7 +40,7 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
 
         <div
           className={cn(
-            'border-border flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all',
+            'border-border/110 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all',
             'group-focus-visible:ring-ring group-focus-visible:ring-offset-surface group-focus-visible:ring-2 group-focus-visible:ring-offset-2',
             isChecked && 'border-primary text-primary',
           )}

@@ -1,7 +1,8 @@
-export type { User, NotificationSettings, UserPreferences } from './model/types';
+export type { User, NotificationSettings } from './model/types';
 export {
   useGetUserProfileQuery,
   useUpdateProfileMutation,
-  useUpdatePreferencesMutation,
   useUpdateNotificationSettingsMutation,
+  useTerminateSessionMutation,
+  useTerminateAllSessionsMutation,
 } from './api/userApi';

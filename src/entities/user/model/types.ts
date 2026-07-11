@@ -1,8 +1,12 @@
-export interface UserPreferences {
-  interfaceLanguage: 'ru' | 'en';
-  primaryCurrency: 'RUB' | 'USD' | 'EUR';
-  timeZone: string;
-  dateFormat: string;
+export interface ActiveSession {
+  id: string;
+  device: string;
+  browser: string;
+  os: string;
+  ip: string;
+  location: string;
+  lastActive: string;
+  isCurrent: boolean;
 }
 
 export interface NotificationSettings {
@@ -17,6 +21,6 @@ export interface User {
   name: string;
   email: string;
   avatarUrl?: string;
-  preferences: UserPreferences;
   notificationSettings: NotificationSettings;
+  activeSessions: ActiveSession[];
 }

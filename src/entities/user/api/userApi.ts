@@ -1,26 +1,9 @@
 import { baseApi } from '@/shared/api/baseApi';
 import delay from '@/shared/lib/delay';
-import { userImage } from '@/shared/assets/images';
-import type { User, UserPreferences, NotificationSettings } from '../model/types';
+import type { User, NotificationSettings } from '../model/types';
+import { mockUserData, createUpdatedUser } from '../model/mocks';
 
-const mockUserData: User = {
-  id: 'user-0',
-  name: 'Иван Иванов',
-  email: 'ivan@example.com',
-  avatarUrl: userImage,
-  preferences: {
-    interfaceLanguage: 'ru',
-    primaryCurrency: 'RUB',
-    timeZone: 'Europe/Moscow',
-    dateFormat: 'ДД.ММ.ГГГГ',
-  },
-  notificationSettings: {
-    pushEnabled: true,
-    emailEnabled: true,
-    dividendAlerts: true,
-    priceAlerts: false,
-  },
-};
+let localMockUserData = { ...mockUserData };
 
 export const userApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -28,33 +11,21 @@ export const userApi = baseApi.injectEndpoints({
       queryFn: async () => {
         try {
           await delay(500);
-          return { data: mockUserData };
+          return { data: localMockUserData };
         } catch {
           return { error: 'Не удалось загрузить данные пользователя' };
         }
       },
       providesTags: ['User'],
     }),
-    updateProfile: build.mutation<User, Partial<Pick<User, 'name' | 'email' | 'avatarUrl'>>>({
-      queryFn: async (patch) => {
+    updateProfile: build.mutation<User, FormData>({
+      queryFn: async (formData) => {
         try {
           await delay(500);
-          Object.assign(mockUserData, patch);
-          return { data: mockUserData };
+          localMockUserData = createUpdatedUser(localMockUserData, formData);
+          return { data: localMockUserData };
         } catch {
           return { error: 'Не удалось обновить профиль' };
-        }
-      },
-      invalidatesTags: ['User'],
-    }),
-    updatePreferences: build.mutation<User, Partial<UserPreferences>>({
-      queryFn: async (patch) => {
-        try {
-          await delay(500);
-          Object.assign(mockUserData.preferences, patch);
-          return { data: mockUserData };
-        } catch {
-          return { error: 'Не удалось обновить предпочтения' };
         }
       },
       invalidatesTags: ['User'],
@@ -63,13 +34,86 @@ export const userApi = baseApi.injectEndpoints({
       queryFn: async (patch) => {
         try {
           await delay(500);
-          Object.assign(mockUserData.notificationSettings, patch);
-          return { data: mockUserData };
+          localMockUserData = createUpdatedUser(localMockUserData, {
+            notificationSettings: { ...localMockUserData.notificationSettings, ...patch },
+          });
+          return { data: localMockUserData };
         } catch {
           return { error: 'Не удалось обновить настройки уведомлений' };
         }
       },
-      invalidatesTags: ['User'],
+      async onQueryStarted(patch, { dispatch, queryFulfilled }) {
+        const patchResult = dispatch(
+          userApi.util.updateQueryData('getUserProfile', undefined, (draft) => {
+            if (draft && draft.notificationSettings) {
+              Object.assign(draft.notificationSettings, patch);
+            }
+          }),
+        );
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo();
+        }
+      },
+    }),
+    terminateSession: build.mutation<User, string>({
+      queryFn: async (sessionId) => {
+        try {
+          await delay(300);
+          const updatedSessions = localMockUserData.activeSessions.filter(
+            (s) => s.id !== sessionId,
+          );
+          localMockUserData = createUpdatedUser(localMockUserData, {
+            activeSessions: updatedSessions,
+          });
+          return { data: localMockUserData };
+        } catch {
+          return { error: 'Не удалось завершить сессию' };
+        }
+      },
+      async onQueryStarted(sessionId, { dispatch, queryFulfilled }) {
+        const patchResult = dispatch(
+          userApi.util.updateQueryData('getUserProfile', undefined, (draft) => {
+            if (draft && draft.activeSessions) {
+              draft.activeSessions = draft.activeSessions.filter((s) => s.id !== sessionId);
+            }
+          }),
+        );
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo();
+        }
+      },
+    }),
+    terminateAllSessions: build.mutation<User, void>({
+      queryFn: async () => {
+        try {
+          await delay(300);
+          const updatedSessions = localMockUserData.activeSessions.filter((s) => s.isCurrent);
+          localMockUserData = createUpdatedUser(localMockUserData, {
+            activeSessions: updatedSessions,
+          });
+          return { data: localMockUserData };
+        } catch {
+          return { error: 'Не удалось завершить другие сессии' };
+        }
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        const patchResult = dispatch(
+          userApi.util.updateQueryData('getUserProfile', undefined, (draft) => {
+            if (draft && draft.activeSessions) {
+              draft.activeSessions = draft.activeSessions.filter((s) => s.isCurrent);
+            }
+          }),
+        );
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo();
+        }
+      },
     }),
   }),
 });
@@ -77,6 +121,7 @@ export const userApi = baseApi.injectEndpoints({
 export const {
   useGetUserProfileQuery,
   useUpdateProfileMutation,
-  useUpdatePreferencesMutation,
   useUpdateNotificationSettingsMutation,
+  useTerminateSessionMutation,
+  useTerminateAllSessionsMutation,
 } = userApi;

@@ -10,3 +10,4 @@ export {
   DialogContext,
   type DialogContextType,
 } from './Dialog';
+export { BaseModal } from './BaseModal';
