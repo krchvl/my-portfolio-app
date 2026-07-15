@@ -37,11 +37,11 @@ export const assetApi = baseApi.injectEndpoints({
         const cash = investmentAccount ? investmentAccount.balance : 0;
         const totalPortfolioValue = totalAssetsValue + cash;
 
-        const categories: Record<string, { title: string; value: number }> = {
-          shares: { title: 'Акции', value: 0 },
-          etf: { title: 'ETF', value: 0 },
-          bonds: { title: 'Облигации', value: 0 },
-          currency: { title: 'Валюта', value: 0 },
+        const categories: Record<string, { value: number }> = {
+          shares: { value: 0 },
+          etf: { value: 0 },
+          bonds: { value: 0 },
+          currency: { value: 0 },
         };
 
         assets.forEach((asset) => {
@@ -52,7 +52,6 @@ export const assetApi = baseApi.injectEndpoints({
 
         const data: AssetGroup[] = Object.entries(categories).map(([category, item]) => ({
           category: category as AssetCategory,
-          title: item.title,
           value: Number(item.value.toFixed(2)),
           percent:
             totalPortfolioValue > 0

@@ -1,9 +1,10 @@
 import { TrendingUp, Wallet } from 'lucide-react';
-import type { FinancialAccount } from '@/entities/account';
+import type { AccountType, FinancialAccount } from '@/entities/account';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
 import { Card } from '@/shared/ui/layout';
 import { Badge } from '@/shared/ui/data-display';
 import cn from '@/shared/lib/clsx';
+import { useLang } from '@/shared/lib/localization';
 
 export interface AccountCardsItemProps {
   account: FinancialAccount;
@@ -16,16 +17,28 @@ export function AccountCardsItem({
   title: customTitle,
   showIcon = true,
 }: AccountCardsItemProps) {
-  const { title, balance, changePercent, type } = account;
+  const { t } = useLang();
+  const { balance, changePercent, type } = account;
   const isPositive = changePercent >= 0;
 
   const formattedBalance = formatCurrency(balance);
   const formattedChange = formatPercent(changePercent);
 
+  const getAccountCardTitle = (type: AccountType) => {
+    switch (type) {
+      case 'investment':
+        return t.dashboard.investmentAccount;
+      case 'regular':
+        return t.dashboard.regularAccount;
+    }
+  };
+
   return (
     <Card variant="raised" size="md" className="flex w-full items-start justify-between">
       <div className="flex flex-col gap-2">
-        <span className="text-muted tracking-wide uppercase">{customTitle || title}</span>
+        <span className="text-muted tracking-wide uppercase">
+          {customTitle || getAccountCardTitle(type)}
+        </span>
         <span className="text-display-numeric">{formattedBalance}</span>
 
         <div className="mt-1 flex items-center gap-1.5">
@@ -39,7 +52,7 @@ export function AccountCardsItem({
               {formattedChange}
             </span>
           </Badge>
-          <span className="text-caption">за сегодня</span>
+          <span className="text-caption">{t.shared.today}</span>
         </div>
       </div>
 

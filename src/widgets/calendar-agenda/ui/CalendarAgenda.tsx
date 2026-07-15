@@ -3,6 +3,7 @@ import { Skeleton, EmptyState } from '@/shared/ui/feedback';
 import { EventListItem, type CalendarEvent } from '@/entities/calendar-event';
 import { CalendarDays } from 'lucide-react';
 import { formatDateTitle } from '@/shared/lib/date';
+import { formatForDate, useLang } from '@/shared/lib/localization';
 
 interface CalendarAgendaProps {
   selectedDate: Date;
@@ -11,9 +12,10 @@ interface CalendarAgendaProps {
 }
 
 export default function CalendarAgenda({ selectedDate, events, isLoading }: CalendarAgendaProps) {
+  const { t, lang } = useLang();
   const dateString = selectedDate.toLocaleDateString('sv-SE');
   const dayEvents = events.filter((event) => event.date === dateString);
-  const title = formatDateTitle(selectedDate);
+  const title = formatDateTitle(selectedDate, false, formatForDate(lang), t);
 
   if (isLoading) {
     return (
@@ -53,8 +55,8 @@ export default function CalendarAgenda({ selectedDate, events, isLoading }: Cale
           <EmptyState
             className="py-8"
             icon={<CalendarDays className="size-6" />}
-            title="Нет событий"
-            description="На сегодняшний день ничего не запланировано"
+            title={t.calendar.noEvents.title}
+            description={t.calendar.noEvents.description}
           />
         </div>
       </Card>

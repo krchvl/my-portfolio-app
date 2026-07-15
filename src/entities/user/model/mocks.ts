@@ -15,12 +15,11 @@ export const mockUserData: User = {
   activeSessions: [
     {
       id: 'session-1',
-      device: 'MacBook Pro',
-      browser: 'Chrome',
+      device: 'MacBook M2',
+      browser: 'Orion',
       os: 'macOS',
       ip: '192.168.1.1',
       location: 'Москва, Россия',
-      lastActive: 'Сейчас',
       isCurrent: true,
     },
     {
@@ -30,7 +29,7 @@ export const mockUserData: User = {
       os: 'iOS',
       ip: '192.168.1.2',
       location: 'Санкт-Петербург, Россия',
-      lastActive: '2 часа назад',
+      lastActive: '2026-07-15T07:00:00Z',
       isCurrent: false,
     },
     {
@@ -39,8 +38,8 @@ export const mockUserData: User = {
       browser: 'Chrome',
       os: 'Windows',
       ip: '192.168.1.3',
-      location: 'Казань, Россия',
-      lastActive: '1 день назад',
+      location: 'Нижний Новгород, Россия',
+      lastActive: '2026-07-14T09:00:00Z',
       isCurrent: false,
     },
   ],

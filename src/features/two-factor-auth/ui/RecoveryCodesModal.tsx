@@ -4,6 +4,7 @@ import { Shield } from 'lucide-react';
 import { Button } from '@/shared/ui/controls';
 import { BaseModal } from '@/shared/ui/overlays/BaseModal';
 import { useNotify } from '@/entities/notification';
+import { useLang } from '@/shared/lib/localization';
 
 interface RecoveryCodesModalProps {
   onClose: () => void;
@@ -11,20 +12,21 @@ interface RecoveryCodesModalProps {
 }
 
 export function RecoveryCodesModal({ onClose, onBack }: RecoveryCodesModalProps) {
+  const { t } = useLang();
   const { notify, notifyError } = useNotify();
   const [copied, setCopied] = useState(false);
 
   const codes = [
     '9F7K - 3D2L - B8MN',
-    '6. P7MN - 3K5L - G9RT',
+    'P7MN - 3K5L - G9RT',
     'J4RT - 6P9Q - Z1XV',
-    '7. D2QK - 8J5M - V1PL',
+    'D2QK - 8J5M - V1PL',
     '2H8K - M3PL - 9Q6D',
-    '8. R6TR - 9B3K - M4QJ',
+    'R6TR - 9B3K - M4QJ',
     'G5TR - 7B2N - K8MJ',
-    '9. K8PL - 2M9N - D3GT',
+    'K8PL - 2M9N - D3GT',
     'L1VK - 4Q9D - 2P6H',
-    '10. V4QJ - 6P2R - L8MK',
+    'V4QJ - 6P2R - L8MK',
   ];
 
   const handleCopyCodes = async () => {
@@ -32,28 +34,35 @@ export function RecoveryCodesModal({ onClose, onBack }: RecoveryCodesModalProps)
       await navigator.clipboard.writeText(codes.join('\n'));
       setCopied(true);
       notify({
-        title: 'Резервные коды',
-        description: 'Коды скопированы в буфер обмена',
+        title: t.settings.security.twoFactorAuth.reserveCodes.title,
+        description:
+          t.settings.security.twoFactorAuth.reserveCodes.notifications?.success ||
+          'Коды скопированы в буфер обмена',
         category: 'system',
       });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      notifyError('Копирование', 'Не удалось скопировать резервные коды');
+      notifyError(
+        t.settings.security.twoFactorAuth.reserveCodes.copy,
+        'Не удалось скопировать резервные коды',
+      );
     }
   };
 
   return (
     <BaseModal
-      title="Резервные коды"
-      description="Используйте резервные коды для входа, если у вас нет доступа к приложению или телефону. Каждый код можно использовать только один раз."
+      title={t.settings.security.twoFactorAuth.reserveCodes.title}
+      description={t.settings.security.twoFactorAuth.reserveCodes.fullDescription}
       onClose={onClose}
       footer={
         <div className="mt-2 flex w-full justify-end gap-3">
           <Button variant="secondary" onClick={onBack}>
-            Закрыть
+            {t.shared.form.cancel}
           </Button>
           <Button onClick={handleCopyCodes} variant="primary">
-            {copied ? 'Скопировано' : 'Скопировать коды'}
+            {copied
+              ? t.settings.security.twoFactorAuth.reserveCodes.copied || 'Скопировано'
+              : t.settings.security.twoFactorAuth.reserveCodes.copy || 'Скопировать коды'}
           </Button>
         </div>
       }
@@ -71,7 +80,7 @@ export function RecoveryCodesModal({ onClose, onBack }: RecoveryCodesModalProps)
         <div className="bg-warning/5 border-warning/20 rounded-ui flex items-start gap-3 border p-3.5">
           <Shield className="text-warning mt-0.5 size-5 shrink-0" />
           <span className="text-caption text-warning font-medium">
-            Сохраните эти коды в надежном месте и не делитесь ими с другими.
+            {t.settings.security.twoFactorAuth.reserveCodes.danger}
           </span>
         </div>
       </div>

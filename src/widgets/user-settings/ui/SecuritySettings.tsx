@@ -9,6 +9,7 @@ import { TwoFactorAuthModal } from '@/features/two-factor-auth';
 import { ChangePinModal } from '@/features/change-pin';
 import { ActiveSessionsModal } from '@/features/active-sessions';
 import { LogoutAllModal } from '@/features/logout-all';
+import { useLang } from '@/shared/lib/localization';
 
 type SecurityModalType = 'password' | '2fa' | 'pin' | 'sessions' | 'logout-all' | null;
 
@@ -17,36 +18,42 @@ export function SecuritySettings() {
 
   const closeModal = () => setActiveModal(null);
 
+  const { t } = useLang();
+
   const menuItems = [
     {
       id: 'password' as const,
       icon: <KeyRound className="size-5" />,
-      title: 'Смена пароля',
-      description: 'Последнее изменение: 12.05.2026',
+      title: t.settings.security.changePassword.title,
+      description: t.settings.security.changePassword.smallDescription,
     },
     {
       id: '2fa' as const,
       icon: <ShieldCheck className="size-5" />,
-      title: 'Двухфакторная аутентификация',
-      description: <span className="text-success font-medium">Включена</span>,
+      title: t.settings.security.twoFactorAuth.title,
+      description: (
+        <span className="text-success font-medium">
+          {t.settings.security.twoFactorAuth.smallDescription.on}
+        </span>
+      ),
     },
     {
       id: 'pin' as const,
       icon: <Smartphone className="size-5" />,
-      title: 'Изменить PIN-код',
-      description: 'Последнее изменение: 01.06.2026',
+      title: t.settings.security.changePin.title,
+      description: t.settings.security.changePin.smallDescription,
     },
     {
       id: 'sessions' as const,
       icon: <Monitor className="size-5" />,
-      title: 'Активные сессии',
-      description: '3 устройства',
+      title: t.settings.security.activeSessions.title,
+      description: t.settings.security.activeSessions.smallDescription,
     },
     {
       id: 'logout-all' as const,
       icon: <LogOut className="size-5" />,
-      title: 'Выйти из всех устройств',
-      description: 'Будет выполнен выход на всех устройствах',
+      title: t.settings.security.logoutAll.title,
+      description: t.settings.security.logoutAll.smallDescription,
       isDestructive: true,
     },
   ];
@@ -54,7 +61,7 @@ export function SecuritySettings() {
   return (
     <>
       <Card variant="raised" className="flex w-full flex-col gap-5">
-        <h3 className="text-muted tracking-wide uppercase">Безопасность</h3>
+        <h3 className="text-muted tracking-wide uppercase">{t.settings.security.title}</h3>
 
         <div className="flex flex-col gap-1">
           {menuItems.map((item) => (

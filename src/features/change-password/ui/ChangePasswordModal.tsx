@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Check, AlertCircle } from 'lucide-react';
@@ -10,6 +10,7 @@ import cn from '@/shared/lib/clsx';
 import { changePasswordSchema, type ChangePasswordFormValues } from '../model/changePasswordSchema';
 import { getPasswordStrength } from '../lib/getPasswordStrength';
 import { useNotify } from '@/entities/notification';
+import { useLang } from '@/shared/lib/localization';
 
 interface ChangePasswordModalProps {
   onClose: () => void;
@@ -21,6 +22,9 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
   const [showConfirm, setShowConfirm] = useState(false);
 
   const { notify, notifyError } = useNotify();
+  const { t } = useLang();
+
+  const schema = useMemo(() => changePasswordSchema(t), [t]);
 
   const {
     register,
@@ -28,23 +32,39 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
     control,
     formState: { errors, isSubmitting },
   } = useForm<ChangePasswordFormValues>({
-    resolver: zodResolver(changePasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
     mode: 'onChange',
   });
 
   const newPasswordValue = useWatch({ control, name: 'newPassword' }) || '';
 
-  const strength = getPasswordStrength(newPasswordValue);
+  const strength = useMemo(() => getPasswordStrength(newPasswordValue, t), [newPasswordValue, t]);
 
   const requirements = [
-    { id: 'length', label: 'Минимум 8 символов', valid: newPasswordValue.length >= 8 },
-    { id: 'digits', label: 'Цифры (0–9)', valid: /[0-9]/.test(newPasswordValue) },
-    { id: 'uppercase', label: 'Заглавные буквы (A–Z)', valid: /[A-Z]/.test(newPasswordValue) },
-    { id: 'lowercase', label: 'Строчные буквы (a–z)', valid: /[a-z]/.test(newPasswordValue) },
+    {
+      id: 'length',
+      label: t.settings.security.changePassword.requirements.content[0],
+      valid: newPasswordValue.length >= 8,
+    },
+    {
+      id: 'digits',
+      label: t.settings.security.changePassword.requirements.content[1],
+      valid: /[0-9]/.test(newPasswordValue),
+    },
+    {
+      id: 'uppercase',
+      label: t.settings.security.changePassword.requirements.content[2],
+      valid: /[A-Z]/.test(newPasswordValue),
+    },
+    {
+      id: 'lowercase',
+      label: t.settings.security.changePassword.requirements.content[3],
+      valid: /[a-z]/.test(newPasswordValue),
+    },
     {
       id: 'special',
-      label: 'Специальные символы (!@#$%)',
+      label: t.settings.security.changePassword.requirements.content[4],
       valid: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPasswordValue),
     },
   ];
@@ -52,13 +72,16 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
   const onSubmit = async () => {
     try {
       notify({
-        title: 'Смена пароля',
-        description: 'Вы успешно изменили Ваш пароль',
+        title: t.settings.security.changePassword.title,
+        description: t.settings.security.changePassword.notifications.success,
         category: 'system',
       });
       onClose();
     } catch {
-      notifyError('Смена пароля', 'Произошла ошибка при изменении пароля');
+      notifyError(
+        t.settings.security.changePassword.title,
+        t.settings.security.changePassword.notifications.error,
+      );
     }
   };
 
@@ -74,18 +97,20 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
 
   return (
     <BaseModal
-      title="Смена пароля"
-      description="Для обеспечения безопасности вашего аккаунта используйте надёжный пароль"
-      confirmText={isSubmitting ? 'Сохранение...' : 'Сохранить изменения'}
+      title={t.settings.security.changePassword.title}
+      description={t.settings.security.changePassword.fullDescription}
+      isSubmitting={isSubmitting}
       onClose={onClose}
       onConfirm={handleSubmit(onSubmit)}
     >
       <div className="flex flex-col gap-4 text-left">
         <div className="flex flex-col gap-1.5">
-          <label className="text-caption font-semibold">Текущий пароль</label>
+          <label className="text-caption font-semibold">
+            {t.settings.security.changePassword.form.currentPassword.title}
+          </label>
           <Input
             type={showCurrent ? 'text' : 'password'}
-            placeholder="Введите текущий пароль"
+            placeholder={t.settings.security.changePassword.form.currentPassword.placeholder}
             error={!!errors.currentPassword}
             rightIcon={renderEyeIcon(showCurrent, setShowCurrent)}
             {...register('currentPassword')}
@@ -96,10 +121,12 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-caption font-semibold">Новый пароль</label>
+          <label className="text-caption font-semibold">
+            {t.settings.security.changePassword.form.newPassword.title}
+          </label>
           <Input
             type={showNew ? 'text' : 'password'}
-            placeholder="Введите новый пароль"
+            placeholder={t.settings.security.changePassword.form.newPassword.placeholder}
             error={!!errors.newPassword}
             rightIcon={renderEyeIcon(showNew, setShowNew)}
             {...register('newPassword')}
@@ -126,7 +153,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
                   : 'text-success',
             )}
           >
-            Надёжность пароля: {strength.strength}
+            {t.settings.security.changePassword.form.strength}: {strength.strength}
           </span>
           {errors.newPassword?.message && (
             <span className="text-danger text-caption">{errors.newPassword.message}</span>
@@ -134,10 +161,12 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-caption font-semibold">Подтвердите новый пароль</label>
+          <label className="text-caption font-semibold">
+            {t.settings.security.changePassword.form.renewPassword.title}
+          </label>
           <Input
             type={showConfirm ? 'text' : 'password'}
-            placeholder="Повторите новый пароль"
+            placeholder={t.settings.security.changePassword.form.renewPassword.placeholder}
             error={!!errors.confirmPassword}
             rightIcon={renderEyeIcon(showConfirm, setShowConfirm)}
             {...register('confirmPassword')}

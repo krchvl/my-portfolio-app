@@ -4,6 +4,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/layout';
 import { NOTIFICATION_FILTER_TYPES } from '../model/filterSchema';
 import { getNotificationStyles } from '@/entities/notification';
 import type { NotificationCategory, NotificationStatus } from '@/entities/notification';
+import { useLang } from '@/shared/lib/localization';
 
 interface NotificationFiltersProps {
   activeCategory: NotificationCategory;
@@ -20,9 +21,11 @@ export function NotificationFilters({
   onStatusChange,
   className,
 }: NotificationFiltersProps) {
+  const { t } = useLang();
+
   const getLabel = (cat: NotificationCategory): string => {
-    if (cat === 'all') return 'Все';
-    return getNotificationStyles(cat).label;
+    if (cat === 'all') return t.notifications.tabs.all;
+    return getNotificationStyles(cat, t).label;
   };
 
   return (
@@ -37,7 +40,7 @@ export function NotificationFilters({
         onValueChange={(val) => onCategoryChange(val as NotificationCategory)}
       >
         <TabsList
-          label="Категории уведомлений"
+          label={t.notifications.select.title}
           className="border-border/50 left-1/2 w-full -translate-x-1/2 sm:w-fit lg:left-0 lg:mx-0 lg:translate-none"
         >
           {NOTIFICATION_FILTER_TYPES.map((cat) => (
@@ -53,9 +56,9 @@ export function NotificationFilters({
           value={activeStatus}
           onChange={(e) => onStatusChange(e.target.value as NotificationStatus)}
         >
-          <option value="all">Все уведомления</option>
-          <option value="unread">Непрочитанные</option>
-          <option value="read">Прочитанные</option>
+          <option value="all">{t.notifications.select.all}</option>
+          <option value="unread">{t.notifications.select.unread}</option>
+          <option value="read">{t.notifications.select.read}</option>
         </Select>
       </div>
     </div>

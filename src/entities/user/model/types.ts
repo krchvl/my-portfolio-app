@@ -5,7 +5,7 @@ export interface ActiveSession {
   os: string;
   ip: string;
   location: string;
-  lastActive: string;
+  lastActive?: string;
   isCurrent: boolean;
 }
 

@@ -15,24 +15,26 @@ import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/shared/ui/o
 import isCustomError from '@/shared/lib/api';
 import { userImage } from '@/shared/assets/images';
 import cn from '@/shared/lib/clsx';
-
-const mainNavigationItems = [
-  { id: 'dashboard', label: 'Дашборд', path: '/', icon: LayoutDashboard },
-  { id: 'portfolio', label: 'Портфель', path: '/portfolio', icon: Briefcase },
-  { id: 'markets', label: 'Рынки', path: '/markets', icon: TrendingUp },
-  { id: 'operations', label: 'Операции', path: '/operations', icon: CircleDollarSign },
-];
-
-const extendedMenuItems = [
-  { id: 'analytics', label: 'Аналитика', path: '/analytics', icon: BarChart3 },
-  { id: 'calendar', label: 'Календарь', path: '/calendar', icon: Calendar },
-  { id: 'notifications', label: 'Уведомления', path: '/notifications', icon: Bell },
-];
+import { useLang } from '@/shared/lib/localization';
 
 export default function MobileSidebar() {
+  const { t } = useLang();
   const location = useLocation();
   const { data: user, isLoading, error, refetch } = useGetUserProfileQuery();
-  const errorMessage = isCustomError(error) ? error.error : 'Ошибка загрузки';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
+
+  const mainNavigationItems = [
+    { id: 'dashboard', label: t.sidebar.dashboard, path: '/', icon: LayoutDashboard },
+    { id: 'portfolio', label: t.sidebar.portfolio, path: '/portfolio', icon: Briefcase },
+    { id: 'markets', label: t.sidebar.markets, path: '/markets', icon: TrendingUp },
+    { id: 'operations', label: t.sidebar.operations, path: '/operations', icon: CircleDollarSign },
+  ];
+
+  const extendedMenuItems = [
+    { id: 'analytics', label: t.sidebar.analytics, path: '/analytics', icon: BarChart3 },
+    { id: 'calendar', label: t.sidebar.calendar, path: '/calendar', icon: Calendar },
+    { id: 'notifications', label: t.sidebar.notifications, path: '/notifications', icon: Bell },
+  ];
 
   const isExtendedActive =
     extendedMenuItems.some((item) => location.pathname === item.path) ||
@@ -47,7 +49,6 @@ export default function MobileSidebar() {
               <ErrorState
                 title=""
                 description={errorMessage}
-                retryText="Обновить"
                 onRetry={refetch}
                 className="flex-row gap-2 p-0 text-xs"
               />
@@ -75,10 +76,10 @@ export default function MobileSidebar() {
                   />
                   <div className="flex min-w-0 flex-col text-left">
                     <span className="text-body text-foreground block truncate font-bold">
-                      {user?.name || 'Гость'}
+                      {user?.name || t.sidebar.guest}
                     </span>
                     <span className="text-caption text-foreground-muted block truncate">
-                      Профиль
+                      {t.sidebar.profile}
                     </span>
                   </div>
                 </Link>
@@ -139,7 +140,7 @@ export default function MobileSidebar() {
               className="h-5 w-5 shrink-0"
               strokeWidth={isExtendedActive ? 2 : 1.75}
             />
-            <span>Еще</span>
+            <span>{t.sidebar.more}</span>
           </DialogTrigger>
         </nav>
       </Dialog>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Copy, Check, QrCode } from 'lucide-react';
@@ -6,6 +6,7 @@ import { Copy, Check, QrCode } from 'lucide-react';
 import { Input, Button } from '@/shared/ui/controls';
 import { BaseModal } from '@/shared/ui/overlays/BaseModal';
 import { useNotify } from '@/entities/notification';
+import { useLang } from '@/shared/lib/localization';
 
 import {
   authenticatorAppSchema,
@@ -18,17 +19,20 @@ interface AuthenticatorAppModalProps {
 }
 
 export function AuthenticatorAppModal({ onClose, onBack }: AuthenticatorAppModalProps) {
+  const { t } = useLang();
   const [copied, setCopied] = useState(false);
   const { notify, notifyError } = useNotify();
 
   const secretKey = 'JBSW Y3DE 6K2P H7XR';
+
+  const schema = useMemo(() => authenticatorAppSchema(t), [t]);
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<AuthenticatorAppFormValues>({
-    resolver: zodResolver(authenticatorAppSchema),
+    resolver: zodResolver(schema),
     defaultValues: { code: '' },
     mode: 'onChange',
   });
@@ -39,35 +43,43 @@ export function AuthenticatorAppModal({ onClose, onBack }: AuthenticatorAppModal
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      notifyError('Копирование', 'Не удалось скопировать ключ');
+      notifyError(
+        t.settings.security.twoFactorAuth.reserveCodes.copy,
+        'Не удалось скопировать ключ',
+      );
     }
   };
 
   const onSubmit = async () => {
     try {
       notify({
-        title: '2FA Подключение',
-        description: 'Приложение-аутентификатор успешно привязано',
+        title: t.settings.security.twoFactorAuth.methods.app.title,
+        description:
+          t.settings.security.twoFactorAuth.notifications?.success ||
+          'Приложение успешно привязано',
         category: 'system',
       });
       onClose();
     } catch {
-      notifyError('Ошибка привязки', 'Неверный код подтверждения');
+      notifyError(
+        t.settings.security.twoFactorAuth.methods.app.title,
+        t.settings.security.twoFactorAuth.notifications?.error,
+      );
     }
   };
 
   return (
     <BaseModal
-      title="Приложение аутентификатор"
-      description="Используйте приложение-аутентификатор для получения 6-значных кодов при входе в аккаунт."
+      title={t.settings.security.twoFactorAuth.methods.app.title}
+      description={t.settings.security.twoFactorAuth.methods.app.fullDescription}
       onClose={onClose}
       footer={
         <div className="mt-2 flex w-full justify-end gap-3">
           <Button variant="secondary" onClick={onBack} disabled={isSubmitting}>
-            Отмена
+            {t.shared.form.cancel}
           </Button>
           <Button onClick={handleSubmit(onSubmit)} variant="secondary" disabled={isSubmitting}>
-            {isSubmitting ? 'Проверка...' : 'Подтвердить'}
+            {isSubmitting ? t.shared.form.saving : t.shared.form.save}
           </Button>
         </div>
       }
@@ -75,20 +87,20 @@ export function AuthenticatorAppModal({ onClose, onBack }: AuthenticatorAppModal
       <div className="flex flex-col gap-5 text-left">
         <div className="flex flex-col gap-2">
           <span className="text-foreground-muted text-[11px] font-bold tracking-wide uppercase">
-            Как это работает
+            {t.settings.security.twoFactorAuth.methods.app.howItWorks.title}
           </span>
           <ol className="text-caption text-foreground-muted flex flex-col gap-1.5 font-medium">
             <li className="flex gap-2">
-              <span className="text-primary font-bold">1</span> Установите приложение (Google
-              Authenticator, Authy и др.)
+              <span className="text-primary font-bold">1</span>{' '}
+              {t.settings.security.twoFactorAuth.methods.app.howItWorks.steps[0]}
             </li>
             <li className="flex gap-2">
-              <span className="text-primary font-bold">2</span> Отсканируйте QR-код ниже или введите
-              секретный ключ вручную
+              <span className="text-primary font-bold">2</span>{' '}
+              {t.settings.security.twoFactorAuth.methods.app.howItWorks.steps[1]}
             </li>
             <li className="flex gap-2">
-              <span className="text-primary font-bold">3</span> Введите 6-значный код из приложения
-              для подтверждения
+              <span className="text-primary font-bold">3</span>{' '}
+              {t.settings.security.twoFactorAuth.methods.app.howItWorks.steps[2]}
             </li>
           </ol>
         </div>
@@ -100,7 +112,9 @@ export function AuthenticatorAppModal({ onClose, onBack }: AuthenticatorAppModal
 
           <div className="flex flex-1 flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="text-caption font-semibold">Секретный ключ</label>
+              <label className="text-caption font-semibold">
+                {t.settings.security.twoFactorAuth.methods.app.form.secretKey.title}
+              </label>
               <div className="relative flex items-center">
                 <Input
                   value={secretKey}
@@ -121,10 +135,12 @@ export function AuthenticatorAppModal({ onClose, onBack }: AuthenticatorAppModal
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-caption font-semibold">Код из приложения</label>
+              <label className="text-caption font-semibold">
+                {t.settings.security.twoFactorAuth.methods.app.form.appCode.title}
+              </label>
               <Input
                 maxLength={6}
-                placeholder="Введите 6-значный код"
+                placeholder={t.settings.security.twoFactorAuth.methods.app.form.appCode.placeholder}
                 className="tracking-widest"
                 error={!!errors.code}
                 {...register('code')}

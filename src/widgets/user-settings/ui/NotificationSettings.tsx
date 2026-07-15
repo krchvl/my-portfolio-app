@@ -8,13 +8,16 @@ import { Skeleton } from '@/shared/ui/feedback';
 import { Switch } from '@/shared/ui/controls';
 import { ErrorState } from '@/shared/ui/feedback';
 import isCustomError from '@/shared/lib/api';
+import { useLang } from '@/shared/lib/localization';
 
 export function NotificationSettings() {
   const { data: user, isLoading, error, refetch } = useGetUserProfileQuery();
   const [updateNotificationSettings] = useUpdateNotificationSettingsMutation();
 
+  const { t } = useLang();
+
   const settings = user?.notificationSettings;
-  const errorMessage = isCustomError(error) ? error.error : 'Ошибка профиля';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   const handleToggle = async (key: keyof NotificationSettings, checked: boolean) => {
     await updateNotificationSettings({ [key]: checked }).unwrap();
@@ -23,7 +26,7 @@ export function NotificationSettings() {
   if (isLoading) {
     return (
       <Card variant="raised" className="flex w-full flex-col gap-5">
-        <h3 className="text-muted tracking-wide uppercase">Уведомления</h3>
+        <h3 className="text-muted tracking-wide uppercase">{t.settings.notifications.title}</h3>
         <div className="flex flex-col gap-4">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="flex items-center justify-between py-1">
@@ -42,7 +45,7 @@ export function NotificationSettings() {
   if (error) {
     return (
       <Card variant="raised" className="flex w-full flex-col gap-5">
-        <h3 className="text-muted tracking-wide uppercase">Уведомления</h3>
+        <h3 className="text-muted tracking-wide uppercase">{t.settings.notifications.title}</h3>
         <ErrorState
           description={errorMessage}
           retryText="Обновить"
@@ -57,14 +60,14 @@ export function NotificationSettings() {
 
   return (
     <Card variant="raised" className="flex w-full flex-col gap-5">
-      <h3 className="text-muted tracking-wide uppercase">Уведомления</h3>
+      <h3 className="text-muted tracking-wide uppercase">{t.settings.notifications.title}</h3>
 
       <div className="flex flex-col gap-4">
         <div className="border-border/40 flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
           <div className="flex flex-col gap-y-0.5">
-            <span className="text-lg font-medium">Push-уведомления</span>
+            <span className="text-lg font-medium">{t.settings.notifications.push.title}</span>
             <span className="text-caption text-foreground-muted">
-              Когда цена достигает заданного уровня
+              {t.settings.notifications.push.description}
             </span>
           </div>
           <Switch
@@ -75,9 +78,9 @@ export function NotificationSettings() {
 
         <div className="border-border/40 flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
           <div className="flex flex-col gap-y-0.5">
-            <span className="text-lg font-medium">Email-уведомления</span>
+            <span className="text-lg font-medium">{t.settings.notifications.email.title}</span>
             <span className="text-caption text-foreground-muted">
-              Когда цена достигает заданного уровня
+              {t.settings.notifications.email.description}
             </span>
           </div>
           <Switch
@@ -88,9 +91,9 @@ export function NotificationSettings() {
 
         <div className="border-border/40 flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
           <div className="flex flex-col gap-y-0.5">
-            <span className="text-lg font-medium">Уведомления о дивидендах</span>
+            <span className="text-lg font-medium">{t.settings.notifications.dividends.title}</span>
             <span className="text-caption text-foreground-muted">
-              Когда цена достигает заданного уровня
+              {t.settings.notifications.dividends.description}
             </span>
           </div>
           <Switch
@@ -101,9 +104,9 @@ export function NotificationSettings() {
 
         <div className="border-border/40 flex items-center justify-between border-b pb-3 last:border-0 last:pb-0">
           <div className="flex flex-col gap-y-0.5">
-            <span className="text-lg font-medium">Уведомления о ценах</span>
+            <span className="text-lg font-medium">{t.settings.notifications.prices.title}</span>
             <span className="text-caption text-foreground-muted">
-              Когда цена достигает заданного уровня
+              {t.settings.notifications.prices.description}
             </span>
           </div>
           <Switch

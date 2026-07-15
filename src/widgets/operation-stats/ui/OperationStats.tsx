@@ -4,6 +4,7 @@ import { OperationStatsItem } from './OperationStatsItem';
 import { FileText, ShoppingCart, ArrowLeftRight, Coins } from 'lucide-react';
 import { formatCurrency } from '@/shared/lib/format';
 import type { OperationStatsType } from '@/entities/operation/model/types';
+import { useLang } from '@/shared/lib/localization';
 
 interface OperationStatsProps {
   stats?: OperationStatsType;
@@ -13,6 +14,10 @@ interface OperationStatsProps {
 }
 
 export function OperationStats({ stats, isLoading, error, onRetry }: OperationStatsProps) {
+  const { t } = useLang();
+
+  const errorMessage = error || t.shared.unknownError;
+
   if (isLoading) {
     return (
       <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -38,7 +43,7 @@ export function OperationStats({ stats, isLoading, error, onRetry }: OperationSt
   if (error || !stats) {
     return (
       <Card variant="raised" size="md" className="w-full py-6">
-        <ErrorState description={error || 'Произошла непредвиденная ошибка'} onRetry={onRetry} />
+        <ErrorState description={errorMessage} onRetry={onRetry} />
       </Card>
     );
   }
@@ -46,33 +51,33 @@ export function OperationStats({ stats, isLoading, error, onRetry }: OperationSt
   return (
     <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <OperationStatsItem
-        title="Все операции"
+        title={t.operations.cards.all}
         value={stats.totalCount}
-        subValue="за выбранный период"
+        subValue={t.operations.cards.selectedPeriod}
         icon={<FileText className="size-9" />}
         variant="gray"
       />
 
       <OperationStatsItem
-        title="Покупки"
+        title={t.operations.cards.buys}
         value={stats.buyCount}
-        subValue={`на сумму ${formatCurrency(stats.buySum, false, 0)}`}
+        subValue={`${t.operations.cards.totalAmount} ${formatCurrency(stats.buySum, false, 0)}`}
         icon={<ShoppingCart className="size-9" />}
         variant="green"
       />
 
       <OperationStatsItem
-        title="Продажи"
+        title={t.operations.cards.sells}
         value={stats.sellCount}
-        subValue={`на сумму ${formatCurrency(stats.sellSum, false, 0)}`}
+        subValue={`${t.operations.cards.totalAmount} ${formatCurrency(stats.sellSum, false, 0)}`}
         icon={<ArrowLeftRight className="size-9" />}
         variant="red"
       />
 
       <OperationStatsItem
-        title="Комиссии"
+        title={t.operations.cards.commissions}
         value={formatCurrency(stats.feeSum, false, 0)}
-        subValue="уплачено"
+        subValue={t.operations.cards.paid}
         icon={<Coins className="size-9" />}
         variant="purple"
       />

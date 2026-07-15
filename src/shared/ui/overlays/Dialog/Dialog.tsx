@@ -20,7 +20,7 @@ export const DialogTrigger = forwardRef<HTMLDivElement, ComponentPropsWithRef<'d
   ({ className, children, ...props }, ref) => {
     const { setIsOpen } = useDialog();
     return (
-      <span ref={ref} className={className} onClick={() => setIsOpen(true)} {...props}>
+      <span ref={ref} className={cn('w-fit', className)} onClick={() => setIsOpen(true)} {...props}>
         {children}
       </span>
     );

@@ -2,11 +2,15 @@ import { Card } from '@/shared/ui/layout';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { useGetAnalyticsNewsQuery } from '@/entities/market';
 import isCustomError from '@/shared/lib/api';
+import { formatForDate, useLang } from '@/shared/lib/localization';
+import { formatTimeRelative } from '@/shared/lib/date';
 
 export default function MarketNews() {
+  const { t, lang } = useLang();
+
   const { data: news = [], isLoading, error, refetch } = useGetAnalyticsNewsQuery();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   if (isLoading) {
     return (
@@ -45,7 +49,7 @@ export default function MarketNews() {
   return (
     <Card size="md" className="flex h-full flex-col justify-between">
       <div>
-        <h2 className="text-muted tracking-wide uppercase">Главные новости</h2>
+        <h2 className="text-muted tracking-wide uppercase">{t.analytics.mainNews}</h2>
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -72,7 +76,9 @@ export default function MarketNews() {
               <div className="text-caption text-foreground-secondary mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                 <span className="max-w-30 truncate">{item.source}</span>
                 <span className="text-border-muted text-[10px] select-none">•</span>
-                <span className="whitespace-nowrap">{item.timeAgo}</span>
+                <span className="whitespace-nowrap">
+                  {formatTimeRelative(item.publishedAt, formatForDate(lang))}
+                </span>
               </div>
             </div>
           </a>

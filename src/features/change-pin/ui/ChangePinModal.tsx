@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Check, AlertCircle } from 'lucide-react';
@@ -6,6 +6,7 @@ import { Eye, EyeOff, Check, AlertCircle } from 'lucide-react';
 import { Input } from '@/shared/ui/controls';
 import { BaseModal } from '@/shared/ui/overlays/BaseModal';
 import { useNotify } from '@/entities/notification';
+import { useLang } from '@/shared/lib/localization';
 import cn from '@/shared/lib/clsx';
 
 import { changePinSchema, type ChangePinFormValues } from '../model/changePinSchema';
@@ -15,11 +16,14 @@ interface ChangePinModalProps {
 }
 
 export function ChangePinModal({ onClose }: ChangePinModalProps) {
+  const { t } = useLang();
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
   const { notify, notifyError } = useNotify();
+
+  const schema = useMemo(() => changePinSchema(t), [t]);
 
   const {
     register,
@@ -27,7 +31,7 @@ export function ChangePinModal({ onClose }: ChangePinModalProps) {
     control,
     formState: { errors, isSubmitting },
   } = useForm<ChangePinFormValues>({
-    resolver: zodResolver(changePinSchema),
+    resolver: zodResolver(schema),
     defaultValues: { currentPin: '', newPin: '', confirmPin: '' },
     mode: 'onChange',
   });
@@ -42,12 +46,12 @@ export function ChangePinModal({ onClose }: ChangePinModalProps) {
   const requirements = [
     {
       id: 'length',
-      label: '4–6 цифр',
+      label: t.settings.security.changePin.requirements.content[0],
       valid: isDigitsOnly && isCorrectLength,
     },
     {
       id: 'complexity',
-      label: 'Не состоит из простых комбинаций',
+      label: t.settings.security.changePin.requirements.content[1],
       valid: newPinValue.length >= 4 && isNotRepeated && isNotSequential,
     },
   ];
@@ -55,13 +59,18 @@ export function ChangePinModal({ onClose }: ChangePinModalProps) {
   const onSubmit = async () => {
     try {
       notify({
-        title: 'Смена PIN-кода',
-        description: 'Вы успешно изменили Ваш PIN-код',
+        title: t.settings.security.changePin.title,
+        description:
+          t.settings.security.changePin.notifications?.success || 'Вы успешно изменили Ваш PIN-код',
         category: 'system',
       });
       onClose();
     } catch {
-      notifyError('Смена PIN-кода', 'Произошла ошибка при изменении PIN-кода');
+      notifyError(
+        t.settings.security.changePin.title,
+        t.settings.security.changePin.notifications?.error ||
+          'Произошла ошибка при изменении PIN-кода',
+      );
     }
   };
 
@@ -77,15 +86,17 @@ export function ChangePinModal({ onClose }: ChangePinModalProps) {
 
   return (
     <BaseModal
-      title="Изменить PIN-код"
-      description="PIN-код используется для быстрого доступа к приложению"
-      confirmText={isSubmitting ? 'Сохранение...' : 'Сохранить изменения'}
+      title={t.settings.security.changePin.title}
+      description={t.settings.security.changePin.fullDescription}
+      isSubmitting={isSubmitting}
       onClose={onClose}
       onConfirm={handleSubmit(onSubmit)}
     >
       <div className="flex flex-col gap-4 text-left">
         <div className="flex flex-col gap-1.5">
-          <label className="text-caption font-semibold">Текущий PIN-код</label>
+          <label className="text-caption font-semibold">
+            {t.settings.security.changePin.form.currentPin.title}
+          </label>
           <Input
             type={showCurrent ? 'text' : 'password'}
             maxLength={6}
@@ -101,7 +112,9 @@ export function ChangePinModal({ onClose }: ChangePinModalProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-caption font-semibold">Новый PIN-код</label>
+          <label className="text-caption font-semibold">
+            {t.settings.security.changePin.form.newPin.title}
+          </label>
           <Input
             type={showNew ? 'text' : 'password'}
             maxLength={6}
@@ -117,7 +130,9 @@ export function ChangePinModal({ onClose }: ChangePinModalProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-caption font-semibold">Подтвердите новый PIN-код</label>
+          <label className="text-caption font-semibold">
+            {t.settings.security.changePin.form.renewPin.title}
+          </label>
           <Input
             type={showConfirm ? 'text' : 'password'}
             maxLength={6}
@@ -132,9 +147,9 @@ export function ChangePinModal({ onClose }: ChangePinModalProps) {
           )}
         </div>
 
-        <div className="bg-surface-secondary/30 rounded-ui border-border/50 mt-1 flex flex-col gap-2 border p-3.5">
+        <div className="bg-surface-secondary/30 border-border/50 rounded-ui mt-1 flex flex-col gap-2 border p-3.5">
           <span className="text-foreground-muted text-[11px] font-bold tracking-wide uppercase">
-            PIN-код должен содержать:
+            {t.settings.security.changePin.requirements.title}
           </span>
           <div className="flex flex-col gap-1.5 sm:flex-row sm:gap-6">
             {requirements.map((req) => (

@@ -1,5 +1,6 @@
 import type { CalendarViewMode } from '@/entities/calendar-event';
 import cn from '@/shared/lib/clsx';
+import { formatForDate, useLang } from '@/shared/lib/localization';
 import { Button } from '@/shared/ui/controls';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -10,13 +11,8 @@ interface CalendarToolbarProps {
   onViewModeChange: (mode: CalendarViewMode) => void;
 }
 
-const VIEW_MODES = [
-  { mode: 'month', label: 'Месяц' },
-  { mode: 'week', label: 'Неделя' },
-] as const;
-
-const formatMonthYear = (date: Date) => {
-  const formatted = date.toLocaleDateString('ru-RU', {
+const formatMonthYear = (date: Date, locale: string = 'ru-RU') => {
+  const formatted = date.toLocaleDateString(locale, {
     month: 'long',
     year: 'numeric',
   });
@@ -29,6 +25,13 @@ export function CalendarToolbar({
   onDateChange,
   onViewModeChange,
 }: CalendarToolbarProps) {
+  const { t, lang } = useLang();
+
+  const VIEW_MODES = [
+    { mode: 'month', label: t.calendar.viewModes.month },
+    { mode: 'week', label: t.calendar.viewModes.week },
+  ] as const;
+
   const handlePrevMonth = () => {
     onDateChange(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
   };
@@ -44,7 +47,9 @@ export function CalendarToolbar({
           <Button variant="secondary" size="sm" className="p-2" onClick={handlePrevMonth}>
             <ChevronLeft className="size-5" />
           </Button>
-          <h2 className="text-h2 select-none">{formatMonthYear(currentDate)}</h2>
+          <h2 className="text-h2 select-none">
+            {formatMonthYear(currentDate, formatForDate(lang))}
+          </h2>
           <Button variant="secondary" size="sm" className="p-2" onClick={handleNextMonth}>
             <ChevronRight className="size-5" />
           </Button>

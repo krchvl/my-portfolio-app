@@ -14,7 +14,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_8f21a9c4',
     accountId: 'acc-1',
-    accountTitle: 'Инвестиционный',
     type: 'buy',
     title: 'Газпром',
     quantity: 10,
@@ -25,7 +24,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_3e5b710f',
     accountId: 'acc-2',
-    accountTitle: 'Обычный',
     type: 'topUp',
     title: 'Пополнение счета',
     totalAmount: 50000,
@@ -34,7 +32,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_a4d96c2b',
     accountId: 'acc-1',
-    accountTitle: 'Инвестиционный',
     type: 'buy',
     title: 'Яндекс',
     quantity: 2,
@@ -45,7 +42,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_1c8e30fa',
     accountId: 'acc-1',
-    accountTitle: 'Инвестиционный',
     type: 'dividend',
     title: 'ОФЗ 26241',
     totalAmount: 1250,
@@ -54,7 +50,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_7b0d54e1',
     accountId: 'acc-1',
-    accountTitle: 'Инвестиционный',
     type: 'sell',
     title: 'ВТБ',
     quantity: 20,
@@ -65,7 +60,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_9e2f63b8',
     accountId: 'acc-1',
-    accountTitle: 'Инвестиционный',
     type: 'buy',
     title: 'Яндекс',
     quantity: 3,
@@ -76,7 +70,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_5c1a8d42',
     accountId: 'acc-2',
-    accountTitle: 'Обычный',
     type: 'topUp',
     title: 'Пополнение счета',
     totalAmount: 30000,
@@ -85,7 +78,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_2f4b0e97',
     accountId: 'acc-1',
-    accountTitle: 'Инвестиционный',
     type: 'dividend',
     title: 'Amazon',
     totalAmount: 950,
@@ -94,7 +86,6 @@ const baseOperations: Operation[] = [
   {
     id: 'tx_6d3c7a5b',
     accountId: 'acc-2',
-    accountTitle: 'Обычный',
     type: 'withdrawal',
     title: 'Вывод на карту',
     totalAmount: 15000,

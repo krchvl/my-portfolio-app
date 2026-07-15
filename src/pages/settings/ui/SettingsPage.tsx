@@ -1,3 +1,4 @@
+import { useLang } from '@/shared/lib/localization';
 import { PageSection } from '@/shared/ui/layout';
 import AboutApp from '@/widgets/about-app';
 import {
@@ -9,8 +10,10 @@ import {
 } from '@/widgets/user-settings';
 
 export default function SettingsPage() {
+  const { t } = useLang();
+
   return (
-    <PageSection title="Настройки" description="Управляйте аккаунтом и приложением">
+    <PageSection title={t.settings.title} description={t.settings.description}>
       <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
         <div className="flex flex-col gap-6 md:col-span-5">
           <ProfileSettings />

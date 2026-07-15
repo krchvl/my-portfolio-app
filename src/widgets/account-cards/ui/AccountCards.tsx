@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/controls';
 import { useGetAccountsQuery, type FinancialAccount } from '@/entities/account';
 import isCustomError from '@/shared/lib/api';
 import { useMemo } from 'react';
+import { useLang } from '@/shared/lib/localization';
 
 export interface AccountCardsProps {
   accountType?: FinancialAccount['type'];
@@ -14,9 +15,10 @@ export interface AccountCardsProps {
 }
 
 export function AccountCards({ accountType, title, showIcon }: AccountCardsProps) {
+  const { t } = useLang();
   const { data: accounts = [], isLoading, error, refetch } = useGetAccountsQuery();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   const filteredAccounts: FinancialAccount[] = useMemo(() => {
     if (!accountType) return accounts;

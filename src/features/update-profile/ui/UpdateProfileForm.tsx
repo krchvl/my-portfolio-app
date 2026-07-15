@@ -6,7 +6,8 @@ import { DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/shared/u
 import { Avatar } from '@/shared/ui/data-display';
 import { Skeleton } from '@/shared/ui/feedback';
 import { updateProfileSchema, type ProfileFormValues } from '../model/filterSchema';
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
+import { useLang } from '@/shared/lib/localization';
 
 interface UpdateProfileFormProps {
   onSuccess?: () => void;
@@ -18,13 +19,17 @@ export function UpdateProfileForm({ onSuccess }: UpdateProfileFormProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
+  const { t } = useLang();
+
+  const schema = useMemo(() => updateProfileSchema(t), [t]);
+
   const {
     register,
     handleSubmit,
     control,
     formState: { errors },
   } = useForm<ProfileFormValues>({
-    resolver: zodResolver(updateProfileSchema),
+    resolver: zodResolver(schema),
     values: user ? { name: user.name, email: user.email } : undefined,
   });
 
@@ -65,7 +70,7 @@ export function UpdateProfileForm({ onSuccess }: UpdateProfileFormProps) {
       <div className="flex flex-col gap-5">
         <DialogHeader>
           <DialogTitle className="text-foreground-secondary text-muted leading-normal font-normal tracking-wide uppercase">
-            Редактирование профиля
+            {t.settings.profile.edit.title}
           </DialogTitle>
         </DialogHeader>
 
@@ -102,7 +107,7 @@ export function UpdateProfileForm({ onSuccess }: UpdateProfileFormProps) {
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle className="text-foreground-secondary text-muted leading-normal font-normal tracking-wide uppercase">
-          Редактирование профиля
+          {t.settings.profile.edit.title}
         </DialogTitle>
       </DialogHeader>
 
@@ -132,20 +137,23 @@ export function UpdateProfileForm({ onSuccess }: UpdateProfileFormProps) {
             size="sm"
             onClick={() => fileInputRef.current?.click()}
           >
-            Выбрать фото
+            {t.settings.profile.edit.choosePhoto}
           </Button>
           {errors.avatarFile?.message ? (
             <span className="text-caption text-danger">{errors.avatarFile.message}</span>
           ) : (
-            <span className="text-caption text-foreground-muted">JPG, PNG или WebP, до 5MB</span>
+            <span className="text-caption text-foreground-muted">
+              {t.settings.profile.edit.fileType}
+            </span>
           )}
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-caption font-semibold">Имя</label>
+        <label className="text-caption font-semibold">{t.settings.profile.edit.name}</label>
         <input
           className="border-border rounded-ui bg-surface text-body hover:border-border-hover focus-visible:border-border-hover focus-visible:ring-ring h-10 border px-3.5 py-2 focus-visible:ring-2 focus-visible:outline-hidden"
+          placeholder={t.settings.profile.edit.placeholderName}
           {...register('name')}
         />
         {errors.name?.message && (
@@ -154,10 +162,11 @@ export function UpdateProfileForm({ onSuccess }: UpdateProfileFormProps) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-caption font-semibold">Email</label>
+        <label className="text-caption font-semibold">{t.settings.profile.edit.email}</label>
         <input
           type="email"
           className="border-border rounded-ui bg-surface text-body hover:border-border-hover focus-visible:border-border-hover focus-visible:ring-ring h-10 border px-3.5 py-2 focus-visible:ring-2 focus-visible:outline-hidden"
+          placeholder={t.settings.profile.edit.placeholderEmail}
           {...register('email')}
         />
         {errors.email?.message && (
@@ -168,11 +177,11 @@ export function UpdateProfileForm({ onSuccess }: UpdateProfileFormProps) {
       <DialogFooter>
         <DialogClose>
           <Button type="button" variant="secondary">
-            Отмена
+            {t.shared.form.cancel}
           </Button>
         </DialogClose>
         <Button type="submit" variant="primary" isLoading={isProfileUpdating}>
-          Сохранить
+          {t.shared.form.save}
         </Button>
       </DialogFooter>
     </form>

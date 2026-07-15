@@ -3,22 +3,27 @@ import { Link } from 'react-router-dom';
 import { OperationTable, useGetOperationsQuery } from '@/entities/operation';
 import { defaultFilters } from '@/features/operation-filter';
 import isCustomError from '@/shared/lib/api';
+import { useLang } from '@/shared/lib/localization';
 
 export default function LatestOperations() {
+  const { t } = useLang();
+
   const { data, isLoading, error, refetch } = useGetOperationsQuery({
     ...defaultFilters,
     limit: 5,
     page: 1,
   });
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   const operations = data?.data || [];
   const totalCount = data?.totalCount || 0;
 
   return (
     <Card variant="raised" className="flex w-full flex-col gap-2 p-6">
-      <span className="text-muted tracking-wide uppercase">Последние операции</span>
+      <span className="text-muted tracking-wide uppercase">
+        {t.dashboard.recentOperations.title}
+      </span>
 
       <OperationTable
         operations={operations}
@@ -33,7 +38,7 @@ export default function LatestOperations() {
             to="/operations"
             className="text-primary hover:text-primary-hover text-body inline-block transition-colors"
           >
-            Все операции
+            {t.dashboard.recentOperations.viewAll}
           </Link>
         </div>
       )}

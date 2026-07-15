@@ -14,12 +14,15 @@ import {
 import { NotificationFilters } from '@/features/notification-filters';
 import type { NotificationCategory, NotificationStatus } from '@/entities/notification';
 import isCustomError from '@/shared/lib/api';
+import { useLang } from '@/shared/lib/localization';
 
 interface NotificationListProps {
   className?: string;
 }
 
 export default function NotificationList({ className }: NotificationListProps) {
+  const { t } = useLang();
+
   const [category, setCategory] = useState<NotificationCategory>('all');
   const [status, setStatus] = useState<NotificationStatus>('all');
 
@@ -32,7 +35,7 @@ export default function NotificationList({ className }: NotificationListProps) {
     refetch,
   } = useGetNotificationsQuery({ category, status });
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   const { data: stats } = useGetNotificationStatsQuery();
 
@@ -51,7 +54,7 @@ export default function NotificationList({ className }: NotificationListProps) {
           <div className="text-primary mx-auto flex min-w-0 items-start gap-3 sm:mx-0 sm:items-center">
             <Bell className="mt-0.5 hidden size-6 shrink-0 sm:mt-0 sm:block" />
             <span className="text-body font-medium wrap-break-word">
-              У вас есть непрочитанные уведомления
+              {t.notifications.banner.text}
             </span>
           </div>
           <Button
@@ -60,7 +63,7 @@ export default function NotificationList({ className }: NotificationListProps) {
             className="w-full shrink-0 sm:w-auto"
             onClick={() => markAllAsRead()}
           >
-            Прочитать все
+            {t.notifications.banner.readAll}
           </Button>
         </Card>
       )}

@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { Button } from '@/shared/ui/controls';
 import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/overlays';
 import { X } from 'lucide-react';
+import { useLang } from '@/shared/lib/localization';
 
 interface BaseModalProps {
   title: string;
@@ -11,6 +12,7 @@ interface BaseModalProps {
   confirmText?: string;
   cancelText?: string;
   confirmVariant?: 'primary' | 'danger' | 'secondary';
+  isSubmitting?: boolean;
   children?: ReactNode;
   footer?: ReactNode;
 }
@@ -20,12 +22,18 @@ export function BaseModal({
   description,
   onClose,
   onConfirm,
-  confirmText = 'Сохранить изменения',
-  cancelText = 'Отмена',
+  confirmText,
+  cancelText,
   confirmVariant = 'primary',
+  isSubmitting,
   children,
   footer,
 }: BaseModalProps) {
+  const { t } = useLang();
+
+  const confirmTextLang = isSubmitting ? t.shared.form.saving : (confirmText ?? t.shared.form.save);
+  const cancelTextLang = cancelText ?? t.shared.form.cancel;
+
   return (
     <div className="flex flex-col gap-5">
       <DialogHeader className="relative">
@@ -51,10 +59,10 @@ export function BaseModal({
         <DialogFooter>
           <div className="flex gap-3">
             <Button className="p-0 px-4 py-2" variant="secondary" onClick={onClose}>
-              {cancelText}
+              {cancelTextLang}
             </Button>
             <Button className="p-0 px-4 py-2" variant={confirmVariant} onClick={onConfirm}>
-              {confirmText}
+              {confirmTextLang}
             </Button>
           </div>
         </DialogFooter>

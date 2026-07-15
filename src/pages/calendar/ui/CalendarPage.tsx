@@ -14,10 +14,13 @@ import { ErrorState } from '@/shared/ui/feedback';
 import isCustomError from '@/shared/lib/api';
 import { formatDateToString } from '@/shared/lib/date';
 import { CalendarCategoriesFilter } from '@/features/calendar-categories-filter';
+import { useLang } from '@/shared/lib/localization';
 
 export default function CalendarPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const { t } = useLang();
 
   const today = useMemo(() => new Date(), []);
 
@@ -136,15 +139,11 @@ export default function CalendarPage() {
   const events = data?.data || [];
   const isDataLoading = isLoading && isFetching && events.length === 0;
 
-  const errorMessage = error
-    ? isCustomError(error)
-      ? error.error
-      : 'Произошла непредвиденная ошибка'
-    : null;
+  const errorMessage = error ? (isCustomError(error) ? error.error : t.shared.unknownError) : null;
 
   if (errorMessage) {
     return (
-      <PageSection title="Календарь" description="События, влияющие на ваш портфель">
+      <PageSection title={t.calendar.title} description={t.calendar.description}>
         <div className="bg-surface border-border rounded-ui border py-12">
           <ErrorState description={errorMessage} onRetry={refetch} />
         </div>
@@ -153,7 +152,7 @@ export default function CalendarPage() {
   }
 
   return (
-    <PageSection title="Календарь" description="События, влияющие на ваш портфель">
+    <PageSection title={t.calendar.title} description={t.calendar.description}>
       <div className="flex flex-col gap-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <CalendarToolbar

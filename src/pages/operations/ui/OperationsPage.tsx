@@ -18,6 +18,7 @@ import { OperationStats } from '@/widgets/operation-stats';
 import { Filter } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useLang } from '@/shared/lib/localization';
 
 const FILTER_MAP = {
   periodType: 'period_type',
@@ -32,6 +33,8 @@ const PER_PAGE = 5;
 export default function OperationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+  const { t } = useLang();
 
   const searchInputValue = searchParams.get('search') || '';
   const debouncedSearch = useDebounce(searchInputValue, 300);
@@ -126,11 +129,7 @@ export default function OperationsPage() {
   const operations = data?.data || [];
   const totalCount = data?.totalCount || 0;
 
-  const errorMessage = error
-    ? isCustomError(error)
-      ? error.error
-      : 'Произошла непредвиденная ошибка'
-    : null;
+  const errorMessage = error ? (isCustomError(error) ? error.error : t.shared.unknownError) : null;
 
   const {
     data: operationStats,
@@ -142,7 +141,7 @@ export default function OperationsPage() {
   const statsErrorMessage = statsError
     ? isCustomError(statsError)
       ? statsError.error
-      : 'Произошла непредвиденная ошибка'
+      : t.shared.unknownError
     : null;
 
   const activeFiltersCount = [
@@ -154,7 +153,7 @@ export default function OperationsPage() {
   ].filter(Boolean).length;
 
   return (
-    <PageSection title="Операции" description="История всех ваших операций">
+    <PageSection title={t.operations.title} description={t.operations.description}>
       <OperationFiltersSidebar
         isOpen={isFiltersOpen}
         onClose={() => setIsFiltersOpen(false)}
@@ -178,7 +177,7 @@ export default function OperationsPage() {
         >
           <Filter className="size-4" />
           <span className="text-body relative font-medium">
-            Фильтры
+            {t.operations.filters.title}
             <span className="bg-primary text-surface absolute -top-4 -right-4 flex size-5 items-center justify-center rounded-full p-3">
               {activeFiltersCount}
             </span>

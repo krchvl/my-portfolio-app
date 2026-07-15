@@ -5,6 +5,7 @@ import { getEventStyles } from '@/entities/calendar-event/lib/getEventStyles';
 import { Skeleton } from '@/shared/ui/feedback';
 import cn from '@/shared/lib/clsx';
 import CalendarEventsDialog from '@/widgets/calendar-events-dialog';
+import { useLang } from '@/shared/lib/localization';
 
 interface CalendarDayInfo {
   date: Date;
@@ -19,8 +20,6 @@ interface CalendarGridProps {
   isLoading?: boolean;
   onEventClick?: (assetId?: string) => void;
 }
-
-const WEEK_DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
 function DayCell({
   day,
@@ -106,6 +105,8 @@ export default function CalendarGrid({
   isLoading,
   onEventClick,
 }: CalendarGridProps) {
+  const { t } = useLang();
+
   const [selectedDay, setSelectedDay] = useState<CalendarDayInfo | null>(null);
 
   const eventsMap = useMemo(() => {
@@ -128,7 +129,7 @@ export default function CalendarGrid({
     <div className="w-full select-none">
       <div className="flex flex-col gap-y-2">
         <div className="grid grid-cols-7 gap-1 px-1 text-center md:gap-2">
-          {WEEK_DAYS.map((day) => (
+          {t.calendar.weekDays.map((day) => (
             <div key={day} className="text-caption py-1 font-medium md:text-sm">
               {day}
             </div>
