@@ -71,8 +71,8 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
       <Card variant="default" className="flex min-h-36 w-full items-center justify-center">
         <EmptyState
           icon={<Wallet className="size-10" />}
-          title="Счета не найдены"
-          description="У вас пока нет активных инвестиционных или лицевых счетов."
+          title={t.dashboard.errors.title}
+          description={t.dashboard.errors.description}
           action={<Button size="sm">Зарегистрировать новый счёт</Button>}
         />
       </Card>

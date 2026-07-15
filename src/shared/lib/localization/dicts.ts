@@ -21,6 +21,10 @@ export const dicts = {
       portfolioValue: 'Стоимость портфеля',
       assetAllocation: 'Распределение активов',
       total: 'всего',
+      errors: {
+        title: 'Счета не найдены',
+        description: 'У вас пока нет активных инвестиционных или лицевых счетов.',
+      },
       assets: {
         stocks: 'Акции',
         etf: 'ETF',
@@ -281,6 +285,10 @@ export const dicts = {
     notifications: {
       title: 'Уведомления',
       description: 'Будьте в курсе важных событий',
+      errors: {
+        title: 'Уведомлений не найдено',
+        description: 'Попробуйте изменить параметры фильтрации или загляните позже.',
+      },
       banner: {
         text: 'У вас есть непрочитанные уведомления',
         readAll: 'Прочитать все',
@@ -305,6 +313,9 @@ export const dicts = {
       profile: {
         title: 'Профиль',
         change: 'Изменить профиль',
+        errors: {
+          title: 'Ошибка профиля',
+        },
         edit: {
           title: 'Редактирование профиля',
           choosePhoto: 'Выбрать фото',
@@ -617,6 +628,11 @@ export const dicts = {
         saving: 'Сохранение...',
         back: 'Назад',
       },
+      errorState: {
+        title: 'Ошибка загрузки данных',
+        description: 'Не удалось загрузить данные. Попробуйте еще раз.',
+        retryText: 'Попробовать снова',
+      },
       today: 'за сегодня',
     },
   },
@@ -643,6 +659,10 @@ export const dicts = {
       portfolioValue: 'Portfolio Value',
       assetAllocation: 'Asset Allocation',
       total: 'total',
+      errors: {
+        title: 'No accounts found',
+        description: 'You do not have any active investment or personal accounts yet.',
+      },
       assets: {
         stocks: 'Stocks',
         etf: 'ETF',
@@ -909,6 +929,10 @@ export const dicts = {
         text: 'You have unread notifications',
         readAll: 'Read all',
       },
+      errors: {
+        title: 'No notifications found',
+        description: 'Try changing your filter settings or check back later.',
+      },
       tabs: {
         all: 'All',
         finance: 'Finance',
@@ -929,6 +953,9 @@ export const dicts = {
       profile: {
         title: 'Profile',
         change: 'Edit Profile',
+        errors: {
+          title: 'Profile error',
+        },
         edit: {
           title: 'Edit Profile',
           choosePhoto: 'Choose Photo',
@@ -1244,6 +1271,11 @@ export const dicts = {
         cancel: 'Cancel',
         saving: 'Saving...',
         back: 'Back',
+      },
+      errorState: {
+        title: 'Data loading error',
+        description: 'Failed to load data. Please try again.',
+        retryText: 'Try again',
       },
       today: 'for today',
     },

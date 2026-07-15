@@ -38,7 +38,11 @@ export function ProfileSettings() {
   if (error) {
     return (
       <Card variant="raised" className="flex w-full items-center justify-center">
-        <ErrorState title="Ошибка профиля" description={errorMessage} onRetry={refetch} />
+        <ErrorState
+          title={t.settings.profile.errors.title}
+          description={errorMessage}
+          onRetry={refetch}
+        />
       </Card>
     );
   }

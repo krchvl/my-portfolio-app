@@ -95,8 +95,8 @@ export default function NotificationList({ className }: NotificationListProps) {
         <Card size="none" className="border-dashed py-12">
           <EmptyState
             icon={<Inbox className="text-foreground-secondary size-8" />}
-            title="Уведомлений не найдено"
-            description="Попробуйте изменить параметры фильтрации или загляните позже."
+            title={t.notifications.errors.title}
+            description={t.notifications.errors.description}
           />
         </Card>
       ) : (

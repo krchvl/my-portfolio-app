@@ -47,7 +47,6 @@ export default function MobileSidebar() {
           <div className="border-border border-b pb-4">
             {error ? (
               <ErrorState
-                title=""
                 description={errorMessage}
                 onRetry={refetch}
                 className="flex-row gap-2 p-0 text-xs"

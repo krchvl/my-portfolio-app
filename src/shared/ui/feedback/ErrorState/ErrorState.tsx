@@ -2,6 +2,7 @@ import { type ReactNode, type ComponentPropsWithRef, forwardRef } from 'react';
 import cn from '@/shared/lib/clsx';
 import { Button } from '@/shared/ui/controls';
 import { TriangleAlert } from 'lucide-react';
+import { useLang } from '@/shared/lib/localization';
 
 export interface ErrorStateProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
   icon?: ReactNode;
@@ -13,17 +14,11 @@ export interface ErrorStateProps extends Omit<ComponentPropsWithRef<'div'>, 'tit
 
 export const ErrorState = forwardRef<HTMLDivElement, ErrorStateProps>(
   (
-    {
-      className,
-      icon = <TriangleAlert />,
-      title = 'Ошибка загрузки данных',
-      description = 'Не удалось загрузить данные. Попробуйте еще раз.',
-      retryText = 'Попробовать снова',
-      onRetry,
-      ...props
-    },
+    { className, icon = <TriangleAlert />, title, description, retryText, onRetry, ...props },
     ref,
   ) => {
+    const { t } = useLang();
+
     return (
       <div
         ref={ref}
@@ -38,14 +33,16 @@ export const ErrorState = forwardRef<HTMLDivElement, ErrorStateProps>(
             <div className="flex items-center justify-center text-xl">{icon}</div>
           </div>
 
-          <h3 className="text-h2 mb-1">{title}</h3>
+          <h3 className="text-h2 mb-1">{title ?? t.shared.errorState.title}</h3>
 
-          {description && <p className="text-muted mb-5">{description}</p>}
+          {description && (
+            <p className="text-muted mb-5">{description ?? t.shared.errorState.description}</p>
+          )}
 
           {onRetry && (
             <div className="flex w-full justify-center">
               <Button size="md" onClick={onRetry}>
-                {retryText}
+                {retryText ?? t.shared.errorState.retryText}
               </Button>
             </div>
           )}
