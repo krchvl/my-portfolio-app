@@ -25,17 +25,9 @@ import cn from '@/shared/lib/clsx';
 import isCustomError from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
 import Pagination from '@/features/pagination';
+import { useLang } from '@/shared/lib/localization';
 
 type ViewMode = 'grid' | 'list';
-
-const filterTabs = [
-  { id: 'all', label: 'Все' },
-  { id: 'favorite', label: 'Избранное' },
-  { id: 'shares', label: 'Акции' },
-  { id: 'etf', label: 'ETF' },
-  { id: 'bonds', label: 'Облигации' },
-  { id: 'currency', label: 'Валюта' },
-];
 
 const PER_PAGE = 6;
 
@@ -44,6 +36,7 @@ interface MarketTableProps {
 }
 
 export default function MarketTable({ onAssetClick }: MarketTableProps) {
+  const { t } = useLang();
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [searchParams, setSearchParams] = useSearchParams();
   const [inputValue, setInputValue] = useState(searchParams.get('search') || '');
@@ -51,6 +44,15 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
 
   const activeTab = searchParams.get('tab') || 'all';
   const currentPage = Number(searchParams.get('page')) || 1;
+
+  const filterTabs = [
+    { id: 'all', label: t.markets?.tabs?.all || 'Все' },
+    { id: 'favorite', label: t.markets?.tabs?.favorites || 'Избранное' },
+    { id: 'shares', label: t.markets?.tabs?.stocks || 'Акции' },
+    { id: 'etf', label: t.markets?.tabs?.etf || 'ETF' },
+    { id: 'bonds', label: t.markets?.tabs?.bonds || 'Облигации' },
+    { id: 'currency', label: t.markets?.tabs?.currency || 'Валюта' },
+  ];
 
   const queryParams = {
     search: debouncedSearch || undefined,
@@ -67,7 +69,9 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
   const isSearching = inputValue.trim() !== debouncedSearch.trim();
   const showSkeleton = isLoading || isFetching || isSearching;
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error)
+    ? error.error
+    : t.shared?.unknownError || 'Произошла непредвиденная ошибка';
 
   useEffect(() => {
     const currentSearchInUrl = searchParams.get('search') || '';
@@ -133,13 +137,15 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
         <EmptyState
           className="py-12"
           icon={<TrendingUp className="size-8" />}
-          title="Активы не найдены"
+          title={t.markets?.emptyTitle || 'Активы не найдены'}
           description={
             inputValue.trim()
-              ? 'Попробуйте изменить поисковый запрос'
+              ? t.markets?.searchEmptyDesc || 'Попробуйте изменить поисковый запрос'
               : activeTab === 'favorite'
-                ? 'Добавьте интересующие вас инструменты в избранное для быстрого доступа'
-                : 'В данной категории рынка пока нет доступных инструментов'
+                ? t.markets?.emptyFavoritesDesc ||
+                  'Добавьте интересующие вас инструменты в избранное для быстрого доступа'
+                : t.markets?.categoryEmptyDesc ||
+                  'В данной категории рынка пока нет доступных инструментов'
           }
         />
       );
@@ -221,10 +227,18 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                 <TableHeader>
                   <TableRow className="border-border/50 border-b">
                     <TableHead className="w-10 pb-3"></TableHead>
-                    <TableHead className="h-auto pb-3 text-left">Инструмент</TableHead>
-                    <TableHead className="h-auto pb-3">Цена</TableHead>
-                    <TableHead className="h-auto">Изменение</TableHead>
-                    <TableHead className="h-auto pr-6 pb-3">График</TableHead>
+                    <TableHead className="h-auto pb-3 text-left">
+                      {t.markets?.table?.instrument || 'Инструмент'}
+                    </TableHead>
+                    <TableHead className="h-auto pb-3">
+                      {t.markets?.table?.price || 'Цена'}
+                    </TableHead>
+                    <TableHead className="h-auto">
+                      {t.markets?.table?.change || 'Изменение'}
+                    </TableHead>
+                    <TableHead className="h-auto pr-6 pb-3">
+                      {t.markets?.table?.chart || 'График'}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -397,7 +411,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
           <TabsList
-            label="Категории рынка"
+            label={t.markets?.tabs.title || 'Категории рынка'}
             className="border-border/50 w-full md:mx-auto md:w-fit lg:mx-0"
           >
             {filterTabs.map((tab) => (
@@ -412,7 +426,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
               <Input
                 variant="default"
                 size="md"
-                placeholder="Поиск инструмента или тикера..."
+                placeholder={t.markets?.searchPlaceholder || 'Поиск инструмента или тикера...'}
                 value={inputValue}
                 onChange={handleSearchChange}
                 leftIcon={<Search className="size-4" />}

@@ -3,8 +3,9 @@ import { Card } from '@/shared/ui/layout';
 import { Skeleton } from '@/shared/ui/feedback';
 import { RadioGroup, RadioGroupItem } from '@/shared/ui/controls';
 import { useAppDispatch, useAppSelector } from '@/app/store';
-import { setTheme, type AppTheme } from '@/app/store';
+import { setTheme, type AppTheme } from '@/entities/app-settings';
 import cn from '@/shared/lib/clsx';
+import { useLang } from '@/shared/lib/localization';
 
 interface ThemePreviewLayoutProps {
   className?: string;
@@ -30,6 +31,8 @@ export function ThemeSettings() {
   const dispatch = useAppDispatch();
   const currentTheme = useAppSelector((state) => state.appSettings.theme);
 
+  const { t } = useLang();
+
   const handleThemeChange = (value: string) => {
     dispatch(setTheme(value as AppTheme));
   };
@@ -37,7 +40,7 @@ export function ThemeSettings() {
   if (isLoading) {
     return (
       <Card variant="raised" className="flex min-h-64 w-full flex-col gap-5">
-        <h3 className="text-muted tracking-wide uppercase">Тема оформления</h3>
+        <h3 className="text-muted tracking-wide uppercase">{t.settings.theme.title}</h3>
         <div className="flex gap-6">
           <Skeleton className="rounded-ui h-24 w-44" />
           <Skeleton className="rounded-ui h-24 w-44" />
@@ -48,7 +51,7 @@ export function ThemeSettings() {
 
   return (
     <Card variant="raised" className="flex w-full flex-col gap-5">
-      <h3 className="text-muted tracking-wide uppercase">Тема оформления</h3>
+      <h3 className="text-muted tracking-wide uppercase">{t.settings.theme.title}</h3>
 
       <RadioGroup
         value={currentTheme}
@@ -58,7 +61,9 @@ export function ThemeSettings() {
         <div className="flex flex-wrap items-center justify-around gap-6">
           <RadioGroupItem value="light" className="flex items-start">
             <div className="flex flex-col gap-y-5">
-              <span className="relative -top-0.5 left-0 text-left">Светлая</span>
+              <span className="relative -top-0.5 left-0 text-left">
+                {t.settings.theme.variants.light}
+              </span>
               <ThemePreviewLayout
                 className={cn(
                   'bg-white/40',
@@ -70,7 +75,9 @@ export function ThemeSettings() {
 
           <RadioGroupItem value="dark" className="flex items-start">
             <div className="flex flex-col gap-y-5">
-              <span className="relative -top-0.5 left-0 text-left">Тёмная</span>
+              <span className="relative -top-0.5 left-0 text-left">
+                {t.settings.theme.variants.dark}
+              </span>
               <ThemePreviewLayout
                 className={cn(
                   'bg-black/70',
@@ -82,7 +89,9 @@ export function ThemeSettings() {
 
           <RadioGroupItem value="system" className="items-start gap-3">
             <div className="flex flex-col gap-y-5">
-              <span className="relative -top-0.5 left-0 text-left">Как в системе</span>
+              <span className="relative -top-0.5 left-0 text-left">
+                {t.settings.theme.variants.system}
+              </span>
               <div
                 className={cn(
                   'border-border rounded-ui relative h-24 w-44 overflow-hidden border transition-all',

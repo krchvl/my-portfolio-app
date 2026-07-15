@@ -18,8 +18,10 @@ import { AssetInfo } from './AssetInfo';
 import { AssetPositionDetails } from '@/pages/asset-details/ui/AssetPositionDetails';
 import { AssetInfoFooter } from '@/pages/asset-details/ui/AssetInfoFooter';
 import { TradeAssetModal } from '@/features/trade-asset';
+import { useLang } from '@/shared/lib/localization';
 
 export function AssetDetailsPage() {
+  const { t } = useLang();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [period, setPeriod] = useState<ChartPeriod>('1Д');
@@ -101,15 +103,13 @@ export function AssetDetailsPage() {
   }
 
   if (assetError || !asset) {
-    const assetErrorMessage = isCustomError(assetError)
-      ? assetError.error
-      : 'Произошла непредвиденная ошибка';
+    const assetErrorMessage = isCustomError(assetError) ? assetError.error : t.shared.unknownError;
 
     return (
       <div className="space-y-6 p-4">
         <Button variant="transparent" onClick={() => navigate(-1)} className="gap-2">
           <MoveLeft size={16} />
-          <span>Назад</span>
+          <span>{t?.shared?.form?.back}</span>
         </Button>
         <ErrorState description={assetErrorMessage} onRetry={refetchAsset} />
       </div>
@@ -128,7 +128,7 @@ export function AssetDetailsPage() {
             className="-left-5 gap-2 sm:inset-0"
           >
             <MoveLeft size={16} />
-            <span>Назад</span>
+            <span>{t?.shared?.form?.back}</span>
           </Button>
         </div>
 

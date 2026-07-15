@@ -4,6 +4,7 @@ import cn from '@/shared/lib/clsx';
 import type { AssetDetails } from '@/entities/asset';
 import { EmptyState } from '@/shared/ui/feedback';
 import { BriefcaseIcon } from 'lucide-react';
+import { useLang } from '@/shared/lib/localization';
 
 export interface AssetPositionDetailsProps {
   asset: AssetDetails;
@@ -12,6 +13,7 @@ export interface AssetPositionDetailsProps {
 
 export function AssetPositionDetails({ asset, className }: AssetPositionDetailsProps) {
   const position = asset.myPosition;
+  const { t } = useLang();
 
   if (!position) {
     return (
@@ -22,8 +24,8 @@ export function AssetPositionDetails({ asset, className }: AssetPositionDetailsP
       >
         <EmptyState
           icon={<BriefcaseIcon className="size-8" />}
-          title="Актива нет в портфеле"
-          description={`Вы еще не приобрели активы ${asset.name}.`}
+          title={t.assetDetails.inPortfolio.assetNotFoundInPortfolio.title}
+          description={t.assetDetails.inPortfolio.assetNotFoundInPortfolio.description}
         />
       </Card>
     );
@@ -33,10 +35,12 @@ export function AssetPositionDetails({ asset, className }: AssetPositionDetailsP
 
   return (
     <Card variant="raised" size="md" className={cn('flex flex-col gap-2.5', className)}>
-      <span className="text-muted tracking-wide uppercase">В портфеле</span>
+      <span className="text-muted tracking-wide uppercase">{t.assetDetails.inPortfolio.title}</span>
 
       <div className="flex flex-col items-baseline justify-between gap-y-3">
-        <span className="text-h1 font-bold">{position.amount} шт.</span>
+        <span className="text-h1 font-bold">
+          {position.amount} {t.shared.units}
+        </span>
         <div className="flex w-full items-center justify-between">
           <span className="text-h2 font-semibold">
             {formatCurrency(position.totalValue, false, 2)}
@@ -51,25 +55,25 @@ export function AssetPositionDetails({ asset, className }: AssetPositionDetailsP
 
       <div className="text-caption mt-3 flex flex-col gap-7">
         <div className="flex justify-between">
-          <span className="text-body font-normal">Средняя цена</span>
+          <span className="text-body font-normal">{t.assetDetails.inPortfolio.averagePrice}</span>
           <span className="text-body font-semibold">
             {formatCurrency(position.avgPrice, false, 2)}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-body font-normal">Текущая цена</span>
+          <span className="text-body font-normal">{t.assetDetails.inPortfolio.currentPrice}</span>
           <span className="text-body font-semibold">
             {formatCurrency(asset.currentPrice, false, 2)}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-body font-normal">Стоимость позиции</span>
+          <span className="text-body font-normal">{t.assetDetails.inPortfolio.positionValue}</span>
           <span className="text-body font-semibold">
             {formatCurrency(position.totalValue, false, 2)}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-body font-normal">Изменение</span>
+          <span className="text-body font-normal">{t.assetDetails.inPortfolio.change}</span>
           <span className={cn('text-body', isPositive ? 'text-success' : 'text-danger')}>
             {formatCurrency(position.totalChangeAbsolute, true, 2)}
           </span>

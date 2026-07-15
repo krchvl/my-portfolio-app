@@ -4,11 +4,13 @@ import { formatCurrency, formatPercent } from '@/shared/lib/format';
 import cn from '@/shared/lib/clsx';
 import { useGetDailyChangesQuery } from '@/entities/account';
 import isCustomError from '@/shared/lib/api';
+import { useLang } from '@/shared/lib/localization';
 
 export default function DailyChanges() {
+  const { t } = useLang();
   const { data, isLoading, error, refetch } = useGetDailyChangesQuery();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   if (isLoading) {
     return (
@@ -40,11 +42,13 @@ export default function DailyChanges() {
 
   return (
     <Card variant="raised" className="flex w-full flex-col gap-5 p-6">
-      <span className="text-muted tracking-wide uppercase">Изменение за день</span>
+      <span className="text-muted tracking-wide uppercase">{t.dashboard.dailyChange.title}</span>
 
       <div className="flex flex-col gap-4 text-sm">
         <div className="flex items-start justify-between">
-          <span className="text-foreground text-body font-medium">Прибыль</span>
+          <span className="text-foreground text-body font-medium">
+            {t.dashboard.dailyChange.profit}
+          </span>
           <div className="text-body flex flex-col items-end gap-0.5">
             <span
               className={cn(
@@ -66,21 +70,27 @@ export default function DailyChanges() {
         </div>
 
         <div className="flex items-center justify-between py-1">
-          <span className="text-foreground text-body font-medium">Доход за день</span>
+          <span className="text-foreground text-body font-medium">
+            {t.dashboard.dailyChange.dailyIncome}
+          </span>
           <span className="text-success text-body font-sans font-semibold">
             +{formatCurrency(data.income)}
           </span>
         </div>
 
         <div className="flex items-center justify-between py-1">
-          <span className="text-foreground text-body font-medium">Убыток за день</span>
+          <span className="text-foreground text-body font-medium">
+            {t.dashboard.dailyChange.dailyLoss}
+          </span>
           <span className="text-danger text-body font-sans font-semibold">
             {formatCurrency(data.loss)}
           </span>
         </div>
 
         <div className="flex items-center justify-between py-1">
-          <span className="text-foreground text-body font-medium">Дивиденды</span>
+          <span className="text-foreground text-body font-medium">
+            {t.dashboard.dailyChange.dividends}
+          </span>
           <span className="text-success text-body font-sans font-semibold">
             +{formatCurrency(data.dividends)}
           </span>

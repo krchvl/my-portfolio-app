@@ -7,17 +7,20 @@ import { Avatar } from '@/shared/ui/data-display';
 import { Dialog, DialogContent, DialogTrigger } from '@/shared/ui/overlays';
 import { UpdateProfileForm } from '@/features/update-profile';
 import isCustomError from '@/shared/lib/api';
+import { useLang } from '@/shared/lib/localization';
 
 export function ProfileSettings() {
   const { data: user, isLoading, error, refetch } = useGetUserProfileQuery();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const errorMessage = isCustomError(error) ? error.error : 'Не удалось загрузить данные аккаунта';
+  const { t } = useLang();
+
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   if (isLoading) {
     return (
       <Card variant="raised" className="flex w-full flex-col gap-5">
-        <h3 className="text-muted tracking-wide uppercase">Профиль</h3>
+        <h3 className="text-muted tracking-wide uppercase">{t.settings.profile.title}</h3>
         <div className="flex w-full flex-col gap-4">
           <div className="flex items-center gap-4">
             <Skeleton className="size-20 shrink-0 rounded-full" />
@@ -35,7 +38,11 @@ export function ProfileSettings() {
   if (error) {
     return (
       <Card variant="raised" className="flex w-full items-center justify-center">
-        <ErrorState title="Ошибка профиля" description={errorMessage} onRetry={refetch} />
+        <ErrorState
+          title={t.settings.profile.errors.title}
+          description={errorMessage}
+          onRetry={refetch}
+        />
       </Card>
     );
   }
@@ -46,7 +53,7 @@ export function ProfileSettings() {
 
   return (
     <Card variant="raised" className="flex h-full w-full flex-col gap-6">
-      <h3 className="text-muted tracking-wide uppercase">Профиль</h3>
+      <h3 className="text-muted tracking-wide uppercase">{t.settings.profile.title}</h3>
 
       <div className="flex items-center gap-4">
         <Avatar
@@ -65,7 +72,7 @@ export function ProfileSettings() {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogTrigger>
           <Button type="button" variant="primary" className="px-4" size="sm">
-            Изменить профиль
+            {t.settings.profile.change}
           </Button>
         </DialogTrigger>
         <DialogContent variant="default">

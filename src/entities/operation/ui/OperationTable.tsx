@@ -1,11 +1,21 @@
 import cn from '@/shared/lib/clsx';
 import { formatCurrency } from '@/shared/lib/format';
-import formatDateRelative from '@/shared/lib/date';
+import { formatDateRelative } from '@/shared/lib/date';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/layout';
 import { AssetAvatar } from '@/entities/asset';
-import getOperationDetails from '../lib/getOperationDetails';
 import type { Operation } from '@/entities/operation/model/types';
+import { formatForDate, useLang } from '@/shared/lib/localization';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Coins,
+  ShoppingBag,
+  TrendingDown,
+  type LucideIcon,
+} from 'lucide-react';
+import { type OperationType } from '../model/types';
+import { useGetAccountsQuery } from '@/entities/account';
 
 export interface OperationTableProps {
   variant?: 'classic' | 'extended';
@@ -13,6 +23,12 @@ export interface OperationTableProps {
   isLoading: boolean;
   error: string | null;
   onRetry: () => void;
+}
+
+interface OperationDetails {
+  title?: string;
+  description: string;
+  icon: LucideIcon;
 }
 
 export function OperationTable({
@@ -25,22 +41,42 @@ export function OperationTable({
   const isExtended = variant === 'extended';
   const totalColumns = isExtended ? 7 : 5;
 
-  if (isLoading) {
+  const { t, lang } = useLang();
+
+  const errorMessage = error ?? t.shared.unknownError;
+
+  const {
+    data: accounts,
+    error: accountsError,
+    isLoading: accountsIsLoading,
+  } = useGetAccountsQuery();
+
+  const accountsErrorMessage = error ?? t.shared.unknownError;
+
+  if (isLoading || accountsIsLoading) {
     return (
       <Table>
         <TableHeader>
           <TableRow className="border-border/50 text-foreground-secondary border-b">
             {isExtended && (
-              <TableHead className="h-auto pb-3 text-left font-medium">ID операции</TableHead>
+              <TableHead className="h-auto pb-3 text-left font-medium">
+                {t.operations.table.id}
+              </TableHead>
             )}
             {isExtended && (
-              <TableHead className="h-auto pb-3 text-left font-medium">Счёт</TableHead>
+              <TableHead className="h-auto pb-3 text-left font-medium">
+                {t.operations.table.account}
+              </TableHead>
             )}
-            <TableHead className="h-auto pb-3 text-left font-medium">Время</TableHead>
-            <TableHead className="h-auto pb-3 text-left font-medium">Название</TableHead>
-            <TableHead className="h-auto pb-3 font-medium">Количество</TableHead>
-            <TableHead className="h-auto pb-3 font-medium">Цена</TableHead>
-            <TableHead className="h-auto pb-3 font-medium">Итого</TableHead>
+            <TableHead className="h-auto pb-3 text-left font-medium">
+              {t.operations.table.time}
+            </TableHead>
+            <TableHead className="h-auto pb-3 text-left font-medium">
+              {t.operations.table.name}
+            </TableHead>
+            <TableHead className="h-auto pb-3 font-medium">{t.operations.table.quantity}</TableHead>
+            <TableHead className="h-auto pb-3 font-medium">{t.operations.table.price}</TableHead>
+            <TableHead className="h-auto pb-3 font-medium">{t.operations.table.total}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -58,27 +94,77 @@ export function OperationTable({
     );
   }
 
-  if (error) {
+  if (error || accountsError) {
     return (
       <div className="flex items-center justify-center p-6">
-        <ErrorState description={error} onRetry={onRetry} />
+        <ErrorState description={errorMessage || accountsErrorMessage} onRetry={onRetry} />
       </div>
     );
   }
+
+  function getOperationDetails(type: OperationType): OperationDetails {
+    switch (type) {
+      case 'buy':
+        return {
+          description: t.operations.filters.type.buy,
+          icon: ShoppingBag,
+        };
+      case 'sell':
+        return {
+          description: t.operations.filters.type.sell,
+          icon: TrendingDown,
+        };
+      case 'topUp':
+        return {
+          title: t.operations.table.types.deposit,
+          description: t.operations.filters.type.deposit,
+          icon: ArrowDownLeft,
+        };
+      case 'withdrawal':
+        return {
+          title: t.operations.table.types.withdraw,
+          description: t.operations.filters.type.withdraw,
+          icon: ArrowUpRight,
+        };
+      case 'dividend':
+        return {
+          description: t.operations.filters.type.dividends,
+          icon: Coins,
+        };
+    }
+  }
+
+  const getAccountName = (accountId: string) => {
+    const findResult = accounts?.find((account) => account.id === accountId);
+
+    return findResult?.type === 'investment'
+      ? t.dashboard.investmentAccount
+      : t.dashboard.regularAccount;
+  };
 
   return (
     <Table>
       <TableHeader>
         <TableRow className="border-border/50 text-foreground-secondary border-b">
           {isExtended && (
-            <TableHead className="h-auto pb-3 text-left font-medium">ID операции</TableHead>
+            <TableHead className="h-auto pb-3 text-left font-medium">
+              {t.operations.table.id}
+            </TableHead>
           )}
-          {isExtended && <TableHead className="h-auto pb-3 text-left font-medium">Счёт</TableHead>}
-          <TableHead className="h-auto pb-3 text-left font-medium">Время</TableHead>
-          <TableHead className="h-auto pb-3 text-left font-medium">Название</TableHead>
-          <TableHead className="h-auto pb-3 font-medium">Количество</TableHead>
-          <TableHead className="h-auto pb-3 font-medium">Цена</TableHead>
-          <TableHead className="h-auto pb-3 font-medium">Итого</TableHead>
+          {isExtended && (
+            <TableHead className="h-auto pb-3 text-left font-medium">
+              {t.operations.table.account}
+            </TableHead>
+          )}
+          <TableHead className="h-auto pb-3 text-left font-medium">
+            {t.operations.table.time}
+          </TableHead>
+          <TableHead className="h-auto pb-3 text-left font-medium">
+            {t.operations.table.name}
+          </TableHead>
+          <TableHead className="h-auto pb-3 font-medium">{t.operations.table.quantity}</TableHead>
+          <TableHead className="h-auto pb-3 font-medium">{t.operations.table.price}</TableHead>
+          <TableHead className="h-auto pb-3 font-medium">{t.operations.table.total}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody className="text-sm">
@@ -86,7 +172,6 @@ export function OperationTable({
           ({
             id,
             title,
-            accountTitle,
             quantity,
             type,
             price,
@@ -96,7 +181,7 @@ export function OperationTable({
             invertOnDark,
             categoryAsset,
           }) => {
-            const { label, icon: Icon } = getOperationDetails(type);
+            const { title: secondaryTtile, description, icon: Icon } = getOperationDetails(type);
             const isPositive = type === 'sell' || type === 'dividend' || type === 'topUp';
 
             return (
@@ -108,12 +193,12 @@ export function OperationTable({
 
                 {isExtended && (
                   <TableCell className="text-body py-3.5 text-left font-medium">
-                    {accountTitle || '—'}
+                    {getAccountName(id) || '—'}
                   </TableCell>
                 )}
 
                 <TableCell className="text-body py-3.5 text-left font-medium">
-                  {formatDateRelative(date)}
+                  {formatDateRelative(date, formatForDate(lang))}
                 </TableCell>
 
                 <TableCell className="py-3.5 text-left align-middle">
@@ -135,14 +220,16 @@ export function OperationTable({
                       </div>
                     </div>
                     <div className="flex min-w-0 flex-col">
-                      <span className="text-body truncate font-semibold">{title}</span>
-                      <span className="text-md text-foreground-secondary">{label}</span>
+                      <span className="text-body truncate font-semibold">
+                        {secondaryTtile ? secondaryTtile : title}
+                      </span>
+                      <span className="text-md text-foreground-secondary">{description}</span>
                     </div>
                   </div>
                 </TableCell>
 
                 <TableCell className="text-body py-3.5 font-medium">
-                  {quantity ? `${quantity} шт.` : '—'}
+                  {quantity ? `${quantity} ${t.shared.units}` : '—'}
                 </TableCell>
 
                 <TableCell className="text-body py-3.5 font-medium">

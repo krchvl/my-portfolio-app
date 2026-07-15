@@ -24,17 +24,9 @@ import { Badge } from '@/shared/ui/data-display';
 import isCustomError from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
 import Pagination from '@/features/pagination';
+import { useLang } from '@/shared/lib/localization';
 
 type ViewMode = 'grid' | 'list';
-
-const filterTabs = [
-  { id: 'all', label: 'Все' },
-  { id: 'favorite', label: 'Избранное' },
-  { id: 'shares', label: 'Акции' },
-  { id: 'etf', label: 'ETF' },
-  { id: 'bonds', label: 'Облигации' },
-  { id: 'currency', label: 'Валюта' },
-];
 
 interface AssetTableProps {
   onAssetClick?: (assetId: string) => void;
@@ -43,6 +35,20 @@ interface AssetTableProps {
 const PER_PAGE = 3;
 
 export default function AssetTable({ onAssetClick }: AssetTableProps) {
+  const { t } = useLang();
+
+  const filterTabs = useMemo(
+    () => [
+      { id: 'all', label: t.markets.tabs.all },
+      { id: 'favorite', label: t.markets.tabs.favorites },
+      { id: 'shares', label: t.markets.tabs.stocks },
+      { id: 'etf', label: t.markets.tabs.etf },
+      { id: 'bonds', label: t.markets.tabs.bonds },
+      { id: 'currency', label: t.markets.tabs.currency },
+    ],
+    [t],
+  );
+
   const [viewMode, setViewMode] = useState<ViewMode>('list');
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -75,7 +81,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   const assets = portfolioData?.data || [];
   const totalCount = portfolioData?.totalCount || 0;
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   const isSearching = inputValue.trim() !== debouncedSearch.trim();
   const showSkeleton = isLoading || isFetching || isSearching;
@@ -147,11 +153,12 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
         <EmptyState
           className="py-12"
           icon={<TrendingUp className="size-8" />}
-          title="Активы не найдены"
+          title={t.portfolio?.emptyTitle || 'Активы не найдены'}
           description={
             inputValue.trim()
-              ? 'Попробуйте изменить поисковый запрос'
-              : 'В данной категории портфеля пока нет доступных активов'
+              ? t.portfolio?.searchEmptyDesc || 'Попробуйте изменить поисковый запрос'
+              : t.portfolio?.categoryEmptyDesc ||
+                'В данной категории портфеля пока нет доступных активов'
           }
         />
       );
@@ -238,12 +245,20 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                 <TableHeader>
                   <TableRow className="border-border/50 border-b">
                     <TableHead className="w-10 pb-3"></TableHead>
-                    <TableHead className="h-auto pb-3 text-left">Актив</TableHead>
-                    <TableHead className="h-auto pb-3">Количество</TableHead>
-                    <TableHead className="h-auto pb-3">Средняя цена</TableHead>
-                    <TableHead className="h-auto pb-3">Текущая цена</TableHead>
-                    <TableHead className="h-auto pb-3">Стоимость</TableHead>
-                    <TableHead className="h-auto pb-3">Изменение</TableHead>
+                    <TableHead className="h-auto pb-3 text-left">
+                      {t.markets.table.instrument}
+                    </TableHead>
+                    <TableHead className="h-auto pb-3">
+                      {t.portfolio?.table?.quantity || 'Количество'}
+                    </TableHead>
+                    <TableHead className="h-auto pb-3">
+                      {t.portfolio?.table?.averagePrice || 'Средняя цена'}
+                    </TableHead>
+                    <TableHead className="h-auto pb-3">{t.markets.table.price}</TableHead>
+                    <TableHead className="h-auto pb-3">
+                      {t.portfolio?.table?.value || 'Стоимость'}
+                    </TableHead>
+                    <TableHead className="h-auto pb-3">{t.markets.table.change}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -401,17 +416,17 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
 
                     <div className="border-border/40 text-foreground-secondary text-body flex items-center justify-between border-t pt-3">
                       <div className="flex flex-col gap-0.5">
-                        <span>Количество</span>
+                        <span>{t.portfolio?.table?.quantity || 'Количество'}</span>
                         <span className="text-foreground font-medium">{asset.amount}</span>
                       </div>
                       <div className="flex flex-col gap-0.5">
-                        <span>Средняя</span>
+                        <span>{t.portfolio?.table?.averagePrice || 'Средняя'}</span>
                         <span className="text-foreground font-medium">
                           {formatCurrency(asset.avgPrice)}
                         </span>
                       </div>
                       <div className="flex flex-col items-end gap-0.5">
-                        <span>Текущая</span>
+                        <span>{t.portfolio?.table?.currentPrice || 'Текущая'}</span>
                         <span className="text-foreground font-medium">
                           {formatCurrency(asset.currentPrice)}
                         </span>
@@ -441,7 +456,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
           <TabsList
-            label="Категории активов"
+            label={t.portfolio?.tabs.title || 'Категории активов'}
             className="border-border/50 w-full md:mx-auto md:w-fit lg:mx-0"
           >
             {filterTabs.map((tab) => (
@@ -456,7 +471,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
               <Input
                 variant="default"
                 size="md"
-                placeholder="Поиск инструмента или тикера..."
+                placeholder={t.markets.searchPlaceholder}
                 value={inputValue}
                 onChange={handleSearchChange}
                 leftIcon={<Search className="size-4" />}
@@ -495,7 +510,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
         <Link to="/markets">
           <Button variant="transparent" size="md" className="text-primary font-semibold">
             <Plus className="size-4" />
-            Добавить актив
+            {t.portfolio?.addAsset || 'Добавить актив'}
           </Button>
         </Link>
       </div>

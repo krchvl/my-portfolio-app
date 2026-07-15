@@ -1,6 +1,7 @@
 import { type ComponentPropsWithRef } from 'react';
 import { Input } from '@/shared/ui/controls';
 import { Search } from 'lucide-react';
+import { useLang } from '@/shared/lib/localization';
 
 export interface OperationSearchProps extends Omit<
   ComponentPropsWithRef<'input'>,
@@ -10,17 +11,17 @@ export interface OperationSearchProps extends Omit<
   onChange: (value: string) => void;
 }
 
-export function OperationSearch({
-  onChange,
-  value,
-  placeholder = 'Поиск по операциям',
-}: OperationSearchProps) {
+export function OperationSearch({ onChange, value, placeholder }: OperationSearchProps) {
+  const { t } = useLang();
+
+  const placeholderLang = placeholder ?? t.operations.searchPlaceholder;
+
   return (
     <div className="w-full max-w-md">
       <Input
         variant="default"
         size="md"
-        placeholder={placeholder}
+        placeholder={placeholderLang}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         leftIcon={<Search className="size-5" />}

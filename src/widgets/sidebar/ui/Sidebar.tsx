@@ -17,23 +17,26 @@ import { Card } from '@/shared/ui/layout';
 import isCustomError from '@/shared/lib/api';
 import { userImage, logo } from '@/shared/assets/images';
 import cn from '@/shared/lib/clsx';
-
-const menuItems = [
-  { id: 'dashboard', label: 'Дашборд', path: '/', icon: LayoutDashboard },
-  { id: 'portfolio', label: 'Портфель', path: '/portfolio', icon: Briefcase },
-  { id: 'markets', label: 'Рынки', path: '/markets', icon: TrendingUp },
-  { id: 'analytics', label: 'Аналитика', path: '/analytics', icon: BarChart3 },
-  { id: 'operations', label: 'Операции', path: '/operations', icon: CircleDollarSign },
-  { id: 'calendar', label: 'Календарь', path: '/calendar', icon: Calendar },
-  { id: 'notifications', label: 'Уведомления', path: '/notifications', icon: Bell },
-];
+import { useLang } from '@/shared/lib/localization';
 
 export default function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { data: user, isLoading, error, refetch } = useGetUserProfileQuery();
   const location = useLocation();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Ошибка профиля';
+  const { t } = useLang();
+
+  const menuItems = [
+    { id: 'dashboard', label: t.sidebar.dashboard, path: '/', icon: LayoutDashboard },
+    { id: 'portfolio', label: t.sidebar.portfolio, path: '/portfolio', icon: Briefcase },
+    { id: 'markets', label: t.sidebar.markets, path: '/markets', icon: TrendingUp },
+    { id: 'analytics', label: t.sidebar.analytics, path: '/analytics', icon: BarChart3 },
+    { id: 'operations', label: t.sidebar.operations, path: '/operations', icon: CircleDollarSign },
+    { id: 'calendar', label: t.sidebar.calendar, path: '/calendar', icon: Calendar },
+    { id: 'notifications', label: t.sidebar.notifications, path: '/notifications', icon: Bell },
+  ];
+
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   return (
     <Card
@@ -64,7 +67,7 @@ export default function Sidebar() {
             )}
           >
             <span className="text-foreground text-h2 block truncate font-bold whitespace-nowrap capitalize">
-              Мой Портфель
+              {t.sidebar.logo}
             </span>
           </div>
         </div>
@@ -153,10 +156,10 @@ export default function Sidebar() {
               )}
             >
               <span className="text-body block truncate font-bold whitespace-nowrap">
-                {user?.name || 'Гость'}
+                {user?.name || t.sidebar.guest}
               </span>
               <span className="text-caption text-muted block truncate whitespace-nowrap">
-                Профиль
+                {t.sidebar.profile}
               </span>
             </div>
           </Link>

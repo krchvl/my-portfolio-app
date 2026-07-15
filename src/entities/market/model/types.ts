@@ -5,7 +5,7 @@ export interface MarketNewsItem {
   title: string;
   source: string;
   sourceUrl: string;
-  timeAgo: string;
+  publishedAt: string;
   assetId: string;
   imageUrl: string;
 
@@ -26,8 +26,6 @@ export interface MarketReportItem {
 
 export interface MarketSentiment {
   value: number;
-  status: string;
-  description: string;
   yesterdayValue: number;
 }
 

@@ -5,7 +5,6 @@ export type OperationType = 'buy' | 'sell' | 'topUp' | 'withdrawal' | 'dividend'
 export interface Operation {
   id: string;
   accountId: string;
-  accountTitle: string;
   categoryAsset?: AssetCategory;
   type: OperationType;
   title: string;

@@ -1,7 +1,8 @@
 import { type ChangeEvent } from 'react';
 import { Switch } from '@/shared/ui/controls';
 import cn from '@/shared/lib/clsx';
-import { EVENT_CATEGORIES } from '../model/types';
+import { getEventCategories } from '../model/types';
+import { useLang } from '@/shared/lib/localization';
 
 interface CalendarCategoriesFilterProps {
   selectedTypes: string[];
@@ -22,12 +23,14 @@ export function CalendarCategoriesFilter({
     }
   };
 
+  const { t } = useLang();
+
   return (
     <div className={cn('flex flex-col gap-y-4 overflow-x-auto', className)}>
-      <span className="text-muted tracking-wide uppercase">Категории событий</span>
+      <span className="text-muted tracking-wide uppercase">{t.calendar.categories.title}</span>
 
       <div className="flex flex-col gap-y-3">
-        {EVENT_CATEGORIES.map((category) => {
+        {getEventCategories(t).map((category) => {
           const isChecked = selectedTypes.includes(category.id) || selectedTypes.length === 0;
 
           return (

@@ -4,7 +4,6 @@ export let mockAccounts: FinancialAccount[] = [
   {
     id: 'acc-1',
     type: 'investment',
-    title: 'Инвестиционный счет',
     balance: 352780.25,
     changeAmount: 11394.75,
     changePercent: 3.34,
@@ -12,7 +11,6 @@ export let mockAccounts: FinancialAccount[] = [
   {
     id: 'acc-2',
     type: 'regular',
-    title: 'Обычный счет',
     balance: 245890,
     changeAmount: 2840,
     changePercent: 1.17,

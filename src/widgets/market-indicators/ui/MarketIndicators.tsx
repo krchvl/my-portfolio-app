@@ -3,11 +3,14 @@ import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { useGetMarketIndicatorsQuery } from '@/entities/market';
 import { MiniSparkLine } from '@/shared/ui/data-display';
 import isCustomError from '@/shared/lib/api';
+import { useLang } from '@/shared/lib/localization';
 
 export default function MarketIndicators() {
+  const { t } = useLang();
+
   const { data: indicators = [], isLoading, error, refetch } = useGetMarketIndicatorsQuery();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   if (isLoading) {
     return (
@@ -53,7 +56,7 @@ export default function MarketIndicators() {
   return (
     <Card size="md" className="flex h-full flex-col justify-between">
       <div>
-        <h2 className="text-muted tracking-wide uppercase">Индикаторы рынка</h2>
+        <h2 className="text-muted tracking-wide uppercase">{t.analytics.marketIndicators}</h2>
       </div>
 
       <div className="mt-5 grid w-full grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">

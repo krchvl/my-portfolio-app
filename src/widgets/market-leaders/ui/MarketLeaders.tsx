@@ -6,11 +6,14 @@ import { useGetMarketLeadersQuery } from '@/entities/market';
 import isCustomError from '@/shared/lib/api';
 import { Link } from 'react-router-dom';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { useLang } from '@/shared/lib/localization';
 
 export default function MarketLeaders() {
+  const { t } = useLang();
+
   const { data: leaders = [], isLoading, error, refetch } = useGetMarketLeadersQuery();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   if (isLoading) {
     return (
@@ -54,7 +57,7 @@ export default function MarketLeaders() {
   return (
     <Card size="md" className="flex h-full flex-col justify-between">
       <div>
-        <h2 className="text-muted tracking-wide uppercase">Лидеры роста</h2>
+        <h2 className="text-muted tracking-wide uppercase">{t.analytics.topGainers}</h2>
       </div>
 
       <div className="mt-5 flex flex-col gap-y-3">

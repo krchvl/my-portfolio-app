@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/controls';
 import { useGetAccountsQuery, type FinancialAccount } from '@/entities/account';
 import isCustomError from '@/shared/lib/api';
 import { useMemo } from 'react';
+import { useLang } from '@/shared/lib/localization';
 
 export interface AccountCardsProps {
   accountType?: FinancialAccount['type'];
@@ -14,9 +15,10 @@ export interface AccountCardsProps {
 }
 
 export function AccountCards({ accountType, title, showIcon }: AccountCardsProps) {
+  const { t } = useLang();
   const { data: accounts = [], isLoading, error, refetch } = useGetAccountsQuery();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   const filteredAccounts: FinancialAccount[] = useMemo(() => {
     if (!accountType) return accounts;
@@ -69,8 +71,8 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
       <Card variant="default" className="flex min-h-36 w-full items-center justify-center">
         <EmptyState
           icon={<Wallet className="size-10" />}
-          title="Счета не найдены"
-          description="У вас пока нет активных инвестиционных или лицевых счетов."
+          title={t.dashboard.errors.title}
+          description={t.dashboard.errors.description}
           action={<Button size="sm">Зарегистрировать новый счёт</Button>}
         />
       </Card>

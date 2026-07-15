@@ -4,6 +4,7 @@ import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { Badge } from '@/shared/ui/data-display';
 import { useGetMarketSentimentQuery } from '@/entities/market';
 import isCustomError from '@/shared/lib/api';
+import { useLang } from '@/shared/lib/localization';
 
 const GAUGE_COLORS = ['var(--color-danger)', 'var(--color-warning)', 'var(--color-success)'];
 const GAUGE_DATA = [{ value: 33 }, { value: 34 }, { value: 33 }];
@@ -93,9 +94,11 @@ function SentimentGauge({ value }: SentimentGaugeProps) {
 }
 
 export default function MarketSentiment() {
+  const { t } = useLang();
+
   const { data: sentiment, isLoading, error, refetch } = useGetMarketSentimentQuery();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   if (isLoading) {
     return (
@@ -126,10 +129,44 @@ export default function MarketSentiment() {
   const changeValue = sentiment.value - sentiment.yesterdayValue;
   const isPositiveChange = changeValue >= 0;
 
+  interface SentimentStatus {
+    status: string;
+    description: string;
+  }
+
+  const getSentimentStatus = (value: number): SentimentStatus => {
+    const normalizedValue = Math.max(0, Math.min(100, value));
+
+    if (normalizedValue < 25) {
+      return {
+        status: t.analytics.marketSentiment.sentiments.total.low,
+        description: t.analytics.marketSentiment.sentiments.description.low,
+      };
+    }
+    if (normalizedValue < 50) {
+      return {
+        status: t.analytics.marketSentiment.sentiments.total.medium,
+        description: t.analytics.marketSentiment.sentiments.description.medium,
+      };
+    }
+    if (normalizedValue < 75) {
+      return {
+        status: t.analytics.marketSentiment.sentiments.total.high,
+        description: t.analytics.marketSentiment.sentiments.description.high,
+      };
+    }
+    return {
+      status: t.analytics.marketSentiment.sentiments.total.extreme,
+      description: t.analytics.marketSentiment.sentiments.description.extreme,
+    };
+  };
+
+  const { status, description } = getSentimentStatus(sentiment.value);
+
   return (
     <Card size="md" className="flex h-full flex-col justify-between gap-y-5">
       <div>
-        <h2 className="text-muted tracking-wide uppercase">Настроение рынка</h2>
+        <h2 className="text-muted tracking-wide uppercase">{t.analytics.marketSentiment.title}</h2>
       </div>
 
       <div className="my-auto flex flex-col items-center py-2">
@@ -150,14 +187,12 @@ export default function MarketSentiment() {
                 </Badge>
               </div>
             </span>
-            <span className="text-body text-success font-semibold select-none">
-              {sentiment.status}
-            </span>
+            <span className="text-body text-success font-semibold select-none">{status}</span>
           </div>
         </div>
 
         <p className="text-body text-foreground-secondary mt-8 max-w-xs text-center select-none">
-          {sentiment.description}
+          {description}
         </p>
       </div>
     </Card>

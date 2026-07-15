@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/controls';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
 import cn from '@/shared/lib/clsx';
 import { Badge } from '@/shared/ui/data-display';
+import { useLang } from '@/shared/lib/localization';
 
 export interface AssetInfoProps {
   asset: AssetDetails;
@@ -16,20 +17,18 @@ export interface AssetInfoProps {
   onSell?: () => void;
 }
 
-const categoryLabels: Record<AssetCategory, string> = {
-  shares: 'Акции',
-  etf: 'ETF',
-  bonds: 'Облигации',
-  currency: 'Валюта',
-};
-
-function getCategoryLabel(category: AssetCategory): string {
-  return categoryLabels[category] || category;
-}
-
 export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
   ({ asset, onFavoriteToggle, isLoadingFavorite = false, className, onBuy, onSell }, ref) => {
     const isPositive = asset.changeAbsolute >= 0;
+
+    const { t } = useLang();
+
+    const categoryLabels: Record<AssetCategory, string> = {
+      shares: t.dashboard.assets.stocks,
+      etf: t.dashboard.assets.etf,
+      bonds: t.dashboard.assets.bonds,
+      currency: t.dashboard.assets.currency,
+    };
 
     return (
       <div ref={ref} className={cn('flex flex-col gap-5', className)}>
@@ -55,7 +54,11 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
                   asset.isFavorite &&
                     'bg-primary/10 border-primary/30 text-primary hover:bg-primary/20 hover:border-primary/40',
                 )}
-                aria-label={asset.isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'}
+                aria-label={
+                  asset.isFavorite
+                    ? t.assetDetails.actions.removeFromFavorites
+                    : t.assetDetails.actions.addToFavorites
+                }
               >
                 <Star
                   size={20}
@@ -65,7 +68,7 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
               </Button>
             </div>
             <p className="text-caption text-foreground-muted tracking-wider uppercase">
-              <Badge variant="neutral">{getCategoryLabel(asset.category)}</Badge>
+              <Badge variant="neutral">{categoryLabels[asset.category]}</Badge>
             </p>
           </div>
         </div>
@@ -79,10 +82,10 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
 
               <div className="hidden w-full items-center gap-2.5 md:flex md:w-auto">
                 <Button variant="primary" size="md" onClick={onBuy} className="px-6 font-medium">
-                  Покупка
+                  {t.assetDetails.actions.buy}
                 </Button>
                 <Button variant="secondary" size="md" onClick={onSell} className="px-6 font-medium">
-                  Продажа
+                  {t.assetDetails.actions.sell}
                 </Button>
               </div>
             </div>
@@ -95,13 +98,13 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
             >
               {formatPercent(asset.changePercent, true, 2)} (
               {formatCurrency(asset.changeAbsolute, false, 2)}){' '}
-              <span className="text-foreground-secondary text-caption">за сегодня</span>
+              <span className="text-foreground-secondary text-caption">{t.shared.today}</span>
             </div>
           </div>
 
           <div className="flex w-full items-center gap-2.5 md:hidden">
             <Button variant="primary" size="md" onClick={onBuy} className="flex-1 px-6 font-medium">
-              Покупка
+              {t.assetDetails.actions.buy}
             </Button>
             <Button
               variant="secondary"
@@ -109,7 +112,7 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
               onClick={onSell}
               className="flex-1 px-6 font-medium"
             >
-              Продажа
+              {t.assetDetails.actions.sell}
             </Button>
           </div>
         </div>

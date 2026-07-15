@@ -5,8 +5,11 @@ import { BaseLineChart } from '@/shared/ui/data-display/BaseLineChart';
 import { Skeleton } from '@/shared/ui/feedback';
 import { Card } from '@/shared/ui/layout';
 import isCustomError from '@/shared/lib/api';
+import { useLang } from '@/shared/lib/localization';
 
 export default function PortfolioChart() {
+  const { t } = useLang();
+
   const [period, setPeriod] = useState<ChartPeriod>('1Д');
 
   const { data: accounts = [], error: accError, refetch: accRefetch } = useGetAccountsQuery();
@@ -44,7 +47,7 @@ export default function PortfolioChart() {
 
   return (
     <BaseLineChart
-      title="Стоимость портфеля"
+      title={t.dashboard.portfolioValue}
       value={points?.[points.length - 1]?.value ?? 0}
       changePercent={mainAccount?.changePercent ?? 0}
       period={period}

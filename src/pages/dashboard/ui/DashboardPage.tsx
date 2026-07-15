@@ -4,10 +4,13 @@ import AssetDistribution from '@/widgets/asset-distribution';
 import LatestOperations from '@/widgets/latest-operations';
 import DailyChanges from '@/widgets/daily-changes';
 import { PageSection } from '@/shared/ui/layout';
+import { useLang } from '@/shared/lib/localization';
 
 export default function DashboardPage() {
+  const { t } = useLang();
+
   return (
-    <PageSection title="Дашборд" description="Обзор вашего портфеля и активов">
+    <PageSection title={t.dashboard.title} description={t.dashboard.description}>
       <div className="flex w-full flex-col gap-6 lg:flex-row">
         <AccountCards />
       </div>

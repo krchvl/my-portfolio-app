@@ -5,6 +5,7 @@ import { Button } from '@/shared/ui/controls';
 import { BaseModal } from '@/shared/ui/overlays/BaseModal';
 import { Badge } from '@/shared/ui/data-display';
 import { useNotify } from '@/entities/notification';
+import { useLang } from '@/shared/lib/localization';
 
 import { AuthenticatorAppModal } from './AuthenticatorAppModal';
 import { SmsCodesModal } from './SmsCodesModal';
@@ -17,6 +18,7 @@ interface TwoFactorAuthModalProps {
 type TwoFactorStep = 'main' | 'app' | 'sms' | 'recovery';
 
 export function TwoFactorAuthModal({ onClose }: TwoFactorAuthModalProps) {
+  const { t } = useLang();
   const [step, setStep] = useState<TwoFactorStep>('main');
   const [isEnabled, setIsEnabled] = useState(true);
   const { notify } = useNotify();
@@ -24,8 +26,10 @@ export function TwoFactorAuthModal({ onClose }: TwoFactorAuthModalProps) {
   const handleToggle2FA = () => {
     setIsEnabled(!isEnabled);
     notify({
-      title: 'Двухфакторная аутентификация',
-      description: isEnabled ? '2FA успешно отключена' : '2FA успешно включена',
+      title: t.settings.security.twoFactorAuth.title,
+      description: isEnabled
+        ? t.settings.security.twoFactorAuth.status.off.title
+        : t.settings.security.twoFactorAuth.status.on.title,
       category: 'system',
     });
   };
@@ -46,16 +50,9 @@ export function TwoFactorAuthModal({ onClose }: TwoFactorAuthModalProps) {
 
   return (
     <BaseModal
-      title="Двухфакторная аутентификация"
-      description="Двухфакторная аутентификация добавляет дополнительный уровень защиты вашему аккаунту"
+      title={t.settings.security.twoFactorAuth.title}
+      description={t.settings.security.twoFactorAuth.fullDescription}
       onClose={onClose}
-      footer={
-        <div className="mt-2 flex w-full">
-          <Button variant="secondary" className="w-full" onClick={onClose}>
-            Закрыть
-          </Button>
-        </div>
-      }
     >
       <div className="flex flex-col gap-4 text-left">
         <div
@@ -73,21 +70,27 @@ export function TwoFactorAuthModal({ onClose }: TwoFactorAuthModalProps) {
               <span
                 className={`text-body font-semibold ${isEnabled ? 'text-success' : 'text-foreground-secondary'}`}
               >
-                {isEnabled ? 'Включена' : 'Отключена'}
+                {isEnabled
+                  ? t.settings.security.twoFactorAuth.status.on.title
+                  : t.settings.security.twoFactorAuth.status.off.title}
               </span>
               <span className="text-caption text-foreground-muted">
-                {isEnabled ? '2FA активна с 12.05.2026' : 'Рекомендуется включить защиту'}
+                {isEnabled
+                  ? t.settings.security.twoFactorAuth.status.on.smallDescription
+                  : t.settings.security.twoFactorAuth.status.off.smallDescription}
               </span>
             </div>
           </div>
           <Button variant="secondary" size="sm" onClick={handleToggle2FA}>
-            {isEnabled ? 'Отключить' : 'Включить'}
+            {isEnabled
+              ? t.settings.security.twoFactorAuth.status.on.toggle
+              : t.settings.security.twoFactorAuth.status.off.toggle}
           </Button>
         </div>
 
         <div className="flex flex-col gap-2.5">
           <span className="text-caption text-foreground-muted font-bold tracking-wide uppercase">
-            Способ 2FA
+            {t.settings.security.twoFactorAuth.methods.title}
           </span>
 
           <div
@@ -98,13 +101,15 @@ export function TwoFactorAuthModal({ onClose }: TwoFactorAuthModalProps) {
               <Smartphone className="text-foreground-secondary size-6" />
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-center gap-1">
-                  <span className="text-body font-medium">Приложение аутентификатор</span>
+                  <span className="text-body font-medium">
+                    {t.settings.security.twoFactorAuth.methods.app.title}
+                  </span>
                   <Badge variant="success" size="sm">
-                    Рекомендуется
+                    {t.settings.security.twoFactorAuth.methods.app.recommend}
                   </Badge>
                 </div>
                 <span className="text-caption text-foreground-muted max-w-sm">
-                  Получайте коды в приложении (Google Authenticator, Authy и др.)
+                  {t.settings.security.twoFactorAuth.methods.app.smallDescription}
                 </span>
               </div>
             </div>
@@ -118,9 +123,11 @@ export function TwoFactorAuthModal({ onClose }: TwoFactorAuthModalProps) {
             <div className="flex items-center gap-3.5">
               <SmartphoneNfc className="text-foreground-secondary size-6" />
               <div className="flex flex-col gap-0.5">
-                <span className="text-body font-medium">SMS-коды</span>
+                <span className="text-body font-medium">
+                  {t.settings.security.twoFactorAuth.methods.smsCode.title}
+                </span>
                 <span className="text-caption text-foreground-muted">
-                  Получайте коды на ваш номер телефона
+                  {t.settings.security.twoFactorAuth.methods.smsCode.smallDescription}
                 </span>
               </div>
             </div>
@@ -130,13 +137,13 @@ export function TwoFactorAuthModal({ onClose }: TwoFactorAuthModalProps) {
 
         <div className="flex flex-col gap-2">
           <span className="text-caption text-foreground-muted font-bold tracking-wide uppercase">
-            Резервные коды
+            {t.settings.security.twoFactorAuth.reserveCodes.title}
           </span>
           <p className="text-caption text-foreground-muted">
-            Используйте резервные коды для входа, если у вас нет доступа к приложению или телефону
+            {t.settings.security.twoFactorAuth.reserveCodes.smallDescription}
           </p>
           <Button variant="secondary" className="mt-1 w-full" onClick={() => setStep('recovery')}>
-            Показать резервные коды
+            {t.settings.security.twoFactorAuth.reserveCodes.watch}
           </Button>
         </div>
       </div>

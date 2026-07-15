@@ -11,8 +11,6 @@ import appleImage from '/news/apple.jpg';
 
 export const marketSentimentMock: MarketSentiment = {
   value: 67,
-  status: 'Позитивно',
-  description: 'Индекс страха и жадности показывает умеренный оптимизм на рынке',
   yesterdayValue: 61,
 };
 
@@ -23,7 +21,7 @@ export const marketNews: MarketNewsItem[] = [
     title: 'Apple отчиталась о рекордной выручке за второй квартал благодаря росту сервисов',
     source: 'Эксперт',
     sourceUrl: 'https://expert.ru/news/apple-otchitalas-o-rekordnoy-vyruchke-za-kvartal',
-    timeAgo: '2 ч назад',
+    publishedAt: '2026-07-15T07:00:00Z',
     imageUrl: appleImage,
   },
   {
@@ -32,7 +30,7 @@ export const marketNews: MarketNewsItem[] = [
     title: 'Капитализация NVIDIA превысила исторический максимум на фоне спроса на новые ИИ-чипы',
     source: 'РБК Инвестиции',
     sourceUrl: 'https://www.rbc.ru/quote/news/article/686e72379a7947ccc74b056c',
-    timeAgo: '5 ч назад',
+    publishedAt: '2026-07-15T04:00:00Z',
     imageUrl: nvidiaImage,
   },
   {
@@ -41,7 +39,7 @@ export const marketNews: MarketNewsItem[] = [
     title: '«Яндекс» планирует запуск виртуального оператора...',
     source: 'Коммерсантъ',
     sourceUrl: 'https://www.kommersant.ru/doc/8604898',
-    timeAgo: '7 ч назад',
+    publishedAt: '2026-07-15T02:00:00Z',
     imageUrl: yandexImage,
   },
 ];
@@ -50,31 +48,31 @@ export const marketReports: MarketReportItem[] = [
   {
     id: 'mr-1',
     assetId: '1',
-    date: '20 мая',
+    date: '2026-05-20T10:00:00Z',
     url: 'https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2027',
   },
   {
     id: 'mr-2',
     assetId: '2',
-    date: '25 июня',
+    date: '2026-06-25T08:30:00Z',
     url: 'https://www.vtb.ru/about/press/news/?id=212121',
   },
   {
     id: 'mr-3',
     assetId: '14',
-    date: '28 апреля',
+    date: '2026-04-28T12:00:00Z',
     url: 'https://yastatic.net/s3/ir-docs/docs/2026/847f189a3b090d07d2c9125d942f2de2/1Q25_Press_Release_ENG_short_942f.pdf',
   },
   {
     id: 'mr-4',
     assetId: '9',
-    date: '4 июня',
+    date: '2026-06-04T15:00:00Z',
     url: 'https://www.apple.com/newsroom/2026/06/app-store-ecosystem-reaches-1-point-4-trillion-usd-as-developers-thrive-globally/',
   },
   {
     id: 'mr-5',
     assetId: '12',
-    date: '29 апреля',
+    date: '2026-04-29T13:45:00Z',
     url: 'https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/default.aspx',
   },
 ];

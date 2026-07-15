@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/overlays';
+import { useState } from 'react';
+import { Dialog, DialogContent, BaseModal } from '@/shared/ui/overlays';
 import { EventCellBadge, type CalendarEvent } from '@/entities/calendar-event';
 import { formatDateTitle } from '@/shared/lib/date';
 import { Button } from '@/shared/ui/controls';
+import { formatForDate, useLang } from '@/shared/lib/localization';
 
 interface CalendarEventsDialogProps {
   selectedDay: { date: Date; dateString: string } | null;
@@ -17,51 +18,53 @@ export default function CalendarEventsDialog({
   onClose,
   onEventClick,
 }: CalendarEventsDialogProps) {
+  const { t, lang } = useLang();
+
+  const [prevSelectedDay, setPrevSelectedDay] = useState(selectedDay);
   const [renderedDay, setRenderedDay] = useState(selectedDay);
   const [renderedEvents, setRenderedEvents] = useState(events);
 
-  useEffect(() => {
-    async function changeRenderedThings() {
-      if (selectedDay) {
-        setRenderedDay(selectedDay);
-        setRenderedEvents(events);
-      }
-    }
-
-    changeRenderedThings();
-  }, [selectedDay, events]);
+  if (selectedDay && selectedDay.dateString !== prevSelectedDay?.dateString) {
+    setPrevSelectedDay(selectedDay);
+    setRenderedDay(selectedDay);
+    setRenderedEvents(events);
+  }
 
   const isOpen = Boolean(selectedDay);
+
+  const title = renderedDay
+    ? `${t.calendar.modal.title} ${formatDateTitle(renderedDay.date, true, formatForDate(lang))}`
+    : '';
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-xs sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="text-h2 text-left">
-            События {renderedDay && formatDateTitle(renderedDay.date, true)}
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="mt-2 flex max-h-60 scrollbar-thin flex-col gap-y-2 overflow-y-auto pr-1">
-          {renderedEvents.map((event) => (
-            <div key={event.id} className="flex items-center gap-x-3">
-              {event.time && <span className="font-medium">{event.time}</span>}
-              <EventCellBadge
-                event={event}
-                onClick={() => {
-                  onClose();
-                  onEventClick?.(event.assetId);
-                }}
-              />
+        <BaseModal
+          title={title}
+          onClose={onClose}
+          footer={
+            <div className="mt-1 flex justify-end">
+              <Button onClick={onClose} variant="secondary">
+                {t.shared?.form?.cancel || 'Отмена'}
+              </Button>
             </div>
-          ))}
-        </div>
-
-        <div className="mt-5 flex justify-end">
-          <Button onClick={onClose} variant="secondary" size="sm">
-            Закрыть
-          </Button>
-        </div>
+          }
+        >
+          <div className="flex max-h-60 scrollbar-thin flex-col gap-y-2 overflow-y-auto pr-1">
+            {renderedEvents.map((event) => (
+              <div key={event.id} className="flex items-center gap-x-3">
+                {event.time && <span className="font-medium">{event.time}</span>}
+                <EventCellBadge
+                  event={event}
+                  onClick={() => {
+                    onClose();
+                    onEventClick?.(event.assetId);
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </BaseModal>
       </DialogContent>
     </Dialog>
   );

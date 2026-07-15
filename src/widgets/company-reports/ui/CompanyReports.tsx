@@ -3,11 +3,14 @@ import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { AssetAvatar } from '@/entities/asset';
 import { useGetCompanyReportsQuery } from '@/entities/market';
 import isCustomError from '@/shared/lib/api';
+import { formatForDate, useLang } from '@/shared/lib/localization';
+import { formatDateRelative } from '@/shared/lib/date';
 
 export default function CompanyReports() {
+  const { t, lang } = useLang();
   const { data: reports = [], isLoading, error, refetch } = useGetCompanyReportsQuery();
 
-  const errorMessage = isCustomError(error) ? error.error : 'Произошла непредвиденная ошибка';
+  const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
   if (isLoading) {
     return (
@@ -45,7 +48,7 @@ export default function CompanyReports() {
   return (
     <Card size="md" className="flex h-full flex-col justify-start">
       <div>
-        <h2 className="text-muted tracking-wide uppercase">Отчеты компаний</h2>
+        <h2 className="text-muted tracking-wide uppercase">{t.analytics.companyReports}</h2>
       </div>
 
       <div className="mt-5 flex flex-col gap-y-5">
@@ -73,7 +76,7 @@ export default function CompanyReports() {
             </div>
 
             <span className="text-caption text-foreground-muted ml-4 whitespace-nowrap">
-              {report.date}
+              {formatDateRelative(report.date, formatForDate(lang))}
             </span>
           </a>
         ))}
