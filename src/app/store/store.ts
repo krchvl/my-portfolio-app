@@ -1,4 +1,4 @@
-import { appSettingsReducer } from './appSettingsSlice';
+import { appSettingsReducer } from '../../entities/app-settings/slice/appSettingsSlice';
 import { toastReducer } from '@/entities/notification';
 import { baseApi } from '@/shared/api/baseApi';
 import { configureStore } from '@reduxjs/toolkit';

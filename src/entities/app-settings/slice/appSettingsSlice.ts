@@ -1,12 +1,12 @@
+import type { Language } from '@/shared/lib/localization/dicts';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export type AppTheme = 'light' | 'dark' | 'system';
-export type InterfaceLanguage = 'ru' | 'en';
 export type PrimaryCurrency = 'RUB' | 'USD' | 'EUR';
 
 interface AppSettingsState {
   theme: AppTheme;
-  interfaceLanguage: InterfaceLanguage;
+  language: Language;
   primaryCurrency: PrimaryCurrency;
   timeZone: string;
   dateFormat: string;
@@ -22,7 +22,7 @@ const getStorageItem = <T extends string>(key: string, fallback: T): T => {
 
 const initialState: AppSettingsState = {
   theme: getStorageItem<AppTheme>('app-theme', 'system'),
-  interfaceLanguage: getStorageItem<InterfaceLanguage>('app-lang', 'ru'),
+  language: getStorageItem<Language>('app-lang', 'ru'),
   primaryCurrency: getStorageItem<PrimaryCurrency>('app-currency', 'RUB'),
   timeZone: getStorageItem<string>('app-timezone', 'Europe/Moscow'),
   dateFormat: getStorageItem<string>('app-dateformat', 'ДД.ММ.ГГГГ'),
@@ -48,9 +48,12 @@ export const appSettingsSlice = createSlice({
         root.classList.add(action.payload);
       }
     },
-    setInterfaceLanguage: (state, action: PayloadAction<InterfaceLanguage>) => {
-      state.interfaceLanguage = action.payload;
+    setLanguage: (state, action: PayloadAction<Language>) => {
+      state.language = action.payload;
       localStorage.setItem('app-lang', action.payload);
+
+      const root = window.document.documentElement;
+      root.lang = action.payload;
     },
     setPrimaryCurrency: (state, action: PayloadAction<PrimaryCurrency>) => {
       state.primaryCurrency = action.payload;
@@ -67,7 +70,7 @@ export const appSettingsSlice = createSlice({
   },
 });
 
-export const { setTheme, setInterfaceLanguage, setPrimaryCurrency, setTimeZone, setDateFormat } =
+export const { setTheme, setLanguage, setPrimaryCurrency, setTimeZone, setDateFormat } =
   appSettingsSlice.actions;
 
 export const appSettingsReducer = appSettingsSlice.reducer;
@@ -87,4 +90,13 @@ export const initAppTheme = () => {
   } else {
     root.classList.add(savedTheme);
   }
+};
+
+export const initAppLang = () => {
+  if (typeof window === 'undefined') return;
+
+  const savedLang = (localStorage.getItem('app-lang') as Language) || 'ru';
+
+  const root = window.document.documentElement;
+  root.lang = savedLang;
 };
