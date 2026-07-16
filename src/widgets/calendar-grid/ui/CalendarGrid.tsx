@@ -34,6 +34,8 @@ function DayCell({
   onDayClick: (day: CalendarDayInfo, events: CalendarEvent[]) => void;
   onEventClick?: (assetId?: string) => void;
 }) {
+  const { t } = useLang();
+
   const hasEvents = events.length > 0;
 
   return (
@@ -78,7 +80,7 @@ function DayCell({
 
             <div className="mt-auto flex flex-wrap justify-center gap-1 pb-1 md:hidden">
               {events.slice(0, 3).map((event) => {
-                const styles = getEventStyles(event.type);
+                const styles = getEventStyles(event.type, t);
                 return (
                   <div
                     key={event.id}

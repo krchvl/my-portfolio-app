@@ -4,7 +4,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
   {
     id: '1',
     assetId: '5',
-    title: 'МТС Отчёт',
     type: 'report',
     date: '2026-07-10',
     time: '10:00',
@@ -12,7 +11,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
   {
     id: '2',
     assetId: '3',
-    title: 'Газпром Совет',
     type: 'meeting',
     date: '2026-07-14',
     time: '12:30',
@@ -20,7 +18,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
   {
     id: '3',
     assetId: '7',
-    title: 'Выплата ОФЗ',
     type: 'coupon',
     date: '2026-07-17',
     time: '09:00',
@@ -29,7 +26,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
   {
     id: '4',
     assetId: '14',
-    title: 'Яндекс Отчёт',
     type: 'report',
     date: '2026-07-22',
     time: '18:00',
@@ -37,7 +33,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
   {
     id: '5',
     assetId: '4',
-    title: 'Сбербанк Отчёт',
     type: 'report',
     date: '2026-08-05',
     time: '10:00',
@@ -45,7 +40,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
   {
     id: '6',
     assetId: '10',
-    title: 'Лукойл Дивиденды',
     type: 'dividend',
     date: '2026-06-25',
     time: '11:00',
@@ -54,7 +48,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
   {
     id: '7',
     assetId: '10',
-    title: 'Amazon Совет',
     type: 'meeting',
     date: '2026-07-07',
     time: '11:00',
@@ -62,7 +55,6 @@ export const getMockCalendarEvents = (): CalendarEvent[] => [
   {
     id: '8',
     assetId: '12',
-    title: 'Amazon IPO',
     type: 'ipo',
     date: '2026-07-07',
     time: '15:00',
