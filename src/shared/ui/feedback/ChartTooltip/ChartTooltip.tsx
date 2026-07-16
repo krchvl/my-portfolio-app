@@ -1,5 +1,8 @@
+import type { ChartPeriod } from '@/entities/asset';
 import cn from '@/shared/lib/clsx';
 import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { useLang } from '@/shared/lib/localization';
+import { getPeriodLabel } from '@/shared/lib/period';
 import { Card } from '@/shared/ui/layout';
 
 interface TooltipPayloadItem {
@@ -10,7 +13,7 @@ interface TooltipPayloadItem {
     timestamp: string;
     changeAbsolute?: number;
     changePercent?: number;
-    periodLabel?: string;
+    periodLabel?: ChartPeriod;
     [key: string]: unknown;
   };
 }
@@ -22,6 +25,8 @@ interface ChartTooltipProps {
 }
 
 export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltipProps) {
+  const { t } = useLang();
+
   if (!active || !payload || !payload.length) return null;
 
   const data = payload[0];
@@ -37,7 +42,7 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
         <div className="text-foreground-muted mb-1 flex items-center justify-between gap-6 font-mono text-xs">
           <span className="whitespace-nowrap">{timestamp}</span>
           <span className="bg-muted text-foreground rounded px-1.5 py-0.5 text-sm font-medium">
-            {periodLabel}
+            {getPeriodLabel(periodLabel, t)}
           </span>
         </div>
         <span className="text-foreground font-sans text-sm font-bold whitespace-nowrap">
@@ -79,14 +84,14 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
           <span>{timestamp}</span>
         </div>
         <span className="bg-muted text-foreground-secondary shrink-0 rounded px-1.5 py-0.5 text-sm font-bold">
-          {periodLabel}
+          {getPeriodLabel(periodLabel, t)}
         </span>
       </div>
 
       <div className="flex flex-col gap-1">
         <div className="text-foreground-muted flex items-center gap-1.5 font-mono text-xs">
           <span className="bg-primary h-2 w-2 shrink-0 rounded-full" />
-          <span className="text-caption whitespace-nowrap">Стоимость портфеля</span>
+          <span className="text-caption whitespace-nowrap">{t.dashboard.tooltip.cost}</span>
         </div>
         <div className="text-h2 font-sans whitespace-nowrap">{formatCurrency(data.value)}</div>
 
@@ -129,7 +134,7 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
                 />
               )}
             </svg>
-            <span className="text-caption">Изменение за период</span>
+            <span className="text-caption">{t.dashboard.tooltip.change}</span>
           </div>
           <span
             className={cn(

@@ -8,12 +8,14 @@ import { Skeleton } from '@/shared/ui/feedback';
 import { updateProfileSchema, type ProfileFormValues } from '../model/filterSchema';
 import { useRef, useState, useEffect, useMemo } from 'react';
 import { useLang } from '@/shared/lib/localization';
+import { useNotify } from '@/entities/notification';
 
 interface UpdateProfileFormProps {
   onSuccess?: () => void;
 }
 
 export function UpdateProfileForm({ onSuccess }: UpdateProfileFormProps) {
+  const { notify, notifyError } = useNotify();
   const { data: user, isLoading: isProfileLoading } = useGetUserProfileQuery();
   const [updateProfile, { isLoading: isProfileUpdating }] = useUpdateProfileMutation();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -53,16 +55,32 @@ export function UpdateProfileForm({ onSuccess }: UpdateProfileFormProps) {
   }, [avatarFileWatch]);
 
   const onSubmit = async (data: ProfileFormValues) => {
-    const formData = new FormData();
-    formData.append('name', data.name);
-    formData.append('email', data.email);
+    try {
+      const formData = new FormData();
+      formData.append('name', data.name);
+      formData.append('email', data.email);
 
-    if (data.avatarFile && data.avatarFile.length > 0) {
-      formData.append('avatar', data.avatarFile[0]);
+      if (data.avatarFile && data.avatarFile.length > 0) {
+        formData.append('avatar', data.avatarFile[0]);
+      }
+
+      await updateProfile(formData).unwrap();
+      onSuccess?.();
+
+      notify({
+        title: t.settings.profile.edit.notifications.title,
+        description:
+          t.settings.profile.edit.notifications.successDescription ||
+          'Вы успешно изменили настройки профиля.',
+        category: 'system',
+      });
+    } catch {
+      notifyError(
+        t.settings.profile.edit.notifications.title,
+        t.settings.profile.edit.notifications.errorDescription ||
+          'Произошла ошибка при изменении настроек профиля.',
+      );
     }
-
-    await updateProfile(formData).unwrap();
-    onSuccess?.();
   };
 
   if (isProfileLoading) {

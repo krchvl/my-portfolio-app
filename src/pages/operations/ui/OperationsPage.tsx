@@ -12,7 +12,7 @@ import {
 import isCustomError from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
 import { Button } from '@/shared/ui/controls';
-import { PageSection } from '@/shared/ui/layout';
+import { Card, PageSection } from '@/shared/ui/layout';
 import Pagination from '@/features/pagination';
 import { OperationStats } from '@/widgets/operation-stats';
 import { Filter } from 'lucide-react';
@@ -184,7 +184,7 @@ export default function OperationsPage() {
           </span>
         </Button>
       </div>
-      <div className="flex flex-col gap-y-4">
+      <Card className="flex flex-col gap-y-4 px-0 py-0">
         <OperationTable
           operations={operations}
           isLoading={isLoading || isSearching}
@@ -200,7 +200,7 @@ export default function OperationsPage() {
             onPageChange={handlePageChange}
           />
         )}
-      </div>
+      </Card>
     </PageSection>
   );
 }

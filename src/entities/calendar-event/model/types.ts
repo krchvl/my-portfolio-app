@@ -4,8 +4,7 @@ export type CalendarViewMode = 'month' | 'week';
 
 export interface CalendarEvent {
   id: string;
-  assetId?: string;
-  title: string;
+  assetId: string;
   type: CalendarEventType;
   date: string;
   time?: string;

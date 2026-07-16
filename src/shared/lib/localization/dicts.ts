@@ -32,10 +32,15 @@ export const dicts = {
         currency: 'Валюта',
       },
       periods: {
+        title: 'Период графика',
         day: '1Д',
-        hour: '1Н',
+        week: '1Н',
         month: '1М',
         year: '1Г',
+      },
+      tooltip: {
+        cost: 'Стоимость портфеля',
+        change: 'Изменения за период',
       },
       recentOperations: {
         title: 'Последние операции',
@@ -262,6 +267,13 @@ export const dicts = {
         month: 'Месяц',
         week: 'Неделя',
       },
+      typeNames: {
+        coupons: 'Выплата',
+        dividends: 'Дивиденды',
+        reports: 'Отчёт',
+        meetings: 'Совет',
+        ipo: 'IPO',
+      },
       weekDays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
       noEvents: {
         title: 'Нет событий',
@@ -324,6 +336,11 @@ export const dicts = {
           placeholderName: 'Введите ваше имя',
           placeholderEmail: 'Введите вашу почту',
           fileType: 'JPG, PNG или WebP, до 5MB',
+          notifications: {
+            title: 'Изменение профиля',
+            successDescription: 'Вы успешно изменили настройки профиля.',
+            errorDescription: 'Произошла ошибка при изменении настроек профиля.',
+          },
           errors: {
             nameRequired: 'Введите имя',
             nameTooLong: 'Имя слишком длинное',
@@ -670,10 +687,15 @@ export const dicts = {
         currency: 'Currency',
       },
       periods: {
+        title: 'Chart Period',
         day: '1D',
-        hour: '1W',
+        week: '1W',
         month: '1M',
         year: '1Y',
+      },
+      tooltip: {
+        cost: 'Portfolio value',
+        change: 'Change over the period',
       },
       recentOperations: {
         title: 'Recent Operations',
@@ -902,6 +924,13 @@ export const dicts = {
         month: 'Month',
         week: 'Week',
       },
+      typeNames: {
+        coupons: 'Payout',
+        dividends: 'Dividends',
+        reports: 'Report',
+        meetings: 'Board',
+        ipo: 'IPO',
+      },
       weekDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       noEvents: {
         title: 'No events',
@@ -964,6 +993,11 @@ export const dicts = {
           placeholderName: 'Enter your name',
           placeholderEmail: 'Enter your email',
           fileType: 'JPG, PNG or WebP, to 5MB',
+          notifications: {
+            title: 'Edit Profile',
+            successDescription: 'You have successfully edited your profile settings.',
+            errorDescription: 'An error occurred while changing your profile settings.',
+          },
           errors: {
             nameRequired: 'Name is required',
             nameTooLong: 'Name is too long',

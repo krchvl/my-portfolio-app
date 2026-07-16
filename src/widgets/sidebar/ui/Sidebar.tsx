@@ -56,19 +56,26 @@ export default function Sidebar() {
       </button>
 
       <div className="flex flex-col gap-8">
-        <div className={cn('flex items-center gap-3 px-1', isCollapsed && 'justify-center px-0')}>
+        <div
+          className={cn(
+            'flex items-center transition-all duration-300 ease-in-out',
+            isCollapsed ? 'gap-0 px-0.5' : 'gap-3 px-1',
+          )}
+        >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
             <img src={logo} alt="logo" className="h-full w-full object-contain" />
           </div>
           <div
             className={cn(
-              'min-w-0 transition-opacity duration-200',
-              isCollapsed ? 'pointer-events-none absolute opacity-0' : 'opacity-100',
+              'grid transition-all duration-300 ease-in-out',
+              isCollapsed ? 'grid-cols-[0fr] opacity-0' : 'grid-cols-[1fr] opacity-100',
             )}
           >
-            <span className="text-foreground text-h2 block truncate font-bold whitespace-nowrap capitalize">
-              {t.sidebar.logo}
-            </span>
+            <div className="overflow-hidden">
+              <span className="text-foreground text-h2 block truncate font-bold whitespace-nowrap capitalize">
+                {t.sidebar.logo}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -83,22 +90,22 @@ export default function Sidebar() {
                 to={path}
                 title={isCollapsed ? label : undefined}
                 className={cn(
-                  'rounded-ui hover:bg-surface-secondary/70 hover:text-foreground text-body flex h-11 items-center px-3 transition-colors',
-                  isCollapsed ? 'mx-auto w-11 justify-center px-0' : 'w-full gap-3',
-                  {
-                    'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary font-semibold':
-                      isActive,
-                  },
+                  'rounded-ui hover:bg-surface-secondary/70 hover:text-foreground text-body flex h-11 w-full items-center transition-all duration-300 ease-in-out',
+                  isCollapsed ? 'gap-0 px-2.5' : 'gap-3 px-3',
+                  isActive &&
+                    'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary font-semibold',
                 )}
               >
                 <Icon className="h-5 w-5 shrink-0" strokeWidth={isActive ? 2 : 1.75} />
                 <div
                   className={cn(
-                    'min-w-0 transition-opacity duration-200',
-                    isCollapsed ? 'pointer-events-none absolute opacity-0' : 'opacity-100',
+                    'grid transition-all duration-300 ease-in-out',
+                    isCollapsed ? 'grid-cols-[0fr] opacity-0' : 'grid-cols-[1fr] opacity-100',
                   )}
                 >
-                  <span className="block truncate whitespace-nowrap">{label}</span>
+                  <div className="overflow-hidden">
+                    <span className="block truncate whitespace-nowrap">{label}</span>
+                  </div>
                 </div>
               </Link>
             );
@@ -126,22 +133,32 @@ export default function Sidebar() {
             </button>
           )
         ) : isLoading ? (
-          <div className={cn('flex items-center gap-3 px-1', isCollapsed && 'justify-center px-0')}>
+          <div
+            className={cn(
+              'flex w-full items-center transition-all duration-300 ease-in-out',
+              isCollapsed ? 'gap-0 px-0' : 'gap-3 px-2',
+            )}
+          >
             <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
-            {!isCollapsed && (
-              <div className="flex flex-1 flex-col gap-1.5">
+            <div
+              className={cn(
+                'grid transition-all duration-300 ease-in-out',
+                isCollapsed ? 'grid-cols-[0fr] opacity-0' : 'grid-cols-[1fr] opacity-100',
+              )}
+            >
+              <div className="flex flex-col gap-1.5 overflow-hidden">
                 <Skeleton className="h-4 w-24" />
                 <Skeleton className="h-3 w-16" />
               </div>
-            )}
+            </div>
           </div>
         ) : (
           <Link
             to="/settings"
             title={isCollapsed ? user?.name || 'Гость' : undefined}
             className={cn(
-              'hover:bg-surface-secondary/70 rounded-ui flex h-12 min-w-0 items-center px-2 transition-colors',
-              isCollapsed ? 'mx-auto w-12 justify-center px-0' : 'w-full gap-3',
+              'hover:bg-surface-secondary/70 rounded-ui flex h-12 w-full items-center transition-all duration-300 ease-in-out',
+              isCollapsed ? 'gap-0 px-0' : 'gap-3 px-2',
             )}
           >
             <img
@@ -151,16 +168,18 @@ export default function Sidebar() {
             />
             <div
               className={cn(
-                'flex min-w-0 flex-col transition-opacity duration-200',
-                isCollapsed ? 'pointer-events-none absolute opacity-0' : 'opacity-100',
+                'grid transition-all duration-300 ease-in-out',
+                isCollapsed ? 'grid-cols-[0fr] opacity-0' : 'grid-cols-[1fr] opacity-100',
               )}
             >
-              <span className="text-body block truncate font-bold whitespace-nowrap">
-                {user?.name || t.sidebar.guest}
-              </span>
-              <span className="text-caption text-muted block truncate whitespace-nowrap">
-                {t.sidebar.profile}
-              </span>
+              <div className="flex flex-col overflow-hidden">
+                <span className="text-body block truncate font-bold whitespace-nowrap">
+                  {user?.name || t.sidebar.guest}
+                </span>
+                <span className="text-caption text-muted block truncate whitespace-nowrap">
+                  {t.sidebar.profile}
+                </span>
+              </div>
             </div>
           </Link>
         )}
