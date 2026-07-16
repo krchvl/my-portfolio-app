@@ -1,10 +1,11 @@
 import cn from '@/shared/lib/clsx';
-import type { CalendarEvent, CalendarEventType } from '../model/types';
+import type { CalendarEvent } from '../model/types';
 import { getEventStyles } from '../lib/getEventStyles';
 import { Card } from '@/shared/ui/layout';
 import { useLang } from '@/shared/lib/localization';
 import { useGetAssetDetailsQuery } from '@/entities/asset';
 import { Skeleton } from '@/shared/ui/feedback';
+import { getTitleOfEvent } from '../lib/getTitleOfEvent';
 
 interface EventCellBadgeProps {
   event: CalendarEvent;
@@ -37,20 +38,6 @@ export function EventCellBadge({ event, onClick }: EventCellBadgeProps) {
     return null;
   }
 
-  const getTitleOfCellBadge = () => {
-    if (!data) return '';
-
-    const mapTypes: Record<CalendarEventType, string> = {
-      coupon: t.calendar.typeNames.coupons,
-      dividend: t.calendar.typeNames.dividends,
-      report: t.calendar.typeNames.reports,
-      meeting: t.calendar.typeNames.meetings,
-      ipo: t.calendar.typeNames.ipo,
-    };
-
-    return `${mapTypes[event.type]} ${data.name}`;
-  };
-
   return (
     <Card
       variant="secondary"
@@ -65,7 +52,7 @@ export function EventCellBadge({ event, onClick }: EventCellBadgeProps) {
       hoverable
     >
       <span className="shrink-0 rounded-full" />
-      <span className="h-full">{getTitleOfCellBadge()}</span>
+      {data && <span className="h-full">{getTitleOfEvent(data, t, event)}</span>}
     </Card>
   );
 }
