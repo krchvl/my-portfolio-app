@@ -1,8 +1,8 @@
+import type { PrimaryCurrency } from '@/shared/lib/currency';
 import type { Language } from '@/shared/lib/localization/dicts';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export type AppTheme = 'light' | 'dark' | 'system';
-export type PrimaryCurrency = 'RUB' | 'USD' | 'EUR';
 
 interface AppSettingsState {
   theme: AppTheme;
