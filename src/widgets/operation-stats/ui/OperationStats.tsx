@@ -2,9 +2,9 @@ import { Card } from '@/shared/ui/layout';
 import { Skeleton, ErrorState } from '@/shared/ui/feedback';
 import { OperationStatsItem } from './OperationStatsItem';
 import { FileText, ShoppingCart, ArrowLeftRight, Coins } from 'lucide-react';
-import { formatCurrency } from '@/shared/lib/format';
 import type { OperationStatsType } from '@/entities/operation/model/types';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 interface OperationStatsProps {
   stats?: OperationStatsType;
@@ -15,6 +15,7 @@ interface OperationStatsProps {
 
 export function OperationStats({ stats, isLoading, error, onRetry }: OperationStatsProps) {
   const { t } = useLang();
+  const { format } = useCurrency();
 
   const errorMessage = error || t.shared.unknownError;
 
@@ -61,7 +62,7 @@ export function OperationStats({ stats, isLoading, error, onRetry }: OperationSt
       <OperationStatsItem
         title={t.operations.cards.buys}
         value={stats.buyCount}
-        subValue={`${t.operations.cards.totalAmount} ${formatCurrency(stats.buySum, false, 0)}`}
+        subValue={`${t.operations.cards.totalAmount} ${format(stats.buySum, { showSign: false, decimals: 0 })}`}
         icon={<ShoppingCart className="size-9" />}
         variant="green"
       />
@@ -69,14 +70,14 @@ export function OperationStats({ stats, isLoading, error, onRetry }: OperationSt
       <OperationStatsItem
         title={t.operations.cards.sells}
         value={stats.sellCount}
-        subValue={`${t.operations.cards.totalAmount} ${formatCurrency(stats.sellSum, false, 0)}`}
+        subValue={`${t.operations.cards.totalAmount} ${format(stats.sellSum, { showSign: false, decimals: 0 })}`}
         icon={<ArrowLeftRight className="size-9" />}
         variant="red"
       />
 
       <OperationStatsItem
         title={t.operations.cards.commissions}
-        value={formatCurrency(stats.feeSum, false, 0)}
+        value={format(stats.feeSum, { showSign: false, decimals: 0 })}
         subValue={t.operations.cards.paid}
         icon={<Coins className="size-9" />}
         variant="purple"

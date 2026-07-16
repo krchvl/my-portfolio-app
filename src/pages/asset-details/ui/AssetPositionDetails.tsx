@@ -1,10 +1,11 @@
 import { Card } from '@/shared/ui/layout';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import cn from '@/shared/lib/clsx';
 import type { AssetDetails } from '@/entities/asset';
 import { EmptyState } from '@/shared/ui/feedback';
 import { BriefcaseIcon } from 'lucide-react';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 export interface AssetPositionDetailsProps {
   asset: AssetDetails;
@@ -14,6 +15,7 @@ export interface AssetPositionDetailsProps {
 export function AssetPositionDetails({ asset, className }: AssetPositionDetailsProps) {
   const position = asset.myPosition;
   const { t } = useLang();
+  const { format } = useCurrency();
 
   if (!position) {
     return (
@@ -43,7 +45,7 @@ export function AssetPositionDetails({ asset, className }: AssetPositionDetailsP
         </span>
         <div className="flex w-full items-center justify-between">
           <span className="text-h2 font-semibold">
-            {formatCurrency(position.totalValue, false, 2)}
+            {format(position.totalValue, { decimals: 2 })}
           </span>
           <span className={cn(isPositive ? 'text-success' : 'text-danger')}>
             {formatPercent(position.totalChangePercent, true, 2)}
@@ -57,25 +59,25 @@ export function AssetPositionDetails({ asset, className }: AssetPositionDetailsP
         <div className="flex justify-between">
           <span className="text-body font-normal">{t.assetDetails.inPortfolio.averagePrice}</span>
           <span className="text-body font-semibold">
-            {formatCurrency(position.avgPrice, false, 2)}
+            {format(position.avgPrice, { decimals: 2 })}
           </span>
         </div>
         <div className="flex justify-between">
           <span className="text-body font-normal">{t.assetDetails.inPortfolio.currentPrice}</span>
           <span className="text-body font-semibold">
-            {formatCurrency(asset.currentPrice, false, 2)}
+            {format(asset.currentPrice, { decimals: 2 })}
           </span>
         </div>
         <div className="flex justify-between">
           <span className="text-body font-normal">{t.assetDetails.inPortfolio.positionValue}</span>
           <span className="text-body font-semibold">
-            {formatCurrency(position.totalValue, false, 2)}
+            {format(position.totalValue, { decimals: 2 })}
           </span>
         </div>
         <div className="flex justify-between">
           <span className="text-body font-normal">{t.assetDetails.inPortfolio.change}</span>
           <span className={cn('text-body', isPositive ? 'text-success' : 'text-danger')}>
-            {formatCurrency(position.totalChangeAbsolute, true, 2)}
+            {format(position.totalChangeAbsolute, { showSign: true, decimals: 2 })}
           </span>
         </div>
       </div>

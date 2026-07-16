@@ -3,10 +3,11 @@ import { Star } from 'lucide-react';
 import { AssetAvatar } from '@/entities/asset';
 import type { AssetCategory, AssetDetails } from '@/entities/asset';
 import { Button } from '@/shared/ui/controls';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import cn from '@/shared/lib/clsx';
 import { Badge } from '@/shared/ui/data-display';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 export interface AssetInfoProps {
   asset: AssetDetails;
@@ -22,6 +23,7 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
     const isPositive = asset.changeAbsolute >= 0;
 
     const { t } = useLang();
+    const { format } = useCurrency();
 
     const categoryLabels: Record<AssetCategory, string> = {
       shares: t.dashboard.assets.stocks,
@@ -77,7 +79,7 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
           <div className="flex w-full flex-col gap-1.5">
             <div className="flex flex-col justify-between gap-1.5 md:flex-row md:items-center md:gap-x-4">
               <div className="text-display-numeric">
-                {formatCurrency(asset.currentPrice, false, 2)}
+                {format(asset.currentPrice, { decimals: 2 })}
               </div>
 
               <div className="hidden w-full items-center gap-2.5 md:flex md:w-auto">
@@ -97,7 +99,7 @@ export const AssetInfo = forwardRef<HTMLDivElement, AssetInfoProps>(
               )}
             >
               {formatPercent(asset.changePercent, true, 2)} (
-              {formatCurrency(asset.changeAbsolute, false, 2)}){' '}
+              {format(asset.changeAbsolute, { decimals: 2 })}){' '}
               <span className="text-foreground-secondary text-caption">{t.shared.today}</span>
             </div>
           </div>

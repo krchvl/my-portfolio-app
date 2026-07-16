@@ -5,7 +5,7 @@ import {
   useGetPortfolioAssetsQuery,
   useToggleFavoriteMutation,
 } from '@/entities/asset';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import {
   Card,
   Table,
@@ -25,6 +25,7 @@ import isCustomError from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
 import Pagination from '@/features/pagination';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 type ViewMode = 'grid' | 'list';
 
@@ -36,6 +37,7 @@ const PER_PAGE = 3;
 
 export default function AssetTable({ onAssetClick }: AssetTableProps) {
   const { t } = useLang();
+  const { format } = useCurrency();
 
   const filterTabs = useMemo(
     () => [
@@ -211,14 +213,14 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                     <span className="text-body leading-tight font-semibold">{asset.name}</span>
                     <span className="text-foreground-secondary mt-0.5 text-xs lowercase">
                       <span className="uppercase">{asset.ticker ? `${asset.ticker} · ` : ''}</span>
-                      {asset.amount} · {formatCurrency(asset.currentPrice)}
+                      {asset.amount} · {format(asset.currentPrice)}
                     </span>
                   </div>
                 </div>
 
                 <div className="flex flex-col items-end gap-y-0.5">
                   <span className="text-foreground text-body leading-tight font-bold">
-                    {formatCurrency(asset.totalValue)}
+                    {format(asset.totalValue)}
                   </span>
                   <span
                     className={cn(
@@ -319,18 +321,18 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                           </div>
                         </TableCell>
 
-                        <TableCell className="py-3.5 align-middle">{asset.amount}</TableCell>
+                        <TableCell className="py-3.5 align-middle">{`${asset.amount} ${t.shared.units}`}</TableCell>
 
                         <TableCell className="py-3.5 align-middle">
-                          {formatCurrency(asset.avgPrice)}
+                          {format(asset.avgPrice)}
                         </TableCell>
 
                         <TableCell className="py-3.5 align-middle">
-                          {formatCurrency(asset.currentPrice)}
+                          {format(asset.currentPrice)}
                         </TableCell>
 
                         <TableCell className="py-3.5 align-middle font-semibold">
-                          {formatCurrency(asset.totalValue)}
+                          {format(asset.totalValue)}
                         </TableCell>
 
                         <TableCell className="py-3.5 align-middle">
@@ -390,7 +392,7 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
 
                       <div className="mr-6 flex flex-col items-end gap-y-0.5">
                         <span className="text-foreground text-body leading-tight font-bold">
-                          {formatCurrency(asset.totalValue)}
+                          {format(asset.totalValue)}
                         </span>
                         <Badge variant={isPositive ? `success` : 'danger'} size="sm">
                           {formatPercent(asset.changePercent)}
@@ -417,18 +419,18 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
                     <div className="border-border/40 text-foreground-secondary text-body flex items-center justify-between border-t pt-3">
                       <div className="flex flex-col gap-0.5">
                         <span>{t.portfolio?.table?.quantity || 'Количество'}</span>
-                        <span className="text-foreground font-medium">{asset.amount}</span>
+                        <span className="text-foreground font-medium">{`${asset.amount} ${t.shared.units}`}</span>
                       </div>
                       <div className="flex flex-col gap-0.5">
                         <span>{t.portfolio?.table?.averagePrice || 'Средняя'}</span>
                         <span className="text-foreground font-medium">
-                          {formatCurrency(asset.avgPrice)}
+                          {format(asset.avgPrice)}
                         </span>
                       </div>
                       <div className="flex flex-col items-end gap-0.5">
                         <span>{t.portfolio?.table?.currentPrice || 'Текущая'}</span>
                         <span className="text-foreground font-medium">
-                          {formatCurrency(asset.currentPrice)}
+                          {format(asset.currentPrice)}
                         </span>
                       </div>
                     </div>

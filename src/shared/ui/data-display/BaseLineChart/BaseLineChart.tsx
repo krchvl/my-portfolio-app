@@ -10,10 +10,11 @@ import {
 import { Card } from '@/shared/ui/layout';
 import { ChartTooltip, Skeleton, ErrorState } from '@/shared/ui/feedback';
 import { Badge } from '@/shared/ui/data-display';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import PeriodSelector from './PeriodSelector';
 import type { ChartPeriod, HistoricalPricePoint } from '@/entities/asset';
 import { memo } from 'react';
+import { useCurrency } from '@/shared/lib/currency';
 
 const POS_Y_FIXED = 30;
 
@@ -45,6 +46,7 @@ export const BaseLineChart = memo(function ({
   const isPositive = changePercent >= 0;
   const firstPointValue = points && points.length > 0 ? points[0].value : 0;
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const { format } = useCurrency();
 
   const enrichedPoints = points?.map((point) => {
     const changeAbsolute = point.value - firstPointValue;
@@ -73,7 +75,7 @@ export const BaseLineChart = memo(function ({
         <div className="flex flex-col gap-1.5">
           <span className="text-muted tracking-wide uppercase">{title}</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-display-numeric">{formatCurrency(value)}</span>
+            <span className="text-display-numeric">{format(value)}</span>
             <Badge variant={isPositive ? 'success' : 'danger'} size="sm">
               {formatPercent(changePercent)}
             </Badge>

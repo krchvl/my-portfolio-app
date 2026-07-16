@@ -355,7 +355,7 @@ export const getMockPortfolioAssets = (): PortfolioAsset[] => {
         category: asset.category,
         name: asset.name,
         iconUrl: asset.iconUrl,
-        amount: asset.category === 'currency' ? `${position.amount} $` : `${position.amount} шт.`,
+        amount: position.amount,
         avgPrice: position.avgPrice,
         currentPrice: asset.currentPrice,
         totalValue: position.totalValue,

@@ -1,9 +1,10 @@
 import type { ChartPeriod } from '@/entities/asset';
 import cn from '@/shared/lib/clsx';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import { useLang } from '@/shared/lib/localization';
 import { getPeriodLabel } from '@/shared/lib/period';
 import { Card } from '@/shared/ui/layout';
+import { useCurrency } from '@/shared/lib/currency';
 
 interface TooltipPayloadItem {
   value: number;
@@ -26,6 +27,7 @@ interface ChartTooltipProps {
 
 export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltipProps) {
   const { t } = useLang();
+  const { format } = useCurrency();
 
   if (!active || !payload || !payload.length) return null;
 
@@ -46,7 +48,7 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
           </span>
         </div>
         <span className="text-foreground font-sans text-sm font-bold whitespace-nowrap">
-          {formatCurrency(data.value)}
+          {format(data.value)}
         </span>
         {changePercent !== undefined && (
           <span
@@ -93,7 +95,7 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
           <span className="bg-primary h-2 w-2 shrink-0 rounded-full" />
           <span className="text-caption whitespace-nowrap">{t.dashboard.tooltip.cost}</span>
         </div>
-        <div className="text-h2 font-sans whitespace-nowrap">{formatCurrency(data.value)}</div>
+        <div className="text-h2 font-sans whitespace-nowrap">{format(data.value)}</div>
 
         {changeAbsolute !== undefined && (
           <div
@@ -104,7 +106,7 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
           >
             <span className="font-sans whitespace-nowrap">
               {isPositive ? '+' : ''}
-              {formatCurrency(changeAbsolute)}
+              {format(changeAbsolute)}
             </span>
           </div>
         )}
@@ -124,12 +126,14 @@ export function ChartTooltip({ active, payload, variant = 'area' }: ChartTooltip
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  pathLength={1}
                   d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
                 />
               ) : (
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  pathLength={1}
                   d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6"
                 />
               )}
