@@ -3,6 +3,7 @@ from typing import Literal, List, Optional
 
 AssetCategory = Literal["shares", "etf", "bonds", "currency"]
 ChartPeriod = Literal["1Д", "1Н", "1М", "1Г"]
+CalendarEventType = Literal["dividend", "coupon", "report", "meeting", "ipo"]
 
 class FinancialAccount(BaseModel):
     id: str
@@ -90,3 +91,14 @@ class PortfolioAssetsResponse(BaseModel):
 class MarketAssetsResponse(BaseModel):
     data: List[MarketAsset]
     totalCount: int
+
+class CalendarEvent(BaseModel):
+    id: str
+    assetId: str
+    type: CalendarEventType
+    date: str
+    time: Optional[str] = None
+    amount: Optional[float] = None
+
+class CalendarEventsResponse(BaseModel):
+    data: List[CalendarEvent]

@@ -6,7 +6,8 @@ from typing import List, Optional
 from schemas import (
     FinancialAccount, DailyChanges, AssetGroup, ChartPeriod,
     HistoricalPricePoint, PortfolioAsset, AssetDetails, MarketAsset,
-    TradeAssetArgs, PortfolioAssetsResponse, MarketAssetsResponse
+    TradeAssetArgs, PortfolioAssetsResponse, MarketAssetsResponse,
+    CalendarEvent, CalendarEventsResponse, CalendarEventType
 )
 
 app = FastAPI(
@@ -46,7 +47,7 @@ mock_asset_details = {
     },
     "2": {
         "id": "2", "category": "shares", "name": "ВТБ", "ticker": "VTBR", "iconUrl": "/logos/vtb.png",
-        "description": "Банк ВТБ — системообраунющий российский банк.",
+        "description": "Банк ВТБ — системообразующий российский банк.",
         "currentPrice": 102.45, "changeAbsolute": 6.85, "changePercent": 7.17, "isFavorite": False,
         "metrics": {"marketCap": "1.33 трлн ₽", "pe": 4.12, "dividendYield": 0.0, "eps": 24.85},
         "myPosition": {"amount": 20.0, "avgPrice": 95.6, "totalValue": 2049.0, "totalChangeAbsolute": 137.0,
@@ -60,6 +61,17 @@ mock_asset_details = {
         "myPosition": None
     }
 }
+
+mock_calendar_events = [
+    CalendarEvent(id="1", assetId="5", type="report", date="2026-07-10", time="10:00"),
+    CalendarEvent(id="2", assetId="3", type="meeting", date="2026-07-14", time="12:30"),
+    CalendarEvent(id="3", assetId="7", type="coupon", date="2026-07-17", time="09:00", amount=720.0),
+    CalendarEvent(id="4", assetId="14", type="report", date="2026-07-22", time="18:00"),
+    CalendarEvent(id="5", assetId="4", type="report", date="2026-08-05", time="10:00"),
+    CalendarEvent(id="6", assetId="10", type="dividend", date="2026-06-25", time="11:00", amount=450.0),
+    CalendarEvent(id="7", assetId="10", type="meeting", date="2026-07-07", time="11:00"),
+    CalendarEvent(id="8", assetId="12", type="ipo", date="2026-07-07", time="15:00")
+]
 
 
 def generate_sparkline(change_percent: float, points: int = 8) -> List[dict]:
@@ -289,3 +301,24 @@ async def trade_asset(args: TradeAssetArgs):
             asset["myPosition"] = None
 
     return asset
+
+
+@app.get("/api/calendar/events", response_model=CalendarEventsResponse)
+async def get_calendar_events(
+        dateFrom: Optional[str] = None,
+        dateTo: Optional[str] = None,
+        types: Optional[List[CalendarEventType]] = Query(None)
+):
+    result = mock_calendar_events
+
+    if dateFrom:
+        result = [e for e in result if e.date >= dateFrom]
+    if dateTo:
+        result = [e for e in result if e.date <= dateTo]
+
+    if types is not None:
+        if len(types) == 0:
+            return CalendarEventsResponse(data=[])
+        result = [e for e in result if e.type in types]
+
+    return CalendarEventsResponse(data=result)
