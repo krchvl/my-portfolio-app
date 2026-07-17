@@ -6,6 +6,7 @@ ChartPeriod = Literal["1Д", "1Н", "1М", "1Г"]
 CalendarEventType = Literal["dividend", "coupon", "report", "meeting", "ipo"]
 NotificationCategory = Literal["all", "finance", "portfolio", "market", "system"]
 NotificationStatus = Literal["all", "unread", "read"]
+OperationType = Literal["buy", "sell", "topUp", "withdrawal", "dividend"]
 
 class FinancialAccount(BaseModel):
     id: str
@@ -169,3 +170,28 @@ class AddNotificationArgs(BaseModel):
 
 class UpdateNotificationArgs(BaseModel):
     isRead: bool
+
+class Operation(BaseModel):
+    id: str
+    accountId: str
+    categoryAsset: Optional[AssetCategory] = None
+    type: OperationType
+    title: str
+    iconUrl: Optional[str] = None
+    invertOnDark: Optional[bool] = None
+    quantity: Optional[float] = None
+    price: Optional[float] = None
+    totalAmount: float
+    date: str
+
+class OperationStatsType(BaseModel):
+    totalCount: int
+    buyCount: int
+    buySum: float
+    sellCount: int
+    sellSum: float
+    feeSum: float
+
+class OperationsResponse(BaseModel):
+    data: List[Operation]
+    totalCount: int

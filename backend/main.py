@@ -1,6 +1,6 @@
 import math
 import random
-from datetime import datetime
+from datetime import datetime, timedelta
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
@@ -11,7 +11,8 @@ from schemas import (
     CalendarEvent, CalendarEventsResponse, CalendarEventType,
     MarketNewsItem, MarketReportItem, MarketSentiment, MarketLeaderItem,
     MarketIndicatorItem, Notification, NotificationStats, NotificationCategory,
-    NotificationStatus, AddNotificationArgs, UpdateNotificationArgs
+    NotificationStatus, AddNotificationArgs, UpdateNotificationArgs,
+    Operation, OperationStatsType, OperationsResponse, OperationType, AssetCategory
 )
 
 app = FastAPI(
@@ -213,6 +214,46 @@ mock_notifications = [
     {"id": "nt-8", "title": "Новый инструмент доступен", "description": "IPO: TechNova — начало торгов 30 июня",
      "category": "system", "isRead": True, "createdAt": "2026-06-05T11:05:00.000Z", "assetId": None}
 ]
+
+base_operations = [
+    {"id": "tx_8f21a9c4", "accountId": "acc-1", "type": "buy", "title": "Газпром", "quantity": 10.0, "price": 145.3,
+     "totalAmount": 1453.0 * 1.001, "date": "2026-06-29T11:24:00.000Z"},
+    {"id": "tx_3e5b710f", "accountId": "acc-2", "type": "topUp", "title": "Пополнение счета", "totalAmount": 50000.0,
+     "date": "2026-06-29T09:15:00.000Z"},
+    {"id": "tx_a4d96c2b", "accountId": "acc-1", "type": "buy", "title": "Яндекс", "quantity": 2.0, "price": 3950.0,
+     "totalAmount": 7900.0 * 1.001, "date": "2026-06-28T16:42:00.000Z"},
+    {"id": "tx_1c8e30fa", "accountId": "acc-1", "type": "dividend", "title": "ОФЗ 26241", "totalAmount": 1250.0,
+     "date": "2026-06-28T10:30:00.000Z"},
+    {"id": "tx_7b0d54e1", "accountId": "acc-1", "type": "sell", "title": "ВТБ", "quantity": 20.0, "price": 102.45,
+     "totalAmount": 2049.0 * 1.001, "date": "2026-05-11T14:20:00.000Z"},
+    {"id": "tx_9e2f63b8", "accountId": "acc-1", "type": "buy", "title": "Яндекс", "quantity": 3.0, "price": 2540.5,
+     "totalAmount": 7621.5 * 1.001, "date": "2026-05-10T12:10:00.000Z"},
+    {"id": "tx_5c1a8d42", "accountId": "acc-2", "type": "topUp", "title": "Пополнение счета", "totalAmount": 30000.0,
+     "date": "2026-05-09T09:30:00.000Z"},
+    {"id": "tx_2f4b0e97", "accountId": "acc-1", "type": "dividend", "title": "Amazon", "totalAmount": 950.0,
+     "date": "2026-05-08T18:45:00.000Z"},
+    {"id": "tx_6d3c7a5b", "accountId": "acc-2", "type": "withdrawal", "title": "Вывод на карту", "totalAmount": 15000.0,
+     "date": "2026-05-07T12:15:00.000Z"}
+]
+
+
+def get_asset_data(title: str):
+    for asset in mock_asset_details.values():
+        if asset["name"].lower() == title.lower():
+            return {
+                "iconUrl": asset["iconUrl"],
+                "invertOnDark": asset.get("invertOnDark", False),
+                "categoryAsset": asset["category"]
+            }
+    return {}
+
+
+mock_operations = []
+for op in base_operations:
+    extended = op.copy()
+    if op["type"] in ["buy", "sell", "dividend"]:
+        extended.update(get_asset_data(op["title"]))
+    mock_operations.append(extended)
 
 
 def generate_sparkline(change_percent: float, points: int = 8) -> List[dict]:
@@ -419,6 +460,7 @@ async def trade_asset(args: TradeAssetArgs):
             "totalChangeAbsolute": round(new_val - (new_amount * new_avg), 2),
             "totalChangePercent": round(((asset["currentPrice"] - new_avg) / new_avg) * 100, 2)
         }
+        total_amount = total_deduction
     else:
         cur_pos = asset["myPosition"]
         if not cur_pos or cur_pos["amount"] < args.quantity:
@@ -440,6 +482,20 @@ async def trade_asset(args: TradeAssetArgs):
             }
         else:
             asset["myPosition"] = None
+        total_amount = total_income
+
+    new_op = {
+        "id": f"tx_{int(datetime.utcnow().timestamp() * 1000)}",
+        "accountId": investment_acc.id,
+        "type": args.type,
+        "title": asset["name"],
+        "quantity": args.quantity,
+        "price": asset["currentPrice"],
+        "totalAmount": round(total_amount, 2),
+        "date": datetime.utcnow().isoformat() + "Z"
+    }
+    new_op.update(get_asset_data(asset["name"]))
+    mock_operations.insert(0, new_op)
 
     return asset
 
@@ -645,3 +701,114 @@ async def update_notification(id: str, args: UpdateNotificationArgs):
             n["isRead"] = args.isRead
             return {"status": "ok"}
     raise HTTPException(status_code=404, detail="Уведомление не найдено")
+
+
+def parse_date(date_str: str) -> datetime:
+    try:
+        return datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+    except ValueError:
+        return datetime.strptime(date_str, "%Y-%m-%d")
+
+
+@app.get("/api/operations", response_model=OperationsResponse)
+async def get_operations(
+        search: str = "",
+        types: Optional[List[OperationType]] = Query(None),
+        instruments: Optional[List[AssetCategory]] = Query(None),
+        dateFrom: Optional[str] = None,
+        dateTo: Optional[str] = None,
+        amountFrom: Optional[float] = None,
+        amountTo: Optional[float] = None,
+        periodType: Optional[str] = None,
+        page: int = 1,
+        limit: int = 10
+):
+    result = mock_operations
+
+    if search.strip():
+        query = search.lower().strip()
+        result = [op for op in result if query in op["title"].lower()]
+
+    if types is not None:
+        if len(types) == 0:
+            return OperationsResponse(data=[], totalCount=0)
+        result = [op for op in result if op["type"] in types]
+
+    if instruments is not None:
+        if len(instruments) > 0 and len(instruments) < 4:
+            result = [op for op in result if op.get("categoryAsset") and op["categoryAsset"] in instruments]
+        elif len(instruments) == 0:
+            result = [op for op in result if not op.get("categoryAsset")]
+
+    now = datetime.utcnow()
+    today_start = datetime(now.year, now.month, now.day)
+
+    if periodType and periodType != "custom":
+        if periodType == "today":
+            result = [op for op in result if parse_date(op["date"]) >= today_start]
+        elif periodType == "yesterday":
+            yesterday_start = today_start - timedelta(days=1)
+            result = [op for op in result if yesterday_start <= parse_date(op["date"]) < today_start]
+        elif periodType == "week":
+            week_start = today_start - timedelta(days=7)
+            result = [op for op in result if parse_date(op["date"]) >= week_start]
+        elif periodType == "month":
+            month_start = today_start - timedelta(days=30)
+            result = [op for op in result if parse_date(op["date"]) >= month_start]
+        elif periodType == "quarter":
+            quarter_start = today_start - timedelta(days=90)
+            result = [op for op in result if parse_date(op["date"]) >= quarter_start]
+        elif periodType == "year":
+            year_start = today_start - timedelta(days=365)
+            result = [op for op in result if parse_date(op["date"]) >= year_start]
+
+    if periodType == "custom" or not periodType:
+        if dateFrom:
+            from_time = parse_date(dateFrom)
+            result = [op for op in result if parse_date(op["date"]) >= from_time]
+        if dateTo:
+            to_time = parse_date(dateTo)
+            result = [op for op in result if parse_date(op["date"]) <= to_time]
+
+    if amountFrom is not None:
+        result = [op for op in result if op["totalAmount"] >= amountFrom]
+    if amountTo is not None:
+        result = [op for op in result if op["totalAmount"] <= amountTo]
+
+    total_count = len(result)
+    start = (page - 1) * limit
+    end = start + limit
+    paginated = result[start:end]
+
+    return OperationsResponse(
+        data=[Operation(**op) for op in paginated],
+        totalCount=total_count
+    )
+
+
+@app.get("/api/operations/stats", response_model=OperationStatsType)
+async def get_operation_stats():
+    buy_count = 0
+    buy_sum = 0.0
+    sell_count = 0
+    sell_sum = 0.0
+    fee_sum = 0.0
+
+    for op in mock_operations:
+        if op["type"] == "buy":
+            buy_count += 1
+            buy_sum += op["totalAmount"]
+            fee_sum += op["totalAmount"] * 0.001
+        elif op["type"] == "sell":
+            sell_count += 1
+            sell_sum += op["totalAmount"]
+            fee_sum += op["totalAmount"] * 0.001
+
+    return OperationStatsType(
+        totalCount=len(mock_operations),
+        buyCount=buy_count,
+        buySum=round(buy_sum, 2),
+        sellCount=sell_count,
+        sellSum=round(sell_sum, 2),
+        feeSum=round(fee_sum, 2)
+    )
