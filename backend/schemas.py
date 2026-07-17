@@ -4,6 +4,8 @@ from typing import Literal, List, Optional
 AssetCategory = Literal["shares", "etf", "bonds", "currency"]
 ChartPeriod = Literal["1Д", "1Н", "1М", "1Г"]
 CalendarEventType = Literal["dividend", "coupon", "report", "meeting", "ipo"]
+NotificationCategory = Literal["all", "finance", "portfolio", "market", "system"]
+NotificationStatus = Literal["all", "unread", "read"]
 
 class FinancialAccount(BaseModel):
     id: str
@@ -142,3 +144,28 @@ class MarketIndicatorItem(BaseModel):
     currentPrice: float
     changePercent: float
     sparklineData: List[HistoricalPricePoint]
+
+class Notification(BaseModel):
+    id: str
+    assetId: Optional[str] = None
+    iconUrl: Optional[str] = None
+    invertOnDark: Optional[bool] = None
+    categoryAsset: Optional[AssetCategory] = None
+    title: str
+    description: str
+    category: NotificationCategory
+    isRead: bool
+    createdAt: str
+
+class NotificationStats(BaseModel):
+    totalUnread: int
+
+class AddNotificationArgs(BaseModel):
+    id: Optional[str] = None
+    title: str
+    description: str
+    category: NotificationCategory
+    assetId: Optional[str] = None
+
+class UpdateNotificationArgs(BaseModel):
+    isRead: bool

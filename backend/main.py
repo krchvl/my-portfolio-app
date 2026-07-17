@@ -1,5 +1,6 @@
 import math
 import random
+from datetime import datetime
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
@@ -9,7 +10,8 @@ from schemas import (
     TradeAssetArgs, PortfolioAssetsResponse, MarketAssetsResponse,
     CalendarEvent, CalendarEventsResponse, CalendarEventType,
     MarketNewsItem, MarketReportItem, MarketSentiment, MarketLeaderItem,
-    MarketIndicatorItem
+    MarketIndicatorItem, Notification, NotificationStats, NotificationCategory,
+    NotificationStatus, AddNotificationArgs, UpdateNotificationArgs
 )
 
 app = FastAPI(
@@ -67,14 +69,16 @@ mock_asset_details = {
         "description": "Сбербанк — крупнейший банк России.",
         "currentPrice": 327.45, "changeAbsolute": 36.15, "changePercent": 12.45, "isFavorite": False,
         "metrics": {"marketCap": "7,21 трлн ₽", "pe": 5.21, "dividendYield": 10.2, "eps": 62.75},
-        "myPosition": {"amount": 10.0, "avgPrice": 300.5, "totalValue": 3274.5, "totalChangeAbsolute": 269.5, "totalChangePercent": 8.96}
+        "myPosition": {"amount": 10.0, "avgPrice": 300.5, "totalValue": 3274.5, "totalChangeAbsolute": 269.5,
+                       "totalChangePercent": 8.96}
     },
     "7": {
         "id": "7", "category": "bonds", "name": "ОФЗ 26241", "ticker": "SU26241RMFS8", "iconUrl": "/logos/minfin.svg",
         "description": "Облигации Федерального Займа.",
         "currentPrice": 1024.35, "changeAbsolute": -25.6, "changePercent": -2.44, "isFavorite": False,
         "metrics": {"marketCap": "750 млрд ₽", "pe": 0.0, "dividendYield": 9.5, "eps": 0.0},
-        "myPosition": {"amount": 15.0, "avgPrice": 1050.0, "totalValue": 15365.25, "totalChangeAbsolute": -384.75, "totalChangePercent": -2.44}
+        "myPosition": {"amount": 15.0, "avgPrice": 1050.0, "totalValue": 15365.25, "totalChangeAbsolute": -384.75,
+                       "totalChangePercent": -2.44}
     },
     "8": {
         "id": "8", "category": "bonds", "name": "Золото", "ticker": "GLDRUB_TOM", "iconUrl": None,
@@ -97,6 +101,14 @@ mock_asset_details = {
         "metrics": {"marketCap": "5.6 трлн ₽", "pe": 6.2, "dividendYield": 11.2, "eps": 1225.0},
         "myPosition": None
     },
+    "11": {
+        "id": "11", "category": "etf", "name": "SPDR S&P 500 ETF", "ticker": "SPY", "iconUrl": None,
+        "description": "SPDR S&P 500 ETF Trust — биржевой фонд.",
+        "currentPrice": 50123.5, "changeAbsolute": 1120.0, "changePercent": 2.29, "isFavorite": False,
+        "metrics": {"marketCap": "502 млрд $", "pe": 24.1, "dividendYield": 1.32, "eps": 0.0},
+        "myPosition": {"amount": 3.0, "avgPrice": 49000.0, "totalValue": 150370.5, "totalChangeAbsolute": 3370.5,
+                       "totalChangePercent": 2.29}
+    },
     "12": {
         "id": "12", "category": "shares", "name": "Amazon", "ticker": "AMZN", "iconUrl": "/logos/amazon.png",
         "description": "Amazon — e-commerce гигант.",
@@ -109,6 +121,13 @@ mock_asset_details = {
         "description": "Яндекс — ведущая российская IT-компания.",
         "currentPrice": 4120.5, "changeAbsolute": 145.2, "changePercent": 3.65, "isFavorite": False,
         "metrics": {"marketCap": "1.48 трлн ₽", "pe": 18.3, "dividendYield": 1.9, "eps": 225.1},
+        "myPosition": None
+    },
+    "15": {
+        "id": "15", "category": "shares", "name": "Microsoft", "ticker": "MSFT", "iconUrl": "/logos/microsoft.png",
+        "description": "Microsoft — глобальная IT-корпорация.",
+        "currentPrice": 505.2, "changeAbsolute": 6.8, "changePercent": 1.36, "isFavorite": True,
+        "metrics": {"marketCap": "3.75 трлн $", "pe": 32.1, "dividendYield": 0.7, "eps": 15.8},
         "myPosition": None
     }
 }
@@ -127,25 +146,72 @@ mock_calendar_events = [
 market_sentiment_mock = MarketSentiment(value=67, yesterdayValue=61)
 
 market_news_raw = [
-    {"id": "mn-1", "assetId": "9", "title": "Apple отчиталась о рекордной выручке за второй квартал благодаря росту сервисов", "source": "Эксперт", "sourceUrl": "https://expert.ru/news/apple-otchitalas-o-rekordnoy-vyruchke-za-kvartal", "publishedAt": "2026-07-15T07:00:00Z", "imageUrl": "/news/apple.jpg"},
-    {"id": "mn-2", "assetId": "1", "title": "Капитализация NVIDIA превысила исторический максимум на фоне спроса на новые ИИ-чипы", "source": "РБК Инвестиции", "sourceUrl": "https://www.rbc.ru/quote/news/article/686e72379a7947ccc74b056c", "publishedAt": "2026-07-15T04:00:00Z", "imageUrl": "/news/nvidia.jpg"},
-    {"id": "mn-3", "assetId": "14", "title": "«Яндекс» планирует запуск виртуального оператора...", "source": "Коммерсантъ", "sourceUrl": "https://www.kommersant.ru/doc/8604898", "publishedAt": "2026-07-15T02:00:00Z", "imageUrl": "/news/yandex.jpg"}
+    {"id": "mn-1", "assetId": "9",
+     "title": "Apple отчиталась о рекордной выручке за второй квартал благодаря росту сервисов", "source": "Эксперт",
+     "sourceUrl": "https://expert.ru/news/apple-otchitalas-o-rekordnoy-vyruchke-za-kvartal",
+     "publishedAt": "2026-07-15T07:00:00Z", "imageUrl": "/news/apple.jpg"},
+    {"id": "mn-2", "assetId": "1",
+     "title": "Капитализация NVIDIA превысила исторический максимум на фоне спроса на новые ИИ-чипы",
+     "source": "РБК Инвестиции", "sourceUrl": "https://www.rbc.ru/quote/news/article/686e72379a7947ccc74b056c",
+     "publishedAt": "2026-07-15T04:00:00Z", "imageUrl": "/news/nvidia.jpg"},
+    {"id": "mn-3", "assetId": "14", "title": "«Яндекс» планирует запуск виртуального оператора...",
+     "source": "Коммерсантъ", "sourceUrl": "https://www.kommersant.ru/doc/8604898",
+     "publishedAt": "2026-07-15T02:00:00Z", "imageUrl": "/news/yandex.jpg"}
 ]
 
 market_reports_raw = [
-    {"id": "mr-1", "assetId": "1", "date": "2026-05-20T10:00:00Z", "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2027"},
-    {"id": "mr-2", "assetId": "2", "date": "2026-06-25T08:30:00Z", "url": "https://www.vtb.ru/about/press/news/?id=212121"},
-    {"id": "mr-3", "assetId": "14", "date": "2026-04-28T12:00:00Z", "url": "https://yastatic.net/s3/ir-docs/docs/2026/847f189a3b090d07d2c9125d942f2de2/1Q25_Press_Release_ENG_short_942f.pdf"},
-    {"id": "mr-4", "assetId": "9", "date": "2026-06-04T15:00:00Z", "url": "https://www.apple.com/newsroom/2026/06/app-store-ecosystem-reaches-1-point-4-trillion-usd-as-developers-thrive-globally/"},
-    {"id": "mr-5", "assetId": "12", "date": "2026-04-29T13:45:00Z", "url": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/default.aspx"}
+    {"id": "mr-1", "assetId": "1", "date": "2026-05-20T10:00:00Z",
+     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2027"},
+    {"id": "mr-2", "assetId": "2", "date": "2026-06-25T08:30:00Z",
+     "url": "https://www.vtb.ru/about/press/news/?id=212121"},
+    {"id": "mr-3", "assetId": "14", "date": "2026-04-28T12:00:00Z",
+     "url": "https://yastatic.net/s3/ir-docs/docs/2026/847f189a3b090d07d2c9125d942f2de2/1Q25_Press_Release_ENG_short_942f.pdf"},
+    {"id": "mr-4", "assetId": "9", "date": "2026-06-04T15:00:00Z",
+     "url": "https://www.apple.com/newsroom/2026/06/app-store-ecosystem-reaches-1-point-4-trillion-usd-as-developers-thrive-globally/"},
+    {"id": "mr-5", "assetId": "12", "date": "2026-04-29T13:45:00Z",
+     "url": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/default.aspx"}
 ]
 
 raw_market_indicators_raw = [
-    {"id": "ind-1", "name": "МосБиржа", "currentPrice": 3214.56, "changePercent": 1.24, "sparklineData": [{"timestamp": "1", "value": 3175.19}, {"timestamp": "2", "value": 3120.0}, {"timestamp": "3", "value": 3150.0}, {"timestamp": "4", "value": 3080.0}, {"timestamp": "5", "value": 3260.0}, {"timestamp": "6", "value": 3214.56}]},
-    {"id": "ind-2", "name": "S&P 500", "currentPrice": 5308.15, "changePercent": 0.89, "sparklineData": [{"timestamp": "1", "value": 5261.32}, {"timestamp": "2", "value": 5100.0}, {"timestamp": "3", "value": 5240.0}, {"timestamp": "4", "value": 5210.0}, {"timestamp": "5", "value": 5290.0}, {"timestamp": "6", "value": 5308.15}]},
-    {"id": "ind-3", "name": "NASDAQ 100", "currentPrice": 18743.12, "changePercent": 1.15, "sparklineData": [{"timestamp": "1", "value": 18530.02}, {"timestamp": "2", "value": 18200.0}, {"timestamp": "3", "value": 18900.0}, {"timestamp": "4", "value": 18300.0}, {"timestamp": "5", "value": 18850.0}, {"timestamp": "6", "value": 18743.12}]},
-    {"id": "ind-4", "name": "Нефть Brent", "currentPrice": 82.45, "changePercent": -0.35, "sparklineData": [{"timestamp": "1", "value": 82.74}, {"timestamp": "2", "value": 86.5}, {"timestamp": "3", "value": 85.0}, {"timestamp": "4", "value": 84.2}, {"timestamp": "5", "value": 81.0}, {"timestamp": "6", "value": 82.45}]},
-    {"id": "8", "name": "Золото", "currentPrice": -1.0, "changePercent": -1.0, "sparklineData": [{"timestamp": "1", "value": 2404.41}, {"timestamp": "2", "value": 2320.0}, {"timestamp": "3", "value": 2310.0}, {"timestamp": "4", "value": 2350.0}, {"timestamp": "5", "value": 2365.0}, {"timestamp": "6", "value": 2385.4}]}
+    {"id": "ind-1", "name": "МосБиржа", "currentPrice": 3214.56, "changePercent": 1.24,
+     "sparklineData": [{"timestamp": "1", "value": 3175.19}, {"timestamp": "2", "value": 3120.0},
+                       {"timestamp": "3", "value": 3150.0}, {"timestamp": "4", "value": 3080.0},
+                       {"timestamp": "5", "value": 3260.0}, {"timestamp": "6", "value": 3214.56}]},
+    {"id": "ind-2", "name": "S&P 500", "currentPrice": 5308.15, "changePercent": 0.89,
+     "sparklineData": [{"timestamp": "1", "value": 5261.32}, {"timestamp": "2", "value": 5100.0},
+                       {"timestamp": "3", "value": 5240.0}, {"timestamp": "4", "value": 5210.0},
+                       {"timestamp": "5", "value": 5290.0}, {"timestamp": "6", "value": 5308.15}]},
+    {"id": "ind-3", "name": "NASDAQ 100", "currentPrice": 18743.12, "changePercent": 1.15,
+     "sparklineData": [{"timestamp": "1", "value": 18530.02}, {"timestamp": "2", "value": 18200.0},
+                       {"timestamp": "3", "value": 18900.0}, {"timestamp": "4", "value": 18300.0},
+                       {"timestamp": "5", "value": 18850.0}, {"timestamp": "6", "value": 18743.12}]},
+    {"id": "ind-4", "name": "Нефть Brent", "currentPrice": 82.45, "changePercent": -0.35,
+     "sparklineData": [{"timestamp": "1", "value": 82.74}, {"timestamp": "2", "value": 86.5},
+                       {"timestamp": "3", "value": 85.0}, {"timestamp": "4", "value": 84.2},
+                       {"timestamp": "5", "value": 81.0}, {"timestamp": "6", "value": 82.45}]},
+    {"id": "8", "name": "Золото", "currentPrice": -1.0, "changePercent": -1.0,
+     "sparklineData": [{"timestamp": "1", "value": 2404.41}, {"timestamp": "2", "value": 2320.0},
+                       {"timestamp": "3", "value": 2310.0}, {"timestamp": "4", "value": 2350.0},
+                       {"timestamp": "5", "value": 2365.0}, {"timestamp": "6", "value": 2385.4}]}
+]
+
+mock_notifications = [
+    {"id": "nt-1", "title": "Сбербанк вырос на 3.24%", "description": "Цена достигла 327,45 ₽ (+10,25 ₽)",
+     "category": "finance", "isRead": False, "createdAt": "2026-07-07T11:40:00.000Z", "assetId": "4"},
+    {"id": "nt-2", "title": "Дивиденды зачислены", "description": "Газпром выплатил вам 1 250 ₽",
+     "category": "portfolio", "isRead": False, "createdAt": "2026-07-07T10:55:00.000Z", "assetId": "3"},
+    {"id": "nt-3", "title": "Куплен ETF SPY", "description": "3 шт. по цене 45 875 ₽", "category": "portfolio",
+     "isRead": False, "createdAt": "2026-07-07T10:32:00.000Z", "assetId": "11"},
+    {"id": "nt-4", "title": "Цена Apple достигла вашей цели", "description": "Текущая цена 18 450 ₽",
+     "category": "market", "isRead": True, "createdAt": "2026-07-06T18:45:00.000Z", "assetId": "9"},
+    {"id": "nt-5", "title": "Отчёт Microsoft", "description": "Сегодня после закрытия рынка", "category": "market",
+     "isRead": True, "createdAt": "2026-07-06T10:00:00.000Z", "assetId": "15"},
+    {"id": "nt-6", "title": "Купон по ОФЗ 26241", "description": "Начисление 950 ₽ через 7 дней", "category": "finance",
+     "isRead": True, "createdAt": "2026-06-06T09:15:00.000Z", "assetId": "7"},
+    {"id": "nt-7", "title": "Заседание ЦБ РФ", "description": "15 июня в 15:00 мск", "category": "system",
+     "isRead": True, "createdAt": "2026-06-05T16:20:00.000Z", "assetId": None},
+    {"id": "nt-8", "title": "Новый инструмент доступен", "description": "IPO: TechNova — начало торгов 30 июня",
+     "category": "system", "isRead": True, "createdAt": "2026-06-05T11:05:00.000Z", "assetId": None}
 ]
 
 
@@ -467,6 +533,115 @@ async def get_market_indicators():
             name=indicator["name"],
             currentPrice=asset["currentPrice"] if asset else indicator["currentPrice"],
             changePercent=asset["changePercent"] if asset else indicator["changePercent"],
-            sparklineData=[HistoricalPricePoint(timestamp=p["timestamp"], value=p["value"]) for p in indicator["sparklineData"]]
+            sparklineData=[HistoricalPricePoint(timestamp=p["timestamp"], value=p["value"]) for p in
+                           indicator["sparklineData"]]
         ))
     return indicators
+
+
+@app.get("/api/notifications", response_model=List[Notification])
+async def get_notifications(
+        category: NotificationCategory = "all",
+        status: NotificationStatus = "all"
+):
+    result = mock_notifications
+
+    if category != "all":
+        result = [n for n in result if n["category"] == category]
+
+    if status == "unread":
+        result = [n for n in result if not n["isRead"]]
+    elif status == "read":
+        result = [n for n in result if n["isRead"]]
+
+    result = sorted(result, key=lambda n: n["createdAt"], reverse=True)
+    result = sorted(result, key=lambda n: n["isRead"])
+
+    extended = []
+    for n in result:
+        asset = mock_asset_details.get(n["assetId"]) if n["assetId"] else None
+        extended.append(Notification(
+            id=n["id"],
+            assetId=n["assetId"],
+            title=n["title"],
+            description=n["description"],
+            category=n["category"],
+            isRead=n["isRead"],
+            createdAt=n["createdAt"],
+            iconUrl=asset["iconUrl"] if asset else None,
+            invertOnDark=asset.get("invertOnDark", False) if asset else None,
+            categoryAsset=asset["category"] if asset else None
+        ))
+    return extended
+
+
+@app.get("/api/notifications/stats", response_model=NotificationStats)
+async def get_notification_stats():
+    total_unread = sum(1 for n in mock_notifications if not n["isRead"])
+    return NotificationStats(totalUnread=total_unread)
+
+
+@app.post("/api/notifications/{id}/read", response_model=Notification)
+async def mark_as_read(id: str):
+    for n in mock_notifications:
+        if n["id"] == id:
+            n["isRead"] = True
+            asset = mock_asset_details.get(n["assetId"]) if n["assetId"] else None
+            return Notification(
+                id=n["id"],
+                assetId=n["assetId"],
+                title=n["title"],
+                description=n["description"],
+                category=n["category"],
+                isRead=n["isRead"],
+                createdAt=n["createdAt"],
+                iconUrl=asset["iconUrl"] if asset else None,
+                invertOnDark=asset.get("invertOnDark", False) if asset else None,
+                categoryAsset=asset["category"] if asset else None
+            )
+    raise HTTPException(status_code=404, detail="Уведомление не найдено")
+
+
+@app.post("/api/notifications/read-all")
+async def mark_all_as_read():
+    for n in mock_notifications:
+        n["isRead"] = True
+    return {"status": "ok"}
+
+
+@app.post("/api/notifications", response_model=Notification)
+async def add_notification(args: AddNotificationArgs):
+    new_id = args.id if args.id else f"nt-{int(datetime.utcnow().timestamp() * 1000)}"
+    new_n = {
+        "id": new_id,
+        "title": args.title,
+        "description": args.description,
+        "category": args.category,
+        "isRead": False,
+        "createdAt": datetime.utcnow().isoformat() + "Z",
+        "assetId": args.assetId
+    }
+    mock_notifications.insert(0, new_n)
+
+    asset = mock_asset_details.get(args.assetId) if args.assetId else None
+    return Notification(
+        id=new_n["id"],
+        assetId=new_n["assetId"],
+        title=new_n["title"],
+        description=new_n["description"],
+        category=new_n["category"],
+        isRead=new_n["isRead"],
+        createdAt=new_n["createdAt"],
+        iconUrl=asset["iconUrl"] if asset else None,
+        invertOnDark=asset.get("invertOnDark", False) if asset else None,
+        categoryAsset=asset["category"] if asset else None
+    )
+
+
+@app.patch("/api/notifications/{id}")
+async def update_notification(id: str, args: UpdateNotificationArgs):
+    for n in mock_notifications:
+        if n["id"] == id:
+            n["isRead"] = args.isRead
+            return {"status": "ok"}
+    raise HTTPException(status_code=404, detail="Уведомление не найдено")
