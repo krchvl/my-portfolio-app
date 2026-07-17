@@ -1,13 +1,15 @@
 import { Card } from '@/shared/ui/layout';
 import { Skeleton, ErrorState } from '@/shared/ui/feedback';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import cn from '@/shared/lib/clsx';
 import { useGetDailyChangesQuery } from '@/entities/account';
 import isCustomError from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 export default function DailyChanges() {
   const { t } = useLang();
+  const { format } = useCurrency();
   const { data, isLoading, error, refetch } = useGetDailyChangesQuery();
 
   const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
@@ -53,15 +55,15 @@ export default function DailyChanges() {
             <span
               className={cn(
                 'font-sans font-semibold',
-                isProfitPositive ? 'text-success' : 'text-error',
+                isProfitPositive ? 'text-success' : 'text-danger',
               )}
             >
-              +{formatCurrency(data.profitCurrency)}
+              {format(data.profitCurrency, { showSign: true })}
             </span>
             <span
               className={cn(
                 'text-body text-xs font-medium',
-                isProfitPositive ? 'text-success' : 'text-error',
+                isProfitPositive ? 'text-success' : 'text-danger',
               )}
             >
               {formatPercent(data.profitPercent, true)}
@@ -74,7 +76,7 @@ export default function DailyChanges() {
             {t.dashboard.dailyChange.dailyIncome}
           </span>
           <span className="text-success text-body font-sans font-semibold">
-            +{formatCurrency(data.income)}
+            {format(data.income, { showSign: true })}
           </span>
         </div>
 
@@ -82,9 +84,7 @@ export default function DailyChanges() {
           <span className="text-foreground text-body font-medium">
             {t.dashboard.dailyChange.dailyLoss}
           </span>
-          <span className="text-danger text-body font-sans font-semibold">
-            {formatCurrency(data.loss)}
-          </span>
+          <span className="text-danger text-body font-sans font-semibold">{format(data.loss)}</span>
         </div>
 
         <div className="flex items-center justify-between py-1">
@@ -92,7 +92,7 @@ export default function DailyChanges() {
             {t.dashboard.dailyChange.dividends}
           </span>
           <span className="text-success text-body font-sans font-semibold">
-            +{formatCurrency(data.dividends)}
+            {format(data.dividends, { showSign: true })}
           </span>
         </div>
       </div>

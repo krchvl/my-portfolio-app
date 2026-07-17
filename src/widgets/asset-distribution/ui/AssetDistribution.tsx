@@ -1,12 +1,13 @@
 import { PieChart, Pie, ResponsiveContainer } from 'recharts';
 import cn from '@/shared/lib/clsx';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import { Card } from '@/shared/ui/layout';
 import { useGetAssetDistributionQuery } from '@/entities/asset';
 import type { AssetCategory, AssetGroup } from '@/entities/asset';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import isCustomError from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 const CATEGORY_CSS_VARS: Record<AssetCategory, string> = {
   shares: 'var(--warning)',
@@ -24,6 +25,7 @@ const CATEGORY_BG_CLASSES: Record<AssetCategory, string> = {
 
 export default function AssetDistribution() {
   const { t } = useLang();
+  const { format } = useCurrency();
   const { data: distribution = [], isLoading, error, refetch } = useGetAssetDistributionQuery();
 
   const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
@@ -87,7 +89,7 @@ export default function AssetDistribution() {
                 data={chartData}
                 cx="50%"
                 cy="50%"
-                innerRadius="75%"
+                innerRadius="83%"
                 outerRadius="95%"
                 dataKey="value"
                 stroke="var(--bg-surface)"
@@ -101,7 +103,7 @@ export default function AssetDistribution() {
 
           <div className="absolute flex flex-col items-center justify-center p-4 text-center">
             <span className="text-foreground text-h3 md:text-h2 font-sans text-xl font-bold tracking-tight break-all">
-              {formatCurrency(totalValue)}
+              {format(totalValue)}
             </span>
             <span className="text-caption text-xs tracking-wider lowercase">
               {t.dashboard.total}
@@ -131,7 +133,7 @@ export default function AssetDistribution() {
               </span>
 
               <span className="text-foreground text-body col-start-3 row-span-2 row-start-1 self-center text-right font-sans font-semibold">
-                {formatCurrency(value)}
+                {format(value)}
               </span>
             </div>
           ))}
