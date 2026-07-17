@@ -195,3 +195,33 @@ class OperationStatsType(BaseModel):
 class OperationsResponse(BaseModel):
     data: List[Operation]
     totalCount: int
+
+class ActiveSession(BaseModel):
+    id: str
+    device: str
+    browser: str
+    os: str
+    ip: str
+    location: str
+    lastActive: Optional[str] = None
+    isCurrent: bool
+
+class NotificationSettings(BaseModel):
+    pushEnabled: bool
+    emailEnabled: bool
+    dividendAlerts: bool
+    priceAlerts: bool
+
+class User(BaseModel):
+    id: str
+    name: str
+    email: str
+    avatarUrl: Optional[str] = None
+    notificationSettings: NotificationSettings
+    activeSessions: List[ActiveSession]
+
+class UpdateNotificationSettingsArgs(BaseModel):
+    pushEnabled: Optional[bool] = None
+    emailEnabled: Optional[bool] = None
+    dividendAlerts: Optional[bool] = None
+    priceAlerts: Optional[bool] = None

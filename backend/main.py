@@ -1,7 +1,7 @@
 import math
 import random
 from datetime import datetime, timedelta
-from fastapi import FastAPI, Query, HTTPException
+from fastapi import FastAPI, Query, HTTPException, Form, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from schemas import (
@@ -12,7 +12,8 @@ from schemas import (
     MarketNewsItem, MarketReportItem, MarketSentiment, MarketLeaderItem,
     MarketIndicatorItem, Notification, NotificationStats, NotificationCategory,
     NotificationStatus, AddNotificationArgs, UpdateNotificationArgs,
-    Operation, OperationStatsType, OperationsResponse, OperationType, AssetCategory
+    Operation, OperationStatsType, OperationsResponse, OperationType, AssetCategory,
+    User, NotificationSettings, ActiveSession, UpdateNotificationSettingsArgs
 )
 
 app = FastAPI(
@@ -254,6 +255,50 @@ for op in base_operations:
     if op["type"] in ["buy", "sell", "dividend"]:
         extended.update(get_asset_data(op["title"]))
     mock_operations.append(extended)
+
+mock_user_data = {
+    "id": "user-0",
+    "name": "Иван Иванов",
+    "email": "ivan@example.com",
+    "avatarUrl": "/logos/avatar.png",
+    "notificationSettings": {
+        "pushEnabled": True,
+        "emailEnabled": True,
+        "dividendAlerts": True,
+        "priceAlerts": False,
+    },
+    "activeSessions": [
+        {
+            "id": "session-1",
+            "device": "MacBook M2",
+            "browser": "Orion",
+            "os": "macOS",
+            "ip": "192.168.1.1",
+            "location": "Москва, Россия",
+            "isCurrent": True,
+        },
+        {
+            "id": "session-2",
+            "device": "iPhone 15",
+            "browser": "Safari",
+            "os": "iOS",
+            "ip": "192.168.1.2",
+            "location": "Санкт-Петербург, Россия",
+            "lastActive": "2026-07-15T07:00:00Z",
+            "isCurrent": False,
+        },
+        {
+            "id": "session-3",
+            "device": "PC Desktop",
+            "browser": "Chrome",
+            "os": "Windows",
+            "ip": "192.168.1.3",
+            "location": "Нижний Новгород, Россия",
+            "lastActive": "2026-07-14T09:00:00Z",
+            "isCurrent": False,
+        }
+    ]
+}
 
 
 def generate_sparkline(change_percent: float, points: int = 8) -> List[dict]:
@@ -812,3 +857,53 @@ async def get_operation_stats():
         sellSum=round(sell_sum, 2),
         feeSum=round(fee_sum, 2)
     )
+
+
+@app.get("/api/user/profile", response_model=User)
+async def get_user_profile():
+    return mock_user_data
+
+
+@app.post("/api/user/profile", response_model=User)
+async def update_profile(
+        name: Optional[str] = Form(None),
+        email: Optional[str] = Form(None),
+        avatar: Optional[UploadFile] = File(None)
+):
+    if name:
+        mock_user_data["name"] = name
+    if email:
+        mock_user_data["email"] = email
+    if avatar and avatar.filename:
+        mock_user_data["avatarUrl"] = f"/uploads/{avatar.filename}"
+    return mock_user_data
+
+
+@app.patch("/api/user/profile/notifications", response_model=User)
+async def update_notification_settings(args: UpdateNotificationSettingsArgs):
+    settings = mock_user_data["notificationSettings"]
+    if args.pushEnabled is not None:
+        settings["pushEnabled"] = args.pushEnabled
+    if args.emailEnabled is not None:
+        settings["emailEnabled"] = args.emailEnabled
+    if args.dividendAlerts is not None:
+        settings["dividendAlerts"] = args.dividendAlerts
+    if args.priceAlerts is not None:
+        settings["priceAlerts"] = args.priceAlerts
+    return mock_user_data
+
+
+@app.post("/api/user/sessions/{session_id}/terminate", response_model=User)
+async def terminate_session(session_id: str):
+    mock_user_data["activeSessions"] = [
+        s for s in mock_user_data["activeSessions"] if s["id"] != session_id
+    ]
+    return mock_user_data
+
+
+@app.post("/api/user/sessions/terminate-all", response_model=User)
+async def terminate_all_sessions():
+    mock_user_data["activeSessions"] = [
+        s for s in mock_user_data["activeSessions"] if s["isCurrent"]
+    ]
+    return mock_user_data
