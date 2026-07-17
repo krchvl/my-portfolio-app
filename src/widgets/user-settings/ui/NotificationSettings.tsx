@@ -7,7 +7,7 @@ import { Card } from '@/shared/ui/layout';
 import { Skeleton } from '@/shared/ui/feedback';
 import { Switch } from '@/shared/ui/controls';
 import { ErrorState } from '@/shared/ui/feedback';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
 
 export function NotificationSettings() {

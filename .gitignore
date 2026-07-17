@@ -22,3 +22,20 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python
+backend/__pycache__/
+backend/routers/__pycache__/
+backend/mock_data/__pycache__/
+backend/*.py[cod]
+backend/*$py.class
+backend/.env
+backend/.env.*
+backend/venv/
+backend/env/
+backend/ENV/
+backend/.pytest_cache/
+backend/.vscode/
+backend/.idea/
+backend/*.log
+backend/uploads/

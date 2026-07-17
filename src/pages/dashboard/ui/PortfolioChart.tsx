@@ -4,7 +4,7 @@ import { useGetAccountsQuery } from '@/entities/account';
 import { BaseLineChart } from '@/shared/ui/data-display/BaseLineChart';
 import { Skeleton } from '@/shared/ui/feedback';
 import { Card } from '@/shared/ui/layout';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
 
 export default function PortfolioChart() {

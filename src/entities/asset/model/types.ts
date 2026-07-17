@@ -23,6 +23,10 @@ export interface PortfolioAsset {
   currentPrice: number;
   totalValue: number;
   changePercent: number;
+
+  ticker?: string;
+  invertOnDark?: boolean;
+  isFavorite?: boolean;
 }
 
 export interface AssetMetrics {

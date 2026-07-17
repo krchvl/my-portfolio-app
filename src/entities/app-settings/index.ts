@@ -5,6 +5,4 @@ export {
   type AppTheme,
   setPrimaryCurrency,
   setTimeZone,
-  setDateFormat,
-  type PrimaryCurrency,
 } from './slice/appSettingsSlice';

@@ -2,17 +2,19 @@ import { Card } from '@/shared/ui/layout';
 import { Link } from 'react-router-dom';
 import { OperationTable, useGetOperationsQuery } from '@/entities/operation';
 import { defaultFilters } from '@/features/operation-filter';
-import isCustomError from '@/shared/lib/api';
+import { cleanParams, isCustomError } from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
 
 export default function LatestOperations() {
   const { t } = useLang();
 
-  const { data, isLoading, error, refetch } = useGetOperationsQuery({
-    ...defaultFilters,
-    limit: 5,
-    page: 1,
-  });
+  const { data, isLoading, error, refetch } = useGetOperationsQuery(
+    cleanParams({
+      ...defaultFilters,
+      limit: 5,
+      page: 1,
+    }),
+  );
 
   const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 

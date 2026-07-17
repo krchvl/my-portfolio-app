@@ -14,8 +14,8 @@ import {
 import { useGetUserProfileQuery } from '@/entities/user';
 import { Skeleton, ErrorState } from '@/shared/ui/feedback';
 import { Card } from '@/shared/ui/layout';
-import isCustomError from '@/shared/lib/api';
-import { userImage, logo } from '@/shared/assets/images';
+import { isCustomError } from '@/shared/lib/api';
+import { logo } from '@/shared/assets/images';
 import cn from '@/shared/lib/clsx';
 import { useLang } from '@/shared/lib/localization';
 
@@ -162,7 +162,7 @@ export default function Sidebar() {
             )}
           >
             <img
-              src={user?.avatarUrl || userImage}
+              src={user?.avatarUrl || user?.avatarUrl}
               alt={user?.name}
               className="border-border h-10 w-10 shrink-0 rounded-full border object-cover"
             />

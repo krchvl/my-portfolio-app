@@ -6,7 +6,7 @@ import { Card } from '@/shared/ui/layout';
 import { Avatar } from '@/shared/ui/data-display';
 import { Dialog, DialogContent, DialogTrigger } from '@/shared/ui/overlays';
 import { UpdateProfileForm } from '@/features/update-profile';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
 
 export function ProfileSettings() {

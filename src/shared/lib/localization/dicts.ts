@@ -399,14 +399,6 @@ export const dicts = {
             newYork: '(UTC-5) Нью-Йорк',
           },
         },
-        dateFormat: {
-          title: 'Формат даты',
-          choose: {
-            dayFirst: 'ДД.ММ.ГГГГ',
-            monthFirst: 'ММ/ДД/ГГГГ',
-            yearFirst: 'ГГГГ-ММ-ДД',
-          },
-        },
       },
       notifications: {
         title: 'Уведомления',

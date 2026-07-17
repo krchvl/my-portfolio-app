@@ -2,7 +2,7 @@ import { Card } from '@/shared/ui/layout';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { useGetMarketIndicatorsQuery } from '@/entities/market';
 import { MiniSparkLine } from '@/shared/ui/data-display';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
 
 export default function MarketIndicators() {

@@ -4,6 +4,7 @@ import type { Notification } from '../model/types';
 import { getNotificationStyles } from '../lib/getNotificationStyles';
 import { AssetAvatar } from '@/entities/asset';
 import { useNavigate } from 'react-router-dom';
+import { useLang } from '@/shared/lib/localization';
 
 interface NotificationCardProps {
   notification: Notification;
@@ -12,6 +13,7 @@ interface NotificationCardProps {
 }
 
 export const NotificationCard = ({ notification, onRead, className }: NotificationCardProps) => {
+  const { t } = useLang();
   const navigate = useNavigate();
   const {
     id,
@@ -25,7 +27,7 @@ export const NotificationCard = ({ notification, onRead, className }: Notificati
     invertOnDark,
     categoryAsset,
   } = notification;
-  const { icon: Icon } = getNotificationStyles(category);
+  const { icon: Icon } = getNotificationStyles(category, t);
 
   const formattedTime = new Date(createdAt).toLocaleTimeString([], {
     hour: '2-digit',
