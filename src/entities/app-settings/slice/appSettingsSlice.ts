@@ -63,15 +63,10 @@ export const appSettingsSlice = createSlice({
       state.timeZone = action.payload;
       localStorage.setItem('app-timezone', action.payload);
     },
-    setDateFormat: (state, action: PayloadAction<string>) => {
-      state.dateFormat = action.payload;
-      localStorage.setItem('app-dateformat', action.payload);
-    },
   },
 });
 
-export const { setTheme, setLanguage, setPrimaryCurrency, setTimeZone, setDateFormat } =
-  appSettingsSlice.actions;
+export const { setTheme, setLanguage, setPrimaryCurrency, setTimeZone } = appSettingsSlice.actions;
 
 export const appSettingsReducer = appSettingsSlice.reducer;
 
