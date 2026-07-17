@@ -7,7 +7,9 @@ from schemas import (
     FinancialAccount, DailyChanges, AssetGroup, ChartPeriod,
     HistoricalPricePoint, PortfolioAsset, AssetDetails, MarketAsset,
     TradeAssetArgs, PortfolioAssetsResponse, MarketAssetsResponse,
-    CalendarEvent, CalendarEventsResponse, CalendarEventType
+    CalendarEvent, CalendarEventsResponse, CalendarEventType,
+    MarketNewsItem, MarketReportItem, MarketSentiment, MarketLeaderItem,
+    MarketIndicatorItem
 )
 
 app = FastAPI(
@@ -59,6 +61,55 @@ mock_asset_details = {
         "currentPrice": 145.3, "changeAbsolute": 3.8, "changePercent": 2.68, "isFavorite": False,
         "metrics": {"marketCap": "3.2 трлн ₽", "pe": 3.9, "dividendYield": 11.5, "eps": 37.2},
         "myPosition": None
+    },
+    "4": {
+        "id": "4", "category": "shares", "name": "Сбербанк", "ticker": "SBER", "iconUrl": "/logos/sber.png",
+        "description": "Сбербанк — крупнейший банк России.",
+        "currentPrice": 327.45, "changeAbsolute": 36.15, "changePercent": 12.45, "isFavorite": False,
+        "metrics": {"marketCap": "7,21 трлн ₽", "pe": 5.21, "dividendYield": 10.2, "eps": 62.75},
+        "myPosition": {"amount": 10.0, "avgPrice": 300.5, "totalValue": 3274.5, "totalChangeAbsolute": 269.5, "totalChangePercent": 8.96}
+    },
+    "7": {
+        "id": "7", "category": "bonds", "name": "ОФЗ 26241", "ticker": "SU26241RMFS8", "iconUrl": "/logos/minfin.svg",
+        "description": "Облигации Федерального Займа.",
+        "currentPrice": 1024.35, "changeAbsolute": -25.6, "changePercent": -2.44, "isFavorite": False,
+        "metrics": {"marketCap": "750 млрд ₽", "pe": 0.0, "dividendYield": 9.5, "eps": 0.0},
+        "myPosition": {"amount": 15.0, "avgPrice": 1050.0, "totalValue": 15365.25, "totalChangeAbsolute": -384.75, "totalChangePercent": -2.44}
+    },
+    "8": {
+        "id": "8", "category": "bonds", "name": "Золото", "ticker": "GLDRUB_TOM", "iconUrl": None,
+        "description": "Биржевое золото на Московской бирже.",
+        "currentPrice": 6840.2, "changeAbsolute": -54.3, "changePercent": -0.79, "isFavorite": False,
+        "metrics": {"marketCap": "—", "pe": 0.0, "dividendYield": 0.0, "eps": 0.0},
+        "myPosition": None
+    },
+    "9": {
+        "id": "9", "category": "shares", "name": "Apple Inc.", "ticker": "AAPL", "iconUrl": "/logos/apple.svg",
+        "description": "Apple Inc. — американская корпорация.",
+        "currentPrice": 17884.2, "changeAbsolute": 875.5, "changePercent": 5.2, "isFavorite": True,
+        "metrics": {"marketCap": "2.95 трлн $", "pe": 28.4, "dividendYield": 0.55, "eps": 6.13},
+        "myPosition": None
+    },
+    "10": {
+        "id": "10", "category": "shares", "name": "Лукойл", "ticker": "LKOH", "iconUrl": "/logos/lukoil.svg",
+        "description": "Лукойл — нефтяная компания России.",
+        "currentPrice": 7600.0, "changeAbsolute": 120.0, "changePercent": 1.6, "isFavorite": False,
+        "metrics": {"marketCap": "5.6 трлн ₽", "pe": 6.2, "dividendYield": 11.2, "eps": 1225.0},
+        "myPosition": None
+    },
+    "12": {
+        "id": "12", "category": "shares", "name": "Amazon", "ticker": "AMZN", "iconUrl": "/logos/amazon.png",
+        "description": "Amazon — e-commerce гигант.",
+        "currentPrice": 225.3, "changeAbsolute": 3.5, "changePercent": 1.58, "isFavorite": False,
+        "metrics": {"marketCap": "2.3 трлн $", "pe": 40.2, "dividendYield": 0.0, "eps": 5.6},
+        "myPosition": None
+    },
+    "14": {
+        "id": "14", "category": "shares", "name": "Яндекс", "ticker": "YDEX", "iconUrl": "/logos/yandex.svg",
+        "description": "Яндекс — ведущая российская IT-компания.",
+        "currentPrice": 4120.5, "changeAbsolute": 145.2, "changePercent": 3.65, "isFavorite": False,
+        "metrics": {"marketCap": "1.48 трлн ₽", "pe": 18.3, "dividendYield": 1.9, "eps": 225.1},
+        "myPosition": None
     }
 }
 
@@ -71,6 +122,30 @@ mock_calendar_events = [
     CalendarEvent(id="6", assetId="10", type="dividend", date="2026-06-25", time="11:00", amount=450.0),
     CalendarEvent(id="7", assetId="10", type="meeting", date="2026-07-07", time="11:00"),
     CalendarEvent(id="8", assetId="12", type="ipo", date="2026-07-07", time="15:00")
+]
+
+market_sentiment_mock = MarketSentiment(value=67, yesterdayValue=61)
+
+market_news_raw = [
+    {"id": "mn-1", "assetId": "9", "title": "Apple отчиталась о рекордной выручке за второй квартал благодаря росту сервисов", "source": "Эксперт", "sourceUrl": "https://expert.ru/news/apple-otchitalas-o-rekordnoy-vyruchke-za-kvartal", "publishedAt": "2026-07-15T07:00:00Z", "imageUrl": "/news/apple.jpg"},
+    {"id": "mn-2", "assetId": "1", "title": "Капитализация NVIDIA превысила исторический максимум на фоне спроса на новые ИИ-чипы", "source": "РБК Инвестиции", "sourceUrl": "https://www.rbc.ru/quote/news/article/686e72379a7947ccc74b056c", "publishedAt": "2026-07-15T04:00:00Z", "imageUrl": "/news/nvidia.jpg"},
+    {"id": "mn-3", "assetId": "14", "title": "«Яндекс» планирует запуск виртуального оператора...", "source": "Коммерсантъ", "sourceUrl": "https://www.kommersant.ru/doc/8604898", "publishedAt": "2026-07-15T02:00:00Z", "imageUrl": "/news/yandex.jpg"}
+]
+
+market_reports_raw = [
+    {"id": "mr-1", "assetId": "1", "date": "2026-05-20T10:00:00Z", "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2027"},
+    {"id": "mr-2", "assetId": "2", "date": "2026-06-25T08:30:00Z", "url": "https://www.vtb.ru/about/press/news/?id=212121"},
+    {"id": "mr-3", "assetId": "14", "date": "2026-04-28T12:00:00Z", "url": "https://yastatic.net/s3/ir-docs/docs/2026/847f189a3b090d07d2c9125d942f2de2/1Q25_Press_Release_ENG_short_942f.pdf"},
+    {"id": "mr-4", "assetId": "9", "date": "2026-06-04T15:00:00Z", "url": "https://www.apple.com/newsroom/2026/06/app-store-ecosystem-reaches-1-point-4-trillion-usd-as-developers-thrive-globally/"},
+    {"id": "mr-5", "assetId": "12", "date": "2026-04-29T13:45:00Z", "url": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/default.aspx"}
+]
+
+raw_market_indicators_raw = [
+    {"id": "ind-1", "name": "МосБиржа", "currentPrice": 3214.56, "changePercent": 1.24, "sparklineData": [{"timestamp": "1", "value": 3175.19}, {"timestamp": "2", "value": 3120.0}, {"timestamp": "3", "value": 3150.0}, {"timestamp": "4", "value": 3080.0}, {"timestamp": "5", "value": 3260.0}, {"timestamp": "6", "value": 3214.56}]},
+    {"id": "ind-2", "name": "S&P 500", "currentPrice": 5308.15, "changePercent": 0.89, "sparklineData": [{"timestamp": "1", "value": 5261.32}, {"timestamp": "2", "value": 5100.0}, {"timestamp": "3", "value": 5240.0}, {"timestamp": "4", "value": 5210.0}, {"timestamp": "5", "value": 5290.0}, {"timestamp": "6", "value": 5308.15}]},
+    {"id": "ind-3", "name": "NASDAQ 100", "currentPrice": 18743.12, "changePercent": 1.15, "sparklineData": [{"timestamp": "1", "value": 18530.02}, {"timestamp": "2", "value": 18200.0}, {"timestamp": "3", "value": 18900.0}, {"timestamp": "4", "value": 18300.0}, {"timestamp": "5", "value": 18850.0}, {"timestamp": "6", "value": 18743.12}]},
+    {"id": "ind-4", "name": "Нефть Brent", "currentPrice": 82.45, "changePercent": -0.35, "sparklineData": [{"timestamp": "1", "value": 82.74}, {"timestamp": "2", "value": 86.5}, {"timestamp": "3", "value": 85.0}, {"timestamp": "4", "value": 84.2}, {"timestamp": "5", "value": 81.0}, {"timestamp": "6", "value": 82.45}]},
+    {"id": "8", "name": "Золото", "currentPrice": -1.0, "changePercent": -1.0, "sparklineData": [{"timestamp": "1", "value": 2404.41}, {"timestamp": "2", "value": 2320.0}, {"timestamp": "3", "value": 2310.0}, {"timestamp": "4", "value": 2350.0}, {"timestamp": "5", "value": 2365.0}, {"timestamp": "6", "value": 2385.4}]}
 ]
 
 
@@ -200,9 +275,9 @@ async def get_market_assets(
             category=detail["category"],
             currentPrice=detail["currentPrice"],
             changePercent=detail["changePercent"],
+            isFavorite=detail["isFavorite"],
             iconUrl=detail["iconUrl"],
             invertOnDark=detail.get("invertOnDark", False),
-            isFavorite=detail["isFavorite"],
             sparklineData=generate_sparkline(detail["changePercent"])
         ))
 
@@ -322,3 +397,76 @@ async def get_calendar_events(
         result = [e for e in result if e.type in types]
 
     return CalendarEventsResponse(data=result)
+
+
+@app.get("/api/market/news", response_model=List[MarketNewsItem])
+async def get_analytics_news():
+    news_items = []
+    for news in market_news_raw:
+        asset = mock_asset_details.get(news["assetId"])
+        news_items.append(MarketNewsItem(
+            id=news["id"],
+            assetId=news["assetId"],
+            title=news["title"],
+            source=news["source"],
+            sourceUrl=news["sourceUrl"],
+            publishedAt=news["publishedAt"],
+            imageUrl=news["imageUrl"],
+            ticker=asset["ticker"] if asset else "MARKET",
+            companyName=asset["name"] if asset else "Рыночный контекст"
+        ))
+    return news_items
+
+
+@app.get("/api/market/reports", response_model=List[MarketReportItem])
+async def get_company_reports():
+    reports = []
+    for report in market_reports_raw:
+        asset = mock_asset_details.get(report["assetId"])
+        reports.append(MarketReportItem(
+            id=report["id"],
+            assetId=report["assetId"],
+            date=report["date"],
+            url=report["url"],
+            companyName=asset["name"] if asset else "Неизвестная компания",
+            logoUrl=asset["iconUrl"] if asset else "",
+            invertOnDark=asset.get("invertOnDark", False) if asset else False
+        ))
+    return reports
+
+
+@app.get("/api/market/sentiment", response_model=MarketSentiment)
+async def get_market_sentiment():
+    return market_sentiment_mock
+
+
+@app.get("/api/market/leaders", response_model=List[MarketLeaderItem])
+async def get_market_leaders():
+    sorted_assets = sorted(mock_asset_details.values(), key=lambda a: a["changePercent"], reverse=True)
+    leaders = []
+    for asset in sorted_assets[:5]:
+        leaders.append(MarketLeaderItem(
+            id=asset["id"],
+            name=asset["name"],
+            ticker=asset["ticker"],
+            iconUrl=asset["iconUrl"] if asset["iconUrl"] else "",
+            currentPrice=asset["currentPrice"],
+            changePercent=asset["changePercent"],
+            invertOnDark=asset.get("invertOnDark", False)
+        ))
+    return leaders
+
+
+@app.get("/api/market/indicators", response_model=List[MarketIndicatorItem])
+async def get_market_indicators():
+    indicators = []
+    for indicator in raw_market_indicators_raw:
+        asset = mock_asset_details.get(indicator["id"])
+        indicators.append(MarketIndicatorItem(
+            id=indicator["id"],
+            name=indicator["name"],
+            currentPrice=asset["currentPrice"] if asset else indicator["currentPrice"],
+            changePercent=asset["changePercent"] if asset else indicator["changePercent"],
+            sparklineData=[HistoricalPricePoint(timestamp=p["timestamp"], value=p["value"]) for p in indicator["sparklineData"]]
+        ))
+    return indicators

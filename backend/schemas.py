@@ -102,3 +102,43 @@ class CalendarEvent(BaseModel):
 
 class CalendarEventsResponse(BaseModel):
     data: List[CalendarEvent]
+
+class MarketNewsItem(BaseModel):
+    id: str
+    title: str
+    source: str
+    sourceUrl: str
+    publishedAt: str
+    assetId: str
+    imageUrl: str
+    ticker: Optional[str] = None
+    companyName: Optional[str] = None
+
+class MarketReportItem(BaseModel):
+    id: str
+    assetId: str
+    date: str
+    url: str
+    companyName: Optional[str] = None
+    logoUrl: Optional[str] = None
+    invertOnDark: Optional[bool] = None
+
+class MarketSentiment(BaseModel):
+    value: int
+    yesterdayValue: int
+
+class MarketLeaderItem(BaseModel):
+    id: str
+    name: str
+    ticker: str
+    iconUrl: str
+    currentPrice: float
+    changePercent: float
+    invertOnDark: Optional[bool] = None
+
+class MarketIndicatorItem(BaseModel):
+    id: str
+    name: str
+    currentPrice: float
+    changePercent: float
+    sparklineData: List[HistoricalPricePoint]
