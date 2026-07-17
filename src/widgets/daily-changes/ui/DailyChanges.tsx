@@ -3,7 +3,7 @@ import { Skeleton, ErrorState } from '@/shared/ui/feedback';
 import { formatPercent } from '@/shared/lib/format';
 import cn from '@/shared/lib/clsx';
 import { useGetDailyChangesQuery } from '@/entities/account';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
 import { useCurrency } from '@/shared/lib/currency';
 

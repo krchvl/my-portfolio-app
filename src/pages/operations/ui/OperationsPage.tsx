@@ -9,7 +9,7 @@ import {
   type OperationFiltersFormValues,
   defaultFilters,
 } from '@/features/operation-filter';
-import isCustomError from '@/shared/lib/api';
+import { cleanParams, isCustomError } from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
 import { Button } from '@/shared/ui/controls';
 import { Card, PageSection } from '@/shared/ui/layout';
@@ -51,13 +51,17 @@ export default function OperationsPage() {
       {} as Record<keyof typeof FILTER_MAP, string | undefined>,
     );
 
-    const instruments = searchParams.get('instruments')
-      ? (searchParams.get('instruments')?.split(',') as OperationFiltersFormValues['instruments'])
-      : defaultFilters.instruments;
+    const instrumentsParam = searchParams.getAll('instruments');
+    const instruments =
+      instrumentsParam.length > 0
+        ? (instrumentsParam as OperationFiltersFormValues['instruments'])
+        : defaultFilters.instruments;
 
-    const types = searchParams.get('types')
-      ? (searchParams.get('types')?.split(',') as OperationFiltersFormValues['types'])
-      : defaultFilters.types;
+    const typesParam = searchParams.getAll('types');
+    const types =
+      typesParam.length > 0
+        ? (typesParam as OperationFiltersFormValues['types'])
+        : defaultFilters.types;
 
     return {
       ...stringFilters,
@@ -83,6 +87,9 @@ export default function OperationsPage() {
   const handleFiltersSubmit = (filters: OperationFiltersFormValues) => {
     const newParams = new URLSearchParams(searchParams);
 
+    newParams.delete('instruments');
+    newParams.delete('types');
+
     Object.entries(FILTER_MAP).forEach(([key, paramName]) => {
       const value = filters[key as keyof typeof FILTER_MAP];
       if (value) {
@@ -92,40 +99,32 @@ export default function OperationsPage() {
       }
     });
 
-    if (
-      filters.instruments &&
-      filters.instruments.length < (defaultFilters.instruments?.length ?? 0)
-    ) {
-      newParams.set('instruments', filters.instruments.join(','));
-    } else {
-      newParams.delete('instruments');
+    if (filters.instruments && filters.instruments.length > 0) {
+      filters.instruments.forEach((inst) => newParams.append('instruments', inst));
     }
 
-    if (filters.types && filters.types.length < (defaultFilters.types?.length ?? 0)) {
-      newParams.set('types', filters.types.join(','));
-    } else {
-      newParams.delete('types');
+    if (filters.types && filters.types.length > 0) {
+      filters.types.forEach((t) => newParams.append('types', t));
     }
 
     newParams.set('page', '1');
     setSearchParams(newParams);
     setIsFiltersOpen(false);
   };
-
   const handlePageChange = (page: number) => {
     const newParams = new URLSearchParams(searchParams);
     newParams.set('page', String(page));
     setSearchParams(newParams);
   };
 
-  const queryParams = {
-    ...appliedFilters,
-    search: debouncedSearch || undefined,
-    page: currentPage,
-    limit: PER_PAGE,
-  };
-
-  const { data, isLoading, error, refetch } = useGetOperationsQuery(queryParams);
+  const { data, isLoading, error, refetch } = useGetOperationsQuery(
+    cleanParams({
+      ...appliedFilters,
+      search: debouncedSearch || undefined,
+      page: currentPage,
+      limit: PER_PAGE,
+    }),
+  );
   const operations = data?.data || [];
   const totalCount = data?.totalCount || 0;
 

@@ -12,7 +12,7 @@ import {
 import { Button } from '@/shared/ui/controls';
 import { BaseLineChart } from '@/shared/ui/data-display';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 
 import { AssetInfo } from './AssetInfo';
 import { AssetPositionDetails } from '@/pages/asset-details/ui/AssetPositionDetails';

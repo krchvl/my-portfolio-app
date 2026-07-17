@@ -5,7 +5,7 @@ import { Card } from '@/shared/ui/layout';
 import { useGetAssetDistributionQuery } from '@/entities/asset';
 import type { AssetCategory, AssetGroup } from '@/entities/asset';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
 import { useCurrency } from '@/shared/lib/currency';
 

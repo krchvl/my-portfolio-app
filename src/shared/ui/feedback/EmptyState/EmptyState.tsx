@@ -14,7 +14,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
       <div
         ref={ref}
         className={cn(
-          'flex h-full w-full flex-col items-center justify-center p-6 text-center',
+          'flex h-full w-full flex-col items-center justify-center p-2 text-center',
           className,
         )}
         {...props}
@@ -26,7 +26,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
 
           <h3 className="text-h2 mb-1">{title}</h3>
 
-          {description && <p className="text-muted mb-3">{description}</p>}
+          {description && <p className="text-muted">{description}</p>}
 
           {action && <div className="flex w-full justify-center">{action}</div>}
         </div>

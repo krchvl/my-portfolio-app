@@ -3,7 +3,7 @@ interface CustomApiError {
   error: string;
 }
 
-export default function isCustomError(error: unknown): error is CustomApiError {
+export function isCustomError(error: unknown): error is CustomApiError {
   return (
     typeof error === 'object' &&
     error !== null &&

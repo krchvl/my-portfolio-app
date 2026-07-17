@@ -12,7 +12,7 @@ import {
   type AssetDetails,
 } from '@/entities/asset';
 import { useGetAccountsQuery } from '@/entities/account';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { formatPercent } from '@/shared/lib/format';
 import { useNotify } from '@/entities/notification';
 import { useLang } from '@/shared/lib/localization';
@@ -36,14 +36,12 @@ export const TradeAssetModal = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md p-6">
-        {open && (
-          <TradeAssetForm
-            key={`${asset.id}-${initialType}`}
-            asset={asset}
-            onClose={() => onOpenChange(false)}
-            initialType={initialType}
-          />
-        )}
+        <TradeAssetForm
+          key={`${asset.id}-${initialType}`}
+          asset={asset}
+          onClose={() => onOpenChange(false)}
+          initialType={initialType}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -118,8 +116,8 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
 
       notify({
         title: successTitle,
-        description: tm.notifications.successDescription.replace(
-          '{amount}',
+        description: tm.notifications.successDescription.concat(
+          ' ',
           format(totalCostWithCommission, { decimals: 2 }),
         ),
         category: 'portfolio',
@@ -165,63 +163,65 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
   );
 
   return (
-    <BaseModal
-      title={tradeType === 'buy' ? tm.titleBuy : tm.titleSell}
-      onClose={onClose}
-      footer={renderFooter()}
-    >
-      <div className="border-border -mt-2 flex w-full items-center justify-between border-b pb-4">
-        <div className="flex items-center gap-3">
-          <AssetAvatar
-            src={asset.iconUrl}
-            name={asset.name}
-            category={asset.category}
-            invertOnDark={asset.invertOnDark}
-            size="lg"
-            className="h-10 w-10 rounded-xl"
-          />
-          <div className="flex flex-col gap-0.5">
-            <div className="text-foreground w-fit leading-tight font-bold">{asset.name}</div>
-            <div className="text-caption text-foreground-muted flex items-center gap-1.5 font-medium uppercase">
-              <span>{asset.ticker}</span>
-              <span>•</span>
-              <span>NASDAQ</span>
+    <form onSubmit={handleSubmit} className="flex flex-col">
+      <BaseModal
+        title={tradeType === 'buy' ? tm.titleBuy : tm.titleSell}
+        onClose={onClose}
+        footer={renderFooter()}
+      >
+        <div className="border-border -mt-2 flex w-full items-center justify-between border-b pb-4">
+          <div className="flex items-center gap-3">
+            <AssetAvatar
+              src={asset.iconUrl}
+              name={asset.name}
+              category={asset.category}
+              invertOnDark={asset.invertOnDark}
+              size="lg"
+              className="h-10 w-10 rounded-xl"
+            />
+            <div className="flex flex-col gap-0.5">
+              <div className="text-foreground w-fit leading-tight font-bold">{asset.name}</div>
+              <div className="text-caption text-foreground-muted flex items-center gap-1.5 font-medium uppercase">
+                <span>{asset.ticker}</span>
+                <span>•</span>
+                <span>NASDAQ</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end gap-0.5">
+            <div className="text-foreground text-xl font-bold tracking-tight">
+              {format(currentPrice, { decimals: 2 })}
+            </div>
+            <div
+              className={cn(
+                'text-caption font-medium',
+                isPositive ? 'text-success' : 'text-danger',
+              )}
+            >
+              {formatPercent(asset.changePercent, true, 2)} (
+              {format(asset.changeAbsolute, { decimals: 2 })})
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-0.5">
-          <div className="text-foreground text-xl font-bold tracking-tight">
-            {format(currentPrice, { decimals: 2 })}
-          </div>
-          <div
-            className={cn('text-caption font-medium', isPositive ? 'text-success' : 'text-danger')}
-          >
-            {formatPercent(asset.changePercent, true, 2)} (
-            {format(asset.changeAbsolute, { decimals: 2 })})
-          </div>
-        </div>
-      </div>
-
-      <Tabs
-        value={tradeType}
-        onValueChange={(val) => {
-          setTradeType(val as 'buy' | 'sell');
-          setError(null);
-        }}
-        className="mt-1"
-      >
-        <TabsList label={tm.operationType} className="grid w-full grid-cols-2 p-1">
-          <TabsTrigger value="buy" className="justify-center py-2 text-sm">
-            {t.assetDetails.actions.buy}
-          </TabsTrigger>
-          <TabsTrigger value="sell" className="justify-center py-2 text-sm">
-            {t.assetDetails.actions.sell}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Tabs
+          value={tradeType}
+          onValueChange={(val) => {
+            setTradeType(val as 'buy' | 'sell');
+            setError(null);
+          }}
+          className="mt-1"
+        >
+          <TabsList label={tm.operationType} className="grid w-full grid-cols-2 p-1">
+            <TabsTrigger value="buy" className="justify-center py-2 text-sm">
+              {t.assetDetails.actions.buy}
+            </TabsTrigger>
+            <TabsTrigger value="sell" className="justify-center py-2 text-sm">
+              {t.assetDetails.actions.sell}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="quantity"
@@ -308,7 +308,7 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
             {validationError || error}
           </div>
         )}
-      </form>
-    </BaseModal>
+      </BaseModal>
+    </form>
   );
 };

@@ -22,7 +22,7 @@ import { Button, Input } from '@/shared/ui/controls';
 import { LayoutGrid, List } from 'lucide-react';
 import { MiniSparkLine } from '@/shared/ui/data-display';
 import cn from '@/shared/lib/clsx';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
 import Pagination from '@/features/pagination';
 import { useLang } from '@/shared/lib/localization';
@@ -137,7 +137,6 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
     if (assets.length === 0) {
       return (
         <EmptyState
-          className="py-12"
           icon={<TrendingUp className="size-8" />}
           title={t.markets?.emptyTitle || 'Активы не найдены'}
           description={

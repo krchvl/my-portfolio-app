@@ -1,1 +1,2 @@
-export { default } from './isCustomError';
+export { isCustomError } from './isCustomError';
+export { cleanParams } from './cleanParams';

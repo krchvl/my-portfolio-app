@@ -4,7 +4,7 @@ import { Wallet } from 'lucide-react';
 import { AccountCardsItem } from './AccountCardsItem';
 import { Button } from '@/shared/ui/controls';
 import { useGetAccountsQuery, type FinancialAccount } from '@/entities/account';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { useMemo } from 'react';
 import { useLang } from '@/shared/lib/localization';
 

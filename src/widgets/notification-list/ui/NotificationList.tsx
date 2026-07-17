@@ -13,7 +13,7 @@ import {
 } from '@/entities/notification';
 import { NotificationFilters } from '@/features/notification-filters';
 import type { NotificationCategory, NotificationStatus } from '@/entities/notification';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { useLang } from '@/shared/lib/localization';
 
 interface NotificationListProps {
@@ -88,11 +88,11 @@ export default function NotificationList({ className }: NotificationListProps) {
           ))}
         </div>
       ) : isError ? (
-        <Card size="none" className="py-12">
+        <Card size="none">
           <ErrorState onRetry={refetch} description={errorMessage} />
         </Card>
       ) : notifications.length === 0 ? (
-        <Card size="none" className="border-dashed py-12">
+        <Card size="none" className="border-dashed">
           <EmptyState
             icon={<Inbox className="text-foreground-secondary size-8" />}
             title={t.notifications.errors.title}

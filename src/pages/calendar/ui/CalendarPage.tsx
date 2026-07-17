@@ -11,7 +11,7 @@ import {
 import { useGetCalendarEventsQuery } from '@/entities/calendar-event';
 import { Card, PageSection } from '@/shared/ui/layout';
 import { ErrorState } from '@/shared/ui/feedback';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { formatDateToString } from '@/shared/lib/date';
 import { CalendarCategoriesFilter } from '@/features/calendar-categories-filter';
 import { useLang } from '@/shared/lib/localization';
@@ -144,7 +144,7 @@ export default function CalendarPage() {
   if (errorMessage) {
     return (
       <PageSection title={t.calendar.title} description={t.calendar.description}>
-        <div className="bg-surface border-border rounded-ui border py-12">
+        <div className="bg-surface border-border rounded-ui border">
           <ErrorState description={errorMessage} onRetry={refetch} />
         </div>
       </PageSection>

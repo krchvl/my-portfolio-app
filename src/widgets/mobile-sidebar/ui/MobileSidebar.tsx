@@ -12,8 +12,7 @@ import {
 import { useGetUserProfileQuery } from '@/entities/user';
 import { Skeleton, ErrorState } from '@/shared/ui/feedback';
 import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/shared/ui/overlays';
-import isCustomError from '@/shared/lib/api';
-import { userImage } from '@/shared/assets/images';
+import { isCustomError } from '@/shared/lib/api';
 import cn from '@/shared/lib/clsx';
 import { useLang } from '@/shared/lib/localization';
 
@@ -69,7 +68,7 @@ export default function MobileSidebar() {
                   )}
                 >
                   <img
-                    src={user?.avatarUrl || userImage}
+                    src={user?.avatarUrl || user?.avatarUrl}
                     alt={user?.name}
                     className="border-border h-11 w-11 shrink-0 rounded-full border object-cover"
                   />

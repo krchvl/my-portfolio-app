@@ -3,7 +3,7 @@ import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { AssetAvatar } from '@/entities/asset';
 import { Badge } from '@/shared/ui/data-display';
 import { useGetMarketLeadersQuery } from '@/entities/market';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { Link } from 'react-router-dom';
 import { formatPercent } from '@/shared/lib/format';
 import { useLang } from '@/shared/lib/localization';

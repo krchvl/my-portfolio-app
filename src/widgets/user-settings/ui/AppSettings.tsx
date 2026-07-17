@@ -3,15 +3,11 @@ import { Card } from '@/shared/ui/layout';
 import { Skeleton } from '@/shared/ui/feedback';
 import { Select } from '@/shared/ui/controls';
 import { useAppDispatch, useAppSelector } from '@/app/store';
-import {
-  setPrimaryCurrency,
-  setTimeZone,
-  setDateFormat,
-  type PrimaryCurrency,
-} from '@/entities/app-settings';
+import { setPrimaryCurrency, setTimeZone } from '@/entities/app-settings';
 import { setLanguage } from '@/entities/app-settings/slice/appSettingsSlice';
 import type { Language } from '@/shared/lib/localization';
 import { useLang } from '@/shared/lib/localization';
+import type { PrimaryCurrency } from '@/shared/lib/currency';
 
 export function AppSettings() {
   const { isLoading } = useGetUserProfileQuery();
@@ -87,26 +83,6 @@ export function AppSettings() {
               {t.settings.preferences.timezone.choose.newYork}
             </option>
           </Select>
-        </div>
-
-        <div className="grid-layout-2">
-          <div className="flex flex-col gap-1.5">
-            <label>{t.settings.preferences.dateFormat.title}</label>
-            <Select
-              value={settings.dateFormat}
-              onChange={(e) => dispatch(setDateFormat(e.target.value))}
-            >
-              <option value="ДД.ММ.ГГГГ">
-                {t.settings.preferences.dateFormat.choose.dayFirst}
-              </option>
-              <option value="ГГГГ-ММ-ДД">
-                {t.settings.preferences.dateFormat.choose.yearFirst}
-              </option>
-              <option value="ММ/ДД/ГГГГ">
-                {t.settings.preferences.dateFormat.choose.monthFirst}
-              </option>
-            </Select>
-          </div>
         </div>
       </div>
     </Card>

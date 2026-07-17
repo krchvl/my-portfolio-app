@@ -2,7 +2,7 @@ import { Card } from '@/shared/ui/layout';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { AssetAvatar } from '@/entities/asset';
 import { useGetCompanyReportsQuery } from '@/entities/market';
-import isCustomError from '@/shared/lib/api';
+import { isCustomError } from '@/shared/lib/api';
 import { formatForDate, useLang } from '@/shared/lib/localization';
 import { formatDateRelative } from '@/shared/lib/date';
 
