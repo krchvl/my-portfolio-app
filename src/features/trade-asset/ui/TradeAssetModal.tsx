@@ -13,9 +13,10 @@ import {
 } from '@/entities/asset';
 import { useGetAccountsQuery } from '@/entities/account';
 import isCustomError from '@/shared/lib/api';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import { useNotify } from '@/entities/notification';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 interface TradeAssetModalProps {
   asset: AssetDetails;
@@ -57,6 +58,7 @@ interface TradeAssetFormProps {
 const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) => {
   const { notify, notifyError } = useNotify();
   const { t } = useLang();
+  const { format } = useCurrency();
 
   const tm = t.assetDetails.tradeModal;
 
@@ -118,7 +120,7 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
         title: successTitle,
         description: tm.notifications.successDescription.replace(
           '{amount}',
-          formatCurrency(totalCostWithCommission),
+          format(totalCostWithCommission, { decimals: 2 }),
         ),
         category: 'portfolio',
         assetId: asset.id,
@@ -190,13 +192,13 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
 
         <div className="flex flex-col items-end gap-0.5">
           <div className="text-foreground text-xl font-bold tracking-tight">
-            {formatCurrency(currentPrice, false, 2)}
+            {format(currentPrice, { decimals: 2 })}
           </div>
           <div
             className={cn('text-caption font-medium', isPositive ? 'text-success' : 'text-danger')}
           >
             {formatPercent(asset.changePercent, true, 2)} (
-            {formatCurrency(asset.changeAbsolute, false, 2)})
+            {format(asset.changeAbsolute, { decimals: 2 })})
           </div>
         </div>
       </div>
@@ -247,7 +249,7 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
               {tm.inPortfolioCount} {ownedAmount} {t.shared.units}
             </span>
             <span className="text-caption text-foreground-muted">
-              {tm.commission} {formatCurrency(commission, false, 2)}
+              {tm.commission} {format(commission, { decimals: 2 })}
             </span>
           </div>
         </div>
@@ -272,13 +274,13 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
           <div className="flex flex-col gap-1">
             <span className="text-foreground-muted">{tm.orderCost}</span>
             <span className="text-foreground font-semibold">
-              {formatCurrency(rawCost, false, 2)}
+              {format(rawCost, { decimals: 2 })}
             </span>
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-foreground-muted">{tm.total}</span>
             <span className="text-foreground font-semibold">
-              {formatCurrency(totalCostWithCommission, false, 2)}
+              {format(totalCostWithCommission, { decimals: 2 })}
             </span>
           </div>
           <div className="flex flex-col gap-1">
@@ -290,7 +292,7 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
                 isAccountLoading ? (
                   <Spinner size="sm" className="mx-auto" />
                 ) : (
-                  formatCurrency(accountBalance, false, 2)
+                  format(accountBalance, { decimals: 2 })
                 )
               ) : (
                 <span>

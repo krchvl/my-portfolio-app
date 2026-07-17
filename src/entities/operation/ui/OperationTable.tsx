@@ -1,5 +1,4 @@
 import cn from '@/shared/lib/clsx';
-import { formatCurrency } from '@/shared/lib/format';
 import { formatDateRelative } from '@/shared/lib/date';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/layout';
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react';
 import { type OperationType } from '../model/types';
 import { useGetAccountsQuery } from '@/entities/account';
+import { useCurrency } from '@/shared/lib/currency';
 
 export interface OperationTableProps {
   variant?: 'classic' | 'extended';
@@ -42,6 +42,8 @@ export function OperationTable({
   const totalColumns = isExtended ? 7 : 5;
 
   const { t, lang } = useLang();
+
+  const { format } = useCurrency();
 
   const errorMessage = error ?? t.shared.unknownError;
 
@@ -233,7 +235,7 @@ export function OperationTable({
                 </TableCell>
 
                 <TableCell className="text-body py-3.5 font-medium">
-                  {price ? formatCurrency(price, false, 2) : '—'}
+                  {price ? format(price, { showSign: false, decimals: 2 }) : '—'}
                 </TableCell>
 
                 <TableCell
@@ -243,7 +245,7 @@ export function OperationTable({
                   )}
                 >
                   {isPositive ? '+' : '-'}
-                  {formatCurrency(totalAmount, false, 2)}
+                  {format(totalAmount, { showSign: false, decimals: 2 })}
                 </TableCell>
               </TableRow>
             );

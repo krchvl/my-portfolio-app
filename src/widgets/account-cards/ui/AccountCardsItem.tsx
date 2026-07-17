@@ -1,10 +1,11 @@
 import { TrendingUp, Wallet } from 'lucide-react';
 import type { AccountType, FinancialAccount } from '@/entities/account';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import { Card } from '@/shared/ui/layout';
 import { Badge } from '@/shared/ui/data-display';
 import cn from '@/shared/lib/clsx';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 export interface AccountCardsItemProps {
   account: FinancialAccount;
@@ -18,10 +19,11 @@ export function AccountCardsItem({
   showIcon = true,
 }: AccountCardsItemProps) {
   const { t } = useLang();
+  const { format } = useCurrency();
   const { balance, changePercent, type } = account;
   const isPositive = changePercent >= 0;
 
-  const formattedBalance = formatCurrency(balance);
+  const formattedBalance = format(balance);
   const formattedChange = formatPercent(changePercent);
 
   const getAccountCardTitle = (type: AccountType) => {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Star, TrendingUp, Search } from 'lucide-react';
 import { AssetAvatar } from '@/entities/asset';
-import { formatCurrency, formatPercent } from '@/shared/lib/format';
+import { formatPercent } from '@/shared/lib/format';
 import { useGetMarketAssetsQuery, useToggleFavoriteMutation } from '@/entities/asset';
 import {
   Card,
@@ -26,6 +26,7 @@ import isCustomError from '@/shared/lib/api';
 import useDebounce from '@/shared/lib/hooks/use-debounce';
 import Pagination from '@/features/pagination';
 import { useLang } from '@/shared/lib/localization';
+import { useCurrency } from '@/shared/lib/currency';
 
 type ViewMode = 'grid' | 'list';
 
@@ -37,6 +38,7 @@ interface MarketTableProps {
 
 export default function MarketTable({ onAssetClick }: MarketTableProps) {
   const { t } = useLang();
+  const { format } = useCurrency();
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [searchParams, setSearchParams] = useSearchParams();
   const [inputValue, setInputValue] = useState(searchParams.get('search') || '');
@@ -200,7 +202,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
 
                 <div className="flex flex-col items-end gap-y-0.5">
                   <span className="text-foreground text-body leading-tight font-bold">
-                    {formatCurrency(asset.currentPrice)}
+                    {format(asset.currentPrice)}
                   </span>
                   <span
                     className={cn(
@@ -292,7 +294,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                         </TableCell>
 
                         <TableCell className="py-3.5 align-middle font-semibold">
-                          {formatCurrency(asset.currentPrice)}
+                          {format(asset.currentPrice)}
                         </TableCell>
 
                         <TableCell
@@ -371,7 +373,7 @@ export default function MarketTable({ onAssetClick }: MarketTableProps) {
                     <div className="mt-2 flex items-center justify-between">
                       <div className="relative -top-1 flex flex-col">
                         <span className="text-foreground text-lg font-bold">
-                          {formatCurrency(asset.currentPrice)}
+                          {format(asset.currentPrice)}
                         </span>
                         <span
                           className={cn(
