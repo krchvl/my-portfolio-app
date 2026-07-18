@@ -23,10 +23,6 @@ export default function LatestOperations() {
 
   return (
     <Card variant="raised" className="flex w-full flex-col gap-2 p-6">
-      <span className="text-muted tracking-wide uppercase">
-        {t.dashboard.recentOperations.title}
-      </span>
-
       <OperationTable
         operations={operations}
         isLoading={isLoading}
@@ -35,14 +31,19 @@ export default function LatestOperations() {
       />
 
       {!isLoading && !error && totalCount > 0 && (
-        <div className="border-border/50 border-t pt-2">
-          <Link
-            to="/operations"
-            className="text-primary hover:text-primary-hover text-body inline-block transition-colors"
-          >
-            {t.dashboard.recentOperations.viewAll}
-          </Link>
-        </div>
+        <>
+          <span className="text-muted -order-1 tracking-wide uppercase">
+            {t.dashboard.recentOperations.title}
+          </span>
+          <div className="border-border/50 border-t pt-2">
+            <Link
+              to="/operations"
+              className="text-primary hover:text-primary-hover text-body inline-block transition-colors"
+            >
+              {t.dashboard.recentOperations.viewAll}
+            </Link>
+          </div>
+        </>
       )}
     </Card>
   );
