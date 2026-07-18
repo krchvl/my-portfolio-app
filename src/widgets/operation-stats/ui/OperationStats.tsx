@@ -43,9 +43,18 @@ export function OperationStats({ stats, isLoading, error, onRetry }: OperationSt
 
   if (error || !stats) {
     return (
-      <Card variant="raised" size="md" className="w-full py-6">
-        <ErrorState description={errorMessage} onRetry={onRetry} />
-      </Card>
+      <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <Card
+            key={index}
+            variant="raised"
+            size="md"
+            className="flex min-h-36 w-full items-start justify-between"
+          >
+            <ErrorState description={errorMessage} onRetry={onRetry} />
+          </Card>
+        ))}
+      </div>
     );
   }
 
