@@ -51,7 +51,7 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
 
   if (error) {
     return (
-      <>
+      <div className="grid w-full grid-cols-2 gap-6">
         {Array.from({ length: 2 }).map((_, index: number) => (
           <Card
             key={index}
@@ -62,7 +62,7 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
             <ErrorState description={errorMessage} onRetry={refetch} />
           </Card>
         ))}
-      </>
+      </div>
     );
   }
 
