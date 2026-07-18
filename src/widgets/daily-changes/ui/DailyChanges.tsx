@@ -32,7 +32,7 @@ export default function DailyChanges() {
 
   if (error) {
     return (
-      <Card variant="raised" className="flex h-64 w-full items-center justify-center p-6">
+      <Card variant="raised" className="flex w-full items-center justify-center p-6">
         <ErrorState description={errorMessage} onRetry={refetch} />
       </Card>
     );
