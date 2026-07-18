@@ -142,7 +142,11 @@ export default function AssetTable({ onAssetClick }: AssetTableProps) {
   };
 
   if (error) {
-    return <ErrorState description={errorMessage} onRetry={refetch} />;
+    return (
+      <Card variant="raised" size="md" className="flex min-h-36 w-full items-start justify-between">
+        <ErrorState description={errorMessage} onRetry={refetch} />
+      </Card>
+    );
   }
 
   const renderContent = () => {
