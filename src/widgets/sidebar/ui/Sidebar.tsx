@@ -121,7 +121,7 @@ export default function Sidebar() {
               description={errorMessage}
               retryText="Обновить"
               onRetry={refetch}
-              className="flex-row gap-2 p-0 text-xs"
+              className="flex-row gap-2 p-0"
             />
           ) : (
             <button

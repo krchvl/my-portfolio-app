@@ -23,7 +23,7 @@ export default function PortfolioChart() {
 
   const mainAccount = accounts?.[0];
 
-  if (!mainAccount || isLoading) {
+  if (isLoading) {
     return (
       <Card variant="raised" size="md" className="flex min-h-96 w-full flex-col gap-6">
         <div className="flex items-start justify-between">
@@ -43,6 +43,7 @@ export default function PortfolioChart() {
     : isCustomError(accError)
       ? accError.error
       : null;
+
   const handleRetry = error ? refetch : accRefetch;
 
   return (

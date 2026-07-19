@@ -15,10 +15,11 @@ import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { isCustomError } from '@/shared/lib/api';
 
 import { AssetInfo } from './AssetInfo';
-import { AssetPositionDetails } from '@/pages/asset-details/ui/AssetPositionDetails';
-import { AssetInfoFooter } from '@/pages/asset-details/ui/AssetInfoFooter';
+import { AssetPositionDetails } from './AssetPositionDetails';
+import { AssetInfoFooter } from './AssetInfoFooter';
 import { TradeAssetModal } from '@/features/trade-asset';
 import { useLang } from '@/shared/lib/localization';
+import { Card } from '@/shared/ui/layout';
 
 export function AssetDetailsPage() {
   const { t } = useLang();
@@ -111,7 +112,13 @@ export function AssetDetailsPage() {
           <MoveLeft size={16} />
           <span>{t?.shared?.form?.back}</span>
         </Button>
-        <ErrorState description={assetErrorMessage} onRetry={refetchAsset} />
+        <Card
+          variant="raised"
+          size="md"
+          className="flex min-h-36 w-full items-start justify-between"
+        >
+          <ErrorState description={assetErrorMessage} onRetry={refetchAsset} />
+        </Card>
       </div>
     );
   }
