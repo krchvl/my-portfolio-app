@@ -15,9 +15,9 @@ async def get_calendar_events(
     result = mock_calendar_events
 
     if dateFrom:
-        result = [e for e in result if e.date >= dateFrom]
+        result = [e for e in result if e.datetime >= dateFrom]
     if dateTo:
-        result = [e for e in result if e.date <= dateTo]
+        result = [e for e in result if e.datetime <= dateTo]
 
     if types is not None:
         if len(types) == 0:

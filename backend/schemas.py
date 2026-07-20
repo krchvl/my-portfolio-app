@@ -99,9 +99,8 @@ class CalendarEvent(BaseModel):
     id: str
     assetId: str
     type: CalendarEventType
-    date: str
-    time: Optional[str] = None
-    amount: Optional[float] = None
+    datetime: str
+    amount: Optional[int] = None
 
 class CalendarEventsResponse(BaseModel):
     data: List[CalendarEvent]

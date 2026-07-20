@@ -115,14 +115,14 @@ mock_asset_details = {
 }
 
 mock_calendar_events = [
-    CalendarEvent(id="1", assetId="5", type="report", date="2026-07-10", time="10:00"),
-    CalendarEvent(id="2", assetId="3", type="meeting", date="2026-07-14", time="12:30"),
-    CalendarEvent(id="3", assetId="7", type="coupon", date="2026-07-17", time="09:00", amount=720.0),
-    CalendarEvent(id="4", assetId="14", type="report", date="2026-07-22", time="18:00"),
-    CalendarEvent(id="5", assetId="4", type="report", date="2026-08-05", time="10:00"),
-    CalendarEvent(id="6", assetId="10", type="dividend", date="2026-06-25", time="11:00", amount=450.0),
-    CalendarEvent(id="7", assetId="10", type="meeting", date="2026-07-07", time="11:00"),
-    CalendarEvent(id="8", assetId="12", type="ipo", date="2026-07-07", time="15:00")
+    CalendarEvent(id="1", assetId="5", type="report", datetime="2026-07-10T10:00:00Z"),
+    CalendarEvent(id="2", assetId="3", type="meeting", datetime="2026-07-14T12:30:00Z"),
+    CalendarEvent(id="3", assetId="7", type="coupon", datetime="2026-07-17T09:00:00Z", amount=720.0),
+    CalendarEvent(id="4", assetId="14", type="report", datetime="2026-07-22T18:00:00Z"),
+    CalendarEvent(id="5", assetId="4", type="report", datetime="2026-08-05T10:00:00Z"),
+    CalendarEvent(id="6", assetId="10", type="dividend", datetime="2026-06-25T11:00:00Z", amount=450.0),
+    CalendarEvent(id="7", assetId="10", type="meeting", datetime="2026-07-07T11:00:00Z"),
+    CalendarEvent(id="8", assetId="12", type="ipo", datetime="2026-07-07T15:00:00Z")
 ]
 
 market_sentiment_mock = MarketSentiment(value=67, yesterdayValue=61)
