@@ -1,10 +1,9 @@
 import cn from '@/shared/lib/clsx';
-import { formatDateRelative } from '@/shared/lib/date';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/layout';
 import { AssetAvatar } from '@/entities/asset';
 import type { Operation } from '@/entities/operation/model/types';
-import { formatForDate, useLang } from '@/shared/lib/localization';
+import { useLang } from '@/shared/lib/localization';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -16,6 +15,7 @@ import {
 import { type OperationType } from '../model/types';
 import { useGetAccountsQuery } from '@/entities/account';
 import { useCurrency } from '@/shared/lib/currency';
+import { useTimeZone } from '@/shared/lib/timezone';
 
 export interface OperationTableProps {
   variant?: 'classic' | 'extended';
@@ -41,7 +41,9 @@ export function OperationTable({
   const isExtended = variant === 'extended';
   const totalColumns = isExtended ? 7 : 5;
 
-  const { t, lang } = useLang();
+  const { t } = useLang();
+
+  const { formatDateRelative } = useTimeZone();
 
   const { format } = useCurrency();
 
@@ -173,6 +175,7 @@ export function OperationTable({
         {operations.map(
           ({
             id,
+            accountId,
             title,
             quantity,
             type,
@@ -195,12 +198,12 @@ export function OperationTable({
 
                 {isExtended && (
                   <TableCell className="text-body py-3.5 text-left font-medium">
-                    {getAccountName(id) || '—'}
+                    {getAccountName(accountId) || '—'}
                   </TableCell>
                 )}
 
                 <TableCell className="text-body py-3.5 text-left font-medium">
-                  {formatDateRelative(date, formatForDate(lang))}
+                  {formatDateRelative(date)}
                 </TableCell>
 
                 <TableCell className="py-3.5 text-left align-middle">
