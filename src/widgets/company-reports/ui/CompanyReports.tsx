@@ -3,11 +3,13 @@ import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { AssetAvatar } from '@/entities/asset';
 import { useGetCompanyReportsQuery } from '@/entities/market';
 import { isCustomError } from '@/shared/lib/api';
-import { formatForDate, useLang } from '@/shared/lib/localization';
-import { formatDateRelative } from '@/shared/lib/date';
+import { useLang } from '@/shared/lib/localization';
+import { useTimeZone } from '@/shared/lib/timezone';
 
 export default function CompanyReports() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
+  const { formatDateRelative } = useTimeZone();
+
   const { data: reports = [], isLoading, error, refetch } = useGetCompanyReportsQuery();
 
   const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
@@ -76,7 +78,7 @@ export default function CompanyReports() {
             </div>
 
             <span className="text-caption text-foreground-muted ml-4 whitespace-nowrap">
-              {formatDateRelative(report.date, formatForDate(lang))}
+              {formatDateRelative(report.date)}
             </span>
           </a>
         ))}

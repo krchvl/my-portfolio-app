@@ -6,6 +6,7 @@ import { Card } from '@/shared/ui/layout';
 import { Skeleton } from '@/shared/ui/feedback';
 import { useLang } from '@/shared/lib/localization';
 import { useCurrency } from '@/shared/lib/currency';
+import { useTimeZone } from '@/shared/lib/timezone';
 
 interface EventListItemProps {
   event: CalendarEvent;
@@ -15,6 +16,7 @@ export function EventListItem({ event }: EventListItemProps) {
   const { data, error, isLoading } = useGetAssetDetailsQuery(event.assetId);
   const { t } = useLang();
   const { format } = useCurrency();
+  const { formatEventTime } = useTimeZone();
 
   const isPositive = event.amount !== undefined && event.amount > 0;
 
@@ -39,13 +41,13 @@ export function EventListItem({ event }: EventListItemProps) {
   return (
     <div className="border-border/40 text-body flex items-start justify-between gap-x-3 border-b py-2">
       <div className="flex items-start gap-x-8">
-        {event.time && <span className="font-medium">{event.time}</span>}
+        {event.datetime && <span className="font-medium">{formatEventTime(event.datetime)}</span>}
         <div className="flex flex-col gap-y-1">
           <div className="relative">
             <span className={cn('absolute top-2 -left-4 size-2 shrink-0 rounded-full')} />
             {data && <span className="font-semibold">{getTitleOfEvent(data, t, event)}</span>}
           </div>
-          {event.amount !== undefined && (
+          {event.amount !== null && event.amount !== undefined && (
             <span
               className={cn(
                 'text-caption font-medium',

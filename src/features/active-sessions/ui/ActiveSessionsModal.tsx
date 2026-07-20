@@ -2,13 +2,13 @@ import { Laptop, Smartphone, Monitor, type LucideIcon } from 'lucide-react';
 import { Button } from '@/shared/ui/controls';
 import { BaseModal } from '@/shared/ui/overlays/BaseModal';
 import { useNotify } from '@/entities/notification';
-import { formatForDate, useLang } from '@/shared/lib/localization';
+import { useLang } from '@/shared/lib/localization';
 import {
   useGetUserProfileQuery,
   useTerminateSessionMutation,
   useTerminateAllSessionsMutation,
 } from '@/entities/user';
-import { formatDateRelative } from '@/shared/lib/date';
+import { useTimeZone } from '@/shared/lib/timezone';
 
 interface ActiveSessionsModalProps {
   onClose: () => void;
@@ -23,8 +23,9 @@ const deviceIcons: Record<string, LucideIcon> = {
 };
 
 export function ActiveSessionsModal({ onClose }: ActiveSessionsModalProps) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const { notify, notifyError } = useNotify();
+  const { formatDateRelative } = useTimeZone();
   const { data: user } = useGetUserProfileQuery();
   const [terminateSession] = useTerminateSessionMutation();
   const [terminateAllSessions] = useTerminateAllSessionsMutation();
@@ -157,7 +158,7 @@ export function ActiveSessionsModal({ onClose }: ActiveSessionsModalProps) {
                     <div className="flex shrink-0 items-center gap-3">
                       <span className="text-caption text-foreground-muted hidden sm:inline">
                         {session.lastActive
-                          ? formatDateRelative(session.lastActive, formatForDate(lang))
+                          ? formatDateRelative(session.lastActive)
                           : t.settings.security.activeSessions.now}
                       </span>
                       <button

@@ -2,11 +2,12 @@ import { Card } from '@/shared/ui/layout';
 import { ErrorState, Skeleton } from '@/shared/ui/feedback';
 import { useGetAnalyticsNewsQuery } from '@/entities/market';
 import { isCustomError } from '@/shared/lib/api';
-import { formatForDate, useLang } from '@/shared/lib/localization';
-import { formatTimeRelative } from '@/shared/lib/date';
+import { useLang } from '@/shared/lib/localization';
+import { useTimeZone } from '@/shared/lib/timezone';
 
 export default function MarketNews() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
+  const { formatTimeRelative } = useTimeZone();
 
   const { data: news = [], isLoading, error, refetch } = useGetAnalyticsNewsQuery();
 
@@ -76,9 +77,7 @@ export default function MarketNews() {
               <div className="text-caption text-foreground-secondary mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                 <span className="max-w-30 truncate">{item.source}</span>
                 <span className="text-border-muted text-[10px] select-none">•</span>
-                <span className="whitespace-nowrap">
-                  {formatTimeRelative(item.publishedAt, formatForDate(lang))}
-                </span>
+                <span className="whitespace-nowrap">{formatTimeRelative(item.publishedAt)}</span>
               </div>
             </div>
           </a>

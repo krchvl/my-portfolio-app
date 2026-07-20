@@ -1,5 +1,6 @@
 import type { PrimaryCurrency } from '@/shared/lib/currency';
 import type { Language } from '@/shared/lib/localization/dicts';
+import type { TimeZone } from '@/shared/lib/timezone';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export type AppTheme = 'light' | 'dark' | 'system';
@@ -8,8 +9,7 @@ interface AppSettingsState {
   theme: AppTheme;
   language: Language;
   primaryCurrency: PrimaryCurrency;
-  timeZone: string;
-  dateFormat: string;
+  timeZone: TimeZone;
 }
 
 const getStorageItem = <T extends string>(key: string, fallback: T): T => {
@@ -24,8 +24,7 @@ const initialState: AppSettingsState = {
   theme: getStorageItem<AppTheme>('app-theme', 'system'),
   language: getStorageItem<Language>('app-lang', 'ru'),
   primaryCurrency: getStorageItem<PrimaryCurrency>('app-currency', 'RUB'),
-  timeZone: getStorageItem<string>('app-timezone', 'Europe/Moscow'),
-  dateFormat: getStorageItem<string>('app-dateformat', 'ДД.ММ.ГГГГ'),
+  timeZone: getStorageItem<TimeZone>('app-timezone', 'Europe/Moscow'),
 };
 
 export const appSettingsSlice = createSlice({
@@ -59,7 +58,7 @@ export const appSettingsSlice = createSlice({
       state.primaryCurrency = action.payload;
       localStorage.setItem('app-currency', action.payload);
     },
-    setTimeZone: (state, action: PayloadAction<string>) => {
+    setTimeZone: (state, action: PayloadAction<TimeZone>) => {
       state.timeZone = action.payload;
       localStorage.setItem('app-timezone', action.payload);
     },
