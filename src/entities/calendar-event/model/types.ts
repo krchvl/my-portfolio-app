@@ -6,8 +6,7 @@ export interface CalendarEvent {
   id: string;
   assetId: string;
   type: CalendarEventType;
-  date: string;
-  time?: string;
+  datetime: string;
   amount?: number;
 }
 

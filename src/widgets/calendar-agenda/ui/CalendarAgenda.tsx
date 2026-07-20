@@ -2,8 +2,9 @@ import { Card } from '@/shared/ui/layout';
 import { Skeleton, EmptyState } from '@/shared/ui/feedback';
 import { EventListItem, type CalendarEvent } from '@/entities/calendar-event';
 import { CalendarDays } from 'lucide-react';
-import { formatDateTitle } from '@/shared/lib/date';
-import { formatForDate, useLang } from '@/shared/lib/localization';
+import { useLang } from '@/shared/lib/localization';
+import { useTimeZone } from '@/shared/lib/timezone';
+import { useMemo } from 'react';
 
 interface CalendarAgendaProps {
   selectedDate: Date;
@@ -12,10 +13,49 @@ interface CalendarAgendaProps {
 }
 
 export default function CalendarAgenda({ selectedDate, events, isLoading }: CalendarAgendaProps) {
-  const { t, lang } = useLang();
-  const dateString = selectedDate.toLocaleDateString('sv-SE');
-  const dayEvents = events.filter((event) => event.date === dateString);
-  const title = formatDateTitle(selectedDate, false, formatForDate(lang), t);
+  const { t } = useLang();
+  const { formatDateTitle, timeZone } = useTimeZone();
+
+  const targetDateString = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+
+    const parts = formatter.formatToParts(selectedDate);
+    const year = parts.find((p) => p.type === 'year')?.value;
+    const month = parts.find((p) => p.type === 'month')?.value;
+    const day = parts.find((p) => p.type === 'day')?.value;
+
+    return `${year}-${month}-${day}`;
+  }, [selectedDate, timeZone]);
+
+  const dayEvents = useMemo(() => {
+    return events.filter((event) => {
+      if (!event.datetime) return false;
+
+      const eventDate = new Date(event.datetime);
+      if (isNaN(eventDate.getTime())) return false;
+
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+
+      const parts = formatter.formatToParts(eventDate);
+      const year = parts.find((p) => p.type === 'year')?.value;
+      const month = parts.find((p) => p.type === 'month')?.value;
+      const day = parts.find((p) => p.type === 'day')?.value;
+
+      return `${year}-${month}-${day}` === targetDateString;
+    });
+  }, [events, targetDateString, timeZone]);
+
+  const title = formatDateTitle(selectedDate, false);
 
   if (isLoading) {
     return (

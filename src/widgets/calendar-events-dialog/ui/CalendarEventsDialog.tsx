@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Dialog, DialogContent, BaseModal } from '@/shared/ui/overlays';
 import { EventCellBadge, type CalendarEvent } from '@/entities/calendar-event';
-import { formatDateTitle } from '@/shared/lib/date';
 import { Button } from '@/shared/ui/controls';
-import { formatForDate, useLang } from '@/shared/lib/localization';
+import { useLang } from '@/shared/lib/localization';
+import { useTimeZone } from '@/shared/lib/timezone';
 
 interface CalendarEventsDialogProps {
   selectedDay: { date: Date; dateString: string } | null;
@@ -18,7 +18,8 @@ export default function CalendarEventsDialog({
   onClose,
   onEventClick,
 }: CalendarEventsDialogProps) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
+  const { formatDateTitle, formatEventTime } = useTimeZone();
 
   const [prevSelectedDay, setPrevSelectedDay] = useState(selectedDay);
   const [renderedDay, setRenderedDay] = useState(selectedDay);
@@ -33,7 +34,7 @@ export default function CalendarEventsDialog({
   const isOpen = Boolean(selectedDay);
 
   const title = renderedDay
-    ? `${t.calendar.modal.title} ${formatDateTitle(renderedDay.date, true, formatForDate(lang))}`
+    ? `${t.calendar.modal.title} ${formatDateTitle(renderedDay.date, true)}`
     : '';
 
   return (
@@ -53,7 +54,9 @@ export default function CalendarEventsDialog({
           <div className="flex max-h-60 scrollbar-thin flex-col gap-y-2 overflow-y-auto pr-1">
             {renderedEvents.map((event) => (
               <div key={event.id} className="flex items-center gap-x-3">
-                {event.time && <span className="font-medium">{event.time}</span>}
+                {event.datetime && (
+                  <span className="font-medium">{formatEventTime(event.datetime)}</span>
+                )}
                 <EventCellBadge
                   event={event}
                   onClick={() => {

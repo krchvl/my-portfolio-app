@@ -113,8 +113,12 @@ export default function CalendarGrid({
 
   const eventsMap = useMemo(() => {
     return events.reduce<Record<string, CalendarEvent[]>>((acc, event) => {
-      acc[event.date] ??= [];
-      acc[event.date].push(event);
+      const dateKey = event.datetime ? event.datetime.split('T')[0] : '';
+
+      if (dateKey) {
+        acc[dateKey] ??= [];
+        acc[dateKey].push(event);
+      }
       return acc;
     }, {});
   }, [events]);
