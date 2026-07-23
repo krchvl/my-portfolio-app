@@ -5,8 +5,11 @@ import { AccountCardsItem } from './AccountCardsItem';
 import { Button } from '@/shared/ui/controls';
 import { useGetAccountsQuery, type FinancialAccount } from '@/entities/account';
 import { isCustomError } from '@/shared/lib/api';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLang } from '@/shared/lib/localization';
+import { TransferModal } from '@/features/transfer';
+import { TopUpModal } from '@/features/top-up';
+import { WithdrawalModal } from '@/features/withdraw';
 
 export interface AccountCardsProps {
   accountType?: FinancialAccount['type'];
@@ -17,6 +20,9 @@ export interface AccountCardsProps {
 export function AccountCards({ accountType, title, showIcon }: AccountCardsProps) {
   const { t } = useLang();
   const { data: accounts = [], isLoading, error, refetch } = useGetAccountsQuery();
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
+  const [isTopUpOpen, setIsTopUpOpen] = useState(false);
+  const [isWithdrawalOpen, setIsWithdrawalOpen] = useState(false);
 
   const errorMessage = isCustomError(error) ? error.error : t.shared.unknownError;
 
@@ -82,8 +88,20 @@ export function AccountCards({ accountType, title, showIcon }: AccountCardsProps
   return (
     <>
       {filteredAccounts.map((account) => (
-        <AccountCardsItem title={title} showIcon={showIcon} key={account.id} account={account} />
+        <AccountCardsItem
+          title={title}
+          showIcon={showIcon}
+          key={account.id}
+          account={account}
+          onTransferClick={() => setIsTransferOpen(true)}
+          onTopUpClick={() => setIsTopUpOpen(true)}
+          onWithdrawalClick={() => setIsWithdrawalOpen(true)}
+        />
       ))}
+
+      <TransferModal open={isTransferOpen} onOpenChange={setIsTransferOpen} />
+      <TopUpModal open={isTopUpOpen} onOpenChange={setIsTopUpOpen} />
+      <WithdrawalModal open={isWithdrawalOpen} onOpenChange={setIsWithdrawalOpen} />
     </>
   );
 }

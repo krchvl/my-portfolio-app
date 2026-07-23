@@ -1,6 +1,6 @@
 import type { AssetCategory } from '@/entities/asset';
 
-export type OperationType = 'buy' | 'sell' | 'topUp' | 'withdrawal' | 'dividend';
+export type OperationType = 'buy' | 'sell' | 'topUp' | 'withdrawal' | 'dividend' | 'transfer';
 
 export interface Operation {
   id: string;

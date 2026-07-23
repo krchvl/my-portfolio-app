@@ -265,7 +265,7 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
               disabled={isTrading}
               className="w-full text-xs font-medium"
             >
-              {pct * 100}%
+              {pct === 1.0 ? t.shared.all : `${pct * 100}%`}
             </Button>
           ))}
         </div>

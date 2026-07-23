@@ -33,10 +33,13 @@ async def get_operations(
         result = [op for op in result if op["type"] in types]
 
     if instruments is not None:
-        if len(instruments) > 0 and len(instruments) < 4:
-            result = [op for op in result if op.get("categoryAsset") and op["categoryAsset"] in instruments]
-        elif len(instruments) == 0:
-            result = [op for op in result if not op.get("categoryAsset")]
+      if 0 < len(instruments) < 4:
+          result = [
+              op for op in result
+              if op.get("categoryAsset") in instruments or op.get("categoryAsset") is None
+          ]
+      elif len(instruments) == 0:
+          result = [op for op in result if not op.get("categoryAsset")]
 
     now = datetime.utcnow()
     today_start = datetime(now.year, now.month, now.day)

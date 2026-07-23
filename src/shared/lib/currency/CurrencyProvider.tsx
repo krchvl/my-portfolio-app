@@ -24,14 +24,23 @@ export function CurrencyProvider({ children, currency }: CurrencyProviderProps) 
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
-  const format = (value: number, options: { showSign?: boolean; decimals?: number } = {}) => {
-    const { showSign = false, decimals = 0 } = options;
+  const toActiveCurrency = (valueInBase: number): number => {
+    if (currency === 'RUB' || !EXCHANGE_RATES[currency]) return valueInBase;
+    return valueInBase / EXCHANGE_RATES[currency];
+  };
 
-    let convertedValue = value;
-    if (currency !== 'RUB') {
-      const rate = EXCHANGE_RATES[currency];
-      convertedValue = value / rate;
-    }
+  const toBaseCurrency = (valueInActive: number): number => {
+    if (currency === 'RUB' || !EXCHANGE_RATES[currency]) return valueInActive;
+    return valueInActive * EXCHANGE_RATES[currency];
+  };
+
+  const format = (
+    value: number,
+    options: { showSign?: boolean; decimals?: number; convert?: boolean } = {},
+  ) => {
+    const { showSign = false, decimals = 0, convert = true } = options;
+
+    const convertedValue = convert ? toActiveCurrency(value) : value;
 
     const formatted = new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', {
       style: 'currency',
@@ -48,7 +57,15 @@ export function CurrencyProvider({ children, currency }: CurrencyProviderProps) 
   };
 
   return (
-    <CurrencyContext.Provider value={{ currency, symbol, format }}>
+    <CurrencyContext.Provider
+      value={{
+        currency,
+        symbol,
+        format,
+        toActiveCurrency,
+        toBaseCurrency,
+      }}
+    >
       {children}
     </CurrencyContext.Provider>
   );

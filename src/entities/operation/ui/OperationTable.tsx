@@ -6,6 +6,7 @@ import type { Operation } from '@/entities/operation/model/types';
 import { useLang } from '@/shared/lib/localization';
 import {
   ArrowDownLeft,
+  ArrowUpDown,
   ArrowUpRight,
   Coins,
   ShoppingBag,
@@ -134,6 +135,12 @@ export function OperationTable({
         return {
           description: t.operations.filters.type.dividends,
           icon: Coins,
+        };
+      case 'transfer':
+        return {
+          title: t.operations.table.types.transfer,
+          description: t.operations.filters.type.transfer,
+          icon: ArrowUpDown,
         };
     }
   }
