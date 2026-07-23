@@ -63,6 +63,131 @@ export const dicts = {
       emptyTitle: 'Активы не найдены',
       searchEmptyDesc: 'Попробуйте изменить поисковый запрос',
       categoryEmptyDesc: 'В данной категории портфеля пока нет доступных активов',
+      withdrawModal: {
+        title: 'Вывод средств',
+        description: 'Выведите деньги с обычного счета на удобный способ',
+        labels: {
+          accountFrom: 'Откуда',
+          methodTo: 'Куда',
+          amount: 'Сумма вывода',
+        },
+        tabs: {
+          card: 'Банковская карта',
+          sbp: 'СБП',
+          accountNumber: 'По номеру счета',
+        },
+        placeholders: {
+          cardNumber: '0000 0000 0000 0000',
+          expiry: 'ММ/ГГ',
+          cvc: 'CVC',
+          phone: '+7 (999) 000-00-00',
+        },
+        checkboxes: {
+          saveCard: 'Запомнить карту для будущих выводов',
+        },
+        tabDescriptions: {
+          accountNumber: 'Перевод по банковским реквизитам счета (1-3 рабочих дня).',
+        },
+        buttons: {
+          cancel: 'Отмена',
+          submit: 'Вывести',
+          all: 'Все',
+        },
+        info: {
+          commission: 'Комиссия',
+          willGet: 'Вы получите',
+          timing: 'Обычно деньги приходят в течение 5–30 минут.',
+        },
+        securityNote: 'Все транзакции защищены и зашифрованы согласно стандартам безопасности.',
+        validation: {
+          checkFields: 'Пожалуйста, проверьте корректность заполненных полей',
+          amountMinCommission: 'Сумма вывода должна быть больше комиссии',
+          invalidCode: 'Неверный код',
+        },
+        notifications: {
+          successTitle: 'Заявка на вывод создана',
+          successDesc: 'Успешно отправлен запрос на вывод {amount}',
+          errorTitle: 'Ошибка вывода',
+          errorDesc: 'Не удалось выполнить вывод средств. Попробуйте позже.',
+        },
+        errors: {
+          minAmount: 'Сумма должна быть больше 0',
+          cardNumberInvalid: 'Введите полный номер карты',
+          expiryInvalid: 'Укажите срок в формате ММ/ГГ',
+          cvcInvalid: 'CVC должен состоять из 3 цифр',
+          phoneRequired: 'Введите номер телефона',
+          phoneInvalid: 'Введите корректный номер телефона',
+          bankRequired: 'Выберите банк',
+        },
+        verification: {
+          selectMethodTitle: 'Подтверждение операции',
+          selectMethodDesc:
+            'Для подтверждения вывода необходимо пройти дополнительную проверку безопасности.',
+          pinTitle: 'PIN-код',
+          pinDesc: 'Использовать PIN-код приложения',
+          twoFactorTitle: 'Двухфакторная аутентификация',
+          twoFactorDesc: 'Код из приложения-аутентификатора',
+          enterPinTitle: 'Подтверждение PIN-кодом',
+          enter2faTitle: 'Подтверждение через 2FA',
+          enterPinDesc: 'Введите 6-значный PIN-код для подтверждения',
+          enter2faDesc: 'Введите 6-значный код из приложения-аутентификатора',
+          attemptsLeft: 'Осталось попыток:',
+          lastAttempt: 'Это последняя попытка',
+        },
+        rejected: {
+          title: 'Операция отклонена',
+          descHeader: 'Вы три раза ввели неверный код.',
+          descSub: 'Для безопасности операция отклонена.',
+        },
+      },
+      topUpModal: {
+        title: 'Пополнение счета',
+        description: 'Пополните обычный счет удобным способом',
+        labels: {
+          account: 'Куда',
+          method: 'Способ пополнения',
+          amount: 'Сумма пополнения',
+        },
+        tabs: {
+          card: 'Банковская карта',
+          sbp: 'СБП',
+          accountNumber: 'По номеру счета',
+        },
+        placeholders: {
+          cardNumber: '•••• •••• •••• ••••',
+          expiry: 'ММ/ГГ',
+          cvc: 'CVC',
+        },
+        tabDescriptions: {
+          sbp: 'После нажатия «Пополнить» вы будете перенаправлены в приложение банка для оплаты через СБП.',
+          accountNumber:
+            'Переведите средства по реквизитам счета из вашего банковского приложения.',
+        },
+        checkboxes: {
+          saveCard: 'Сохранить карту для будущих операций',
+        },
+        securityNote: 'Все транзакции защищены и зашифрованы согласно стандартам безопасности.',
+        buttons: {
+          cancel: 'Отмена',
+          submit: 'Пополнить',
+        },
+        notifications: {
+          successTitle: 'Успешно',
+          successDesc: 'Счет успешно пополнен на {amount}',
+          errorTitle: 'Ошибка',
+          errorDesc: 'Не удалось пополнить счет',
+        },
+        validation: {
+          checkFields: 'Проверьте правильность введенных данных',
+        },
+        errors: {
+          accountRequired: 'Выберите счет',
+          minAmount: 'Сумма должна быть больше 0',
+          cardNumberInvalid: 'Введите полный номер карты',
+          expiryInvalid: 'Укажите срок в формате ММ/ГГ',
+          cvcInvalid: 'CVC должен состоять из 3 цифр',
+        },
+      },
       tabs: {
         title: 'Категории активов',
         all: 'Все',
@@ -79,6 +204,21 @@ export const dicts = {
         currentPrice: 'Текущая цена',
         value: 'Стоимость',
         change: 'Изменение',
+      },
+      transferModal: {
+        title: 'Перевод',
+        subtitle: 'Перевод между вашими счетами',
+        from: 'Откуда',
+        to: 'Куда',
+        amount: 'Сумма перевода',
+        available: 'Доступно для перевода:',
+        infoText: 'Перевод между счетами занимает несколько секунд и не облагается комиссией.',
+        action: 'Перевести',
+        validation: {
+          minAmount: 'Сумма перевода должна быть больше нуля',
+          insufficientFunds: 'Недостаточно средств на счете списания',
+          sameAccount: 'Выберите разные счета для перевода',
+        },
       },
     },
     markets: {
@@ -159,6 +299,7 @@ export const dicts = {
         types: {
           deposit: 'Пополнение счета',
           withdraw: 'Вывод средств',
+          transfer: 'Перевод на другой счёт',
         },
       },
       filters: {
@@ -180,6 +321,7 @@ export const dicts = {
           dividends: 'Дивиденды',
           deposit: 'Пополнение',
           withdraw: 'Вывод',
+          transfer: 'Перевод',
         },
         instruments: {
           title: 'Инструменты',
@@ -632,10 +774,14 @@ export const dicts = {
       units: 'шт.',
       unknownError: 'Произошла непредвиденная ошибка',
       form: {
+        success: 'Успешно',
         save: 'Сохранить',
         cancel: 'Отмена',
         saving: 'Сохранение...',
         back: 'Назад',
+        continue: 'Продолжить',
+        close: 'Закрыть',
+        confirm: 'Подтвердить',
       },
       errorState: {
         title: 'Ошибка загрузки данных',
@@ -643,6 +789,7 @@ export const dicts = {
         retryText: 'Попробовать снова',
       },
       today: 'за сегодня',
+      all: 'Всё',
     },
   },
   en: {
@@ -711,6 +858,131 @@ export const dicts = {
       emptyTitle: 'No assets found',
       searchEmptyDesc: 'Try changing your search query',
       categoryEmptyDesc: 'There are no available assets in this portfolio category yet',
+      withdrawModal: {
+        title: 'Withdraw Funds',
+        description: 'Withdraw money from your main account to a convenient method',
+        labels: {
+          accountFrom: 'From account',
+          methodTo: 'To method',
+          amount: 'Withdrawal amount',
+        },
+        tabs: {
+          card: 'Bank card',
+          sbp: 'SBP (СБП)',
+          accountNumber: 'By account number',
+        },
+        placeholders: {
+          cardNumber: '0000 0000 0000 0000',
+          expiry: 'MM/YY',
+          cvc: 'CVC',
+          phone: '+7 (999) 000-00-00',
+        },
+        checkboxes: {
+          saveCard: 'Save card for future withdrawals',
+        },
+        tabDescriptions: {
+          accountNumber: 'Bank transfer to account details (1-3 business days).',
+        },
+        buttons: {
+          cancel: 'Cancel',
+          submit: 'Withdraw',
+          all: 'All',
+        },
+        info: {
+          commission: 'Fee',
+          willGet: 'You will receive',
+          timing: 'Funds usually arrive within 5–30 minutes.',
+        },
+        securityNote:
+          'All transactions are protected and encrypted according to security standards.',
+        validation: {
+          checkFields: 'Please check that all fields are filled out correctly',
+          amountMinCommission: 'Withdrawal amount must be greater than the fee',
+          invalidCode: 'Invalid code',
+        },
+        notifications: {
+          successTitle: 'Withdrawal request created',
+          successDesc: 'Successfully submitted withdrawal request for {amount}',
+          errorTitle: 'Withdrawal error',
+          errorDesc: 'Failed to process withdrawal. Please try again later.',
+        },
+        errors: {
+          minAmount: 'Amount must be greater than 0',
+          cardNumberInvalid: 'Enter a valid 16-digit card number',
+          expiryInvalid: 'Specify expiry date in MM/YY format',
+          cvcInvalid: 'CVC must consist of 3 digits',
+          phoneRequired: 'Enter a phone number',
+          phoneInvalid: 'Enter a valid phone number',
+          bankRequired: 'Select a bank',
+        },
+        verification: {
+          selectMethodTitle: 'Operation Verification',
+          selectMethodDesc: 'An additional security check is required to confirm your withdrawal.',
+          pinTitle: 'PIN Code',
+          pinDesc: 'Use app PIN code',
+          twoFactorTitle: 'Two-Factor Auth',
+          twoFactorDesc: 'Code from authenticator app',
+          enterPinTitle: 'Confirm via PIN Code',
+          enter2faTitle: 'Confirm via 2FA',
+          enterPinDesc: 'Enter your 6-digit PIN code to confirm',
+          enter2faDesc: 'Enter 6-digit code from your authenticator app',
+          attemptsLeft: 'Attempts remaining:',
+          lastAttempt: 'This is your last attempt',
+        },
+        rejected: {
+          title: 'Operation Rejected',
+          descHeader: 'You entered an incorrect code 3 times.',
+          descSub: 'The transaction was rejected for security reasons.',
+        },
+      },
+      topUpModal: {
+        title: 'Top Up Account',
+        description: 'Top up your account using a convenient method',
+        labels: {
+          account: 'To Account',
+          method: 'Payment Method',
+          amount: 'Top Up Amount',
+        },
+        tabs: {
+          card: 'Bank Card',
+          sbp: 'SBP (СБП)',
+          accountNumber: 'Account Number',
+        },
+        placeholders: {
+          cardNumber: '•••• •••• •••• ••••',
+          expiry: 'MM/YY',
+          cvc: 'CVC',
+        },
+        tabDescriptions: {
+          sbp: 'After clicking "Top Up", you will be redirected to your banking app to complete the payment via SBP.',
+          accountNumber: 'Transfer funds using the account details provided in your banking app.',
+        },
+        checkboxes: {
+          saveCard: 'Save card for future transactions',
+        },
+        securityNote:
+          'All transactions are protected and encrypted according to security standards.',
+        buttons: {
+          cancel: 'Cancel',
+          submit: 'Top Up',
+        },
+        notifications: {
+          successTitle: 'Success',
+          successDesc: 'Account successfully topped up by {amount}',
+          errorTitle: 'Error',
+          errorDesc: 'Failed to top up account',
+        },
+        validation: {
+          checkFields: 'Please check the correctness of the entered data',
+        },
+        errors: {
+          accountRequired: 'Select an account',
+          minAmount: 'Amount must be greater than 0',
+          cardNumberInvalid: 'Enter full card number',
+          expiryInvalid: 'Format must be MM/YY',
+          cvcInvalid: 'CVC must be 3 digits',
+        },
+      },
       tabs: {
         title: 'Asset Classes',
         all: 'All',
@@ -727,6 +999,21 @@ export const dicts = {
         currentPrice: 'Current price',
         value: 'Value',
         change: 'Change',
+      },
+      transferModal: {
+        title: 'Transfer',
+        subtitle: 'Transfer between your accounts',
+        from: 'From',
+        to: 'To',
+        amount: 'Transfer amount',
+        available: 'Available for transfer:',
+        infoText: 'Transfer between accounts takes a few seconds and is free of charge.',
+        action: 'Transfer',
+        validation: {
+          minAmount: 'Transfer amount must be greater than zero',
+          insufficientFunds: 'Insufficient funds in the source account',
+          sameAccount: 'Select different accounts for the transfer',
+        },
       },
     },
     markets: {
@@ -808,6 +1095,7 @@ export const dicts = {
         types: {
           deposit: 'Deposit of funds',
           withdraw: 'Withdrawal of funds',
+          transfer: 'Transfer to another account',
         },
       },
       filters: {
@@ -829,6 +1117,7 @@ export const dicts = {
           dividends: 'Dividends',
           deposit: 'Deposit',
           withdraw: 'Withdrawal',
+          transfer: 'Transfer',
         },
         instruments: {
           title: 'Instruments',
@@ -1293,10 +1582,14 @@ export const dicts = {
       units: 'pcs.',
       unknownError: 'An unexpected error has occurred',
       form: {
+        success: 'Success',
         save: 'Save',
         cancel: 'Cancel',
         saving: 'Saving...',
         back: 'Back',
+        continue: 'Continue',
+        close: 'Close',
+        confirm: 'Confirm',
       },
       errorState: {
         title: 'Data loading error',
@@ -1304,6 +1597,7 @@ export const dicts = {
         retryText: 'Try again',
       },
       today: 'for today',
+      all: 'All',
     },
   },
 } as const;
