@@ -1,12 +1,13 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Literal, List, Optional
+from pydantic.alias_generators import to_camel
 
 AssetCategory = Literal["shares", "etf", "bonds", "currency"]
 ChartPeriod = Literal["1Д", "1Н", "1М", "1Г"]
 CalendarEventType = Literal["dividend", "coupon", "report", "meeting", "ipo"]
 NotificationCategory = Literal["all", "finance", "portfolio", "market", "system"]
 NotificationStatus = Literal["all", "unread", "read"]
-OperationType = Literal["buy", "sell", "topUp", "withdrawal", "dividend"]
+OperationType = Literal["buy", "sell", "topUp", "withdrawal", "dividend", "transfer"]
 
 class FinancialAccount(BaseModel):
     id: str
@@ -224,3 +225,54 @@ class UpdateNotificationSettingsArgs(BaseModel):
     emailEnabled: Optional[bool] = None
     dividendAlerts: Optional[bool] = None
     priceAlerts: Optional[bool] = None
+
+class TransferFundsArgs(BaseModel):
+    fromAccountId: str = Field(..., alias="fromAccountId")
+    toAccountId: str = Field(..., alias="toAccountId")
+    amount: float = Field(..., gt=0)
+
+    class Config:
+        populate_by_name = True
+
+
+class TopUpRequest(BaseModel):
+    method: Literal["card", "sbp", "accountNumber"]
+    accountId: str
+    amount: float = Field(..., gt=0)
+    cardNumber: Optional[str] = None
+    expiry: Optional[str] = None
+    cvc: Optional[str] = None
+    saveCard: Optional[bool] = False
+    phone: Optional[str] = None
+    bank: Optional[str] = None
+
+class BaseDTO(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+    )
+
+
+class WithdrawRequestDTO(BaseDTO):
+    method: Literal["card", "sbp", "accountNumber"]
+    amount: float = Field(..., gt=0)
+
+    card_number: Optional[str] = None
+    expiry: Optional[str] = None
+    cvc: Optional[str] = None
+    save_card: Optional[bool] = False
+
+    phone: Optional[str] = None
+    bank: Optional[str] = None
+
+    challenge_id: Optional[str] = None
+    auth_method: Optional[Literal["pin", "2fa"]] = None
+    code: Optional[str] = None
+
+
+class WithdrawResponseDTO(BaseDTO):
+    status: Literal["SUCCESS", "REQUIRES_VERIFICATION", "INVALID_CODE", "REJECTED"]
+    message: Optional[str] = None
+    challenge_id: Optional[str] = None
+    attempts_left: Optional[int] = None
+    operation: Optional[dict] = None
