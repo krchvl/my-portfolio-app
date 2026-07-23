@@ -8,6 +8,7 @@ const OPERATION_TYPES: [OperationType, ...OperationType[]] = [
   'topUp',
   'withdrawal',
   'dividend',
+  'transfer',
 ];
 const INSTRUMENT_CATEGORIES: [AssetCategory, ...AssetCategory[]] = [
   'shares',
@@ -20,7 +21,7 @@ export const defaultFilters: OperationFiltersFormValues = {
   periodType: undefined,
   dateFrom: '',
   dateTo: '',
-  types: ['buy', 'sell', 'dividend', 'topUp', 'withdrawal'],
+  types: ['buy', 'sell', 'dividend', 'topUp', 'withdrawal', 'transfer'],
   instruments: ['shares', 'bonds', 'etf', 'currency'],
   amountFrom: '',
   amountTo: '',

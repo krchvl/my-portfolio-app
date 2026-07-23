@@ -57,6 +57,7 @@ export function OperationFiltersSidebar({
     { id: 'dividend', label: t.operations.filters.type.dividends },
     { id: 'topUp', label: t.operations.filters.type.deposit },
     { id: 'withdrawal', label: t.operations.filters.type.withdraw },
+    { id: 'transfer', label: t.operations.filters.type.transfer },
   ] as const;
 
   const INSTRUMENT_OPTIONS = [
