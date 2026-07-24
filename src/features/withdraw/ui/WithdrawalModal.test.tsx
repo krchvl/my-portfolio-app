@@ -70,7 +70,6 @@ vi.mock('@/entities/notification', () => ({
   useNotify: vi.fn(),
 }));
 
-// Важно: оборачиваем useLang в vi.fn(), чтобы vi.mocked() мог вызывать mockReturnValue
 vi.mock('@/shared/lib/localization', () => ({
   useLang: vi.fn(),
 }));

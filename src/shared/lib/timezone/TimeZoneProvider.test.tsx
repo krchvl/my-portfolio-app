@@ -161,7 +161,7 @@ describe('TimeZoneProvider', () => {
         wrapper: createWrapper('America/New_York'),
       });
 
-      const dateIso = '2026-05-15T02:00:00Z'; // 14 мая 22:00 в New York
+      const dateIso = '2026-05-15T02:00:00Z';
       expect(result.current.formatDateRelative(dateIso)).toBe('Вчера, 22:00');
     });
   });

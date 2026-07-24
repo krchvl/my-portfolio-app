@@ -39,5 +39,8 @@ jobs:
       - name: Verify TypeScript types
         run: npm run typecheck
 
+      - name: Run unit tests with coverage check
+        run: npm run test:coverage
+
       - name: Build application
         run: npm run build

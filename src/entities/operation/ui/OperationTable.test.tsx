@@ -113,7 +113,7 @@ const mockOperations: Operation[] = [
   },
   {
     id: 'op-4',
-    accountId: 'acc-3', // Несуществующий аккаунт для проверки fallback «—»
+    accountId: 'acc-3',
     type: 'withdrawal',
     title: 'Withdraw',
     totalAmount: 200,
@@ -231,7 +231,7 @@ describe('OperationTable', () => {
 
     expect(screen.getByText('op-1')).toBeInTheDocument();
     expect(screen.getByText('op-2')).toBeInTheDocument();
-    expect(screen.getAllByText('—').length).toBeGreaterThan(0); // Проверка наличия дефисов-fallback
+    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
 
     expect(screen.getAllByText('Investment Account').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Regular Account').length).toBeGreaterThan(0);

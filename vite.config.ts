@@ -44,6 +44,9 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       exclude: ['**/index.ts', '**/*.types.ts', '**/types.ts'],
+      thresholds: {
+        lines: 97,
+      },
     },
   },
 });
