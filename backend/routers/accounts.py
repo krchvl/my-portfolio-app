@@ -103,19 +103,17 @@ async def top_up_account(dto: TopUpRequest):
     if not regular_account:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Обычный счёт (regular) для пополнения не найден.",
+            detail="Обычный счёт для пополнения не найден.",
         )
 
     await asyncio.sleep(2)
 
     regular_account.balance += dto.amount
 
-    timestamp_ms = int(time.time() * 1000)
-    tx_id = f"tx_{timestamp_ms}"
-    now_iso = (
-        datetime.now(timezone.utc)
-        .strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
-    )
+    now = datetime.now(timezone.utc)
+    now_ts = now.timestamp()
+    tx_id = f"tx_t_{int(now_ts * 1000)}"
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
     operation = Operation(
         id=tx_id,

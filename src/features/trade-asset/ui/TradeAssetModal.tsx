@@ -114,6 +114,12 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
           ? tm.notifications.successBuyTitle.replace('{name}', asset.name)
           : tm.notifications.successSellTitle.replace('{name}', asset.name);
 
+      await tradeAsset({
+        assetId: asset.id,
+        quantity,
+        type: tradeType,
+      }).unwrap();
+
       notify({
         title: successTitle,
         description: tm.notifications.successDescription.concat(
@@ -123,12 +129,6 @@ const TradeAssetForm = ({ asset, onClose, initialType }: TradeAssetFormProps) =>
         category: 'portfolio',
         assetId: asset.id,
       });
-
-      await tradeAsset({
-        assetId: asset.id,
-        quantity,
-        type: tradeType,
-      }).unwrap();
       onClose();
     } catch (err: unknown) {
       notifyError(tm.notifications.errorTitle, tm.notifications.errorDescription);

@@ -18,7 +18,6 @@ export const useNotify = () => {
     const notificationId = `nt-${Date.now()}`;
 
     await triggerAddNotification({
-      id: notificationId,
       title,
       description,
       category,

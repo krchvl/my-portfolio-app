@@ -237,7 +237,6 @@ class TransferFundsArgs(BaseModel):
 
 class TopUpRequest(BaseModel):
     method: Literal["card", "sbp", "accountNumber"]
-    accountId: str
     amount: float = Field(..., gt=0)
     cardNumber: Optional[str] = None
     expiry: Optional[str] = None
