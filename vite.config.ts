@@ -42,7 +42,7 @@ export default defineConfig({
     setupFiles: ['./setupTests.ts'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'json', 'html'],
+      reporter: ['text'],
       exclude: ['**/index.ts', '**/*.types.ts', '**/types.ts'],
       thresholds: {
         lines: 97,
