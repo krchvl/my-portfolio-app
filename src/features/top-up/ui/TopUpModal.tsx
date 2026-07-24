@@ -6,7 +6,7 @@ import { Dialog, DialogContent, BaseModal } from '@/shared/ui/overlays';
 import { Button, Checkbox, Input } from '@/shared/ui/controls';
 import { Card, Tabs, TabsList, TabsTrigger, TabsContent } from '@/shared/ui/layout';
 import { ShieldCheck, CreditCard, HelpCircle } from 'lucide-react';
-import { useGetAccountsQuery, useTopUpAccountMutation } from '@/entities/account';
+import { useTopUpAccountMutation } from '@/entities/account';
 import { isCustomError } from '@/shared/lib/api';
 import { useNotify } from '@/entities/notification';
 import { useLang } from '@/shared/lib/localization';
@@ -39,13 +39,10 @@ const TopUpForm = ({ onClose }: TopUpFormProps) => {
 
   const modalT = t.portfolio.topUpModal;
 
-  const { data: accounts, isLoading: isAccountsLoading } = useGetAccountsQuery();
   const [topUpAccount, { isLoading: isSubmitting }] = useTopUpAccountMutation();
 
   const [activeTab, setActiveTab] = useState<'card' | 'sbp' | 'accountNumber'>('card');
   const [serverError, setServerError] = useState<string | null>(null);
-
-  const defaultAccountId = accounts?.[0]?.id ?? '';
 
   const schema = useMemo(() => topUpSchema(t), [t]);
 
@@ -59,7 +56,6 @@ const TopUpForm = ({ onClose }: TopUpFormProps) => {
     resolver: zodResolver(schema),
     defaultValues: {
       method: 'card',
-      accountId: defaultAccountId,
       amount: 10000,
       cardNumber: '',
       expiry: '',
@@ -127,7 +123,6 @@ const TopUpForm = ({ onClose }: TopUpFormProps) => {
         variant="primary"
         size="lg"
         isLoading={isSubmitting}
-        disabled={isAccountsLoading}
         className="w-1/2 font-semibold"
       >
         {modalT.buttons.submit}

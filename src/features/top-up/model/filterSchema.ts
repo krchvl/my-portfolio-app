@@ -7,7 +7,6 @@ export const topUpSchema = (t: Dictionary) => {
   return z.discriminatedUnion('method', [
     z.object({
       method: z.literal('card'),
-      accountId: z.string().min(1, err?.accountRequired || 'Выберите счет'),
       amount: z.number().gt(0, err?.minAmount || 'Сумма должна быть больше 0'),
       cardNumber: z.string().min(16, err?.cardNumberInvalid || 'Введите полный номер карты'),
       expiry: z
@@ -18,12 +17,10 @@ export const topUpSchema = (t: Dictionary) => {
     }),
     z.object({
       method: z.literal('sbp'),
-      accountId: z.string().min(1, err?.accountRequired || 'Выберите счет'),
       amount: z.number().gt(0, err?.minAmount || 'Сумма должна быть больше 0'),
     }),
     z.object({
       method: z.literal('accountNumber'),
-      accountId: z.string().min(1, err?.accountRequired || 'Выберите счет'),
       amount: z.number().gt(0, err?.minAmount || 'Сумма должна быть больше 0'),
     }),
   ]);

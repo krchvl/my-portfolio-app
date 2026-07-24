@@ -5,7 +5,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export type AppTheme = 'light' | 'dark' | 'system';
 
-interface AppSettingsState {
+export interface AppSettingsState {
   theme: AppTheme;
   language: Language;
   primaryCurrency: PrimaryCurrency;
