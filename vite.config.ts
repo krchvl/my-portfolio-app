@@ -22,7 +22,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     visualizer({
-      open: true,
+      open: false,
       filename: 'bundle-stats.html',
       gzipSize: true,
     }),
@@ -37,13 +37,19 @@ export default defineConfig({
       '/api': 'http://localhost:8000',
     },
   },
+  preview: {
+    proxy: {
+      '/api': 'http://localhost:8000',
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./setupTests.ts'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text'],
-      exclude: ['**/index.ts', '**/*.types.ts', '**/types.ts'],
+      exclude: ['**/index.ts', '**/*.types.ts', '**/types.ts', '**/*.e2e.**', '**/node_modules/**'],
       thresholds: {
         lines: 97,
       },
