@@ -43,7 +43,12 @@ export function AccountCardsItem({
   };
 
   return (
-    <Card variant="raised" size="md" className="relative flex w-full items-start justify-between">
+    <Card
+      data-testid={`account-card-${account.id}`}
+      variant="raised"
+      size="md"
+      className="relative flex w-full items-start justify-between"
+    >
       <div className="flex h-full w-full flex-col gap-2">
         <span className="text-muted tracking-wide uppercase">
           {customTitle || getAccountCardTitle(type)}
