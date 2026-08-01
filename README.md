@@ -14,7 +14,21 @@
 
 ---
 
-## О проекте
+# Скриншоты
+
+<img width="1470" height="843" alt="image" src="https://github.com/user-attachments/assets/cd0c0c16-6d32-41d5-a197-1dc939cee73a" />
+<img width="585" height="842" alt="image" src="https://github.com/user-attachments/assets/e9e1b777-7812-4aca-8e2d-f2b777d5eddc" />
+<img width="1470" height="841" alt="image" src="https://github.com/user-attachments/assets/4db1645e-d1c7-46ba-a8ba-ac80d8fe53d0" />
+<img width="586" height="838" alt="image" src="https://github.com/user-attachments/assets/26bb8868-af35-41ba-9108-467b7f046b0f" />
+
+<img width="1470" height="841" alt="image" src="https://github.com/user-attachments/assets/20eacdb0-8370-4c5e-a623-767e9a3e7cb4" />
+<img width="585" height="837" alt="image" src="https://github.com/user-attachments/assets/0d277500-953c-4d21-aa55-135c2cacfa62" />
+<img width="1470" height="841" alt="image" src="https://github.com/user-attachments/assets/f850c45f-2fa6-4ef0-b088-9c1360dd7ee0" />
+<img width="584" height="834" alt="image" src="https://github.com/user-attachments/assets/c49604a7-2fbe-4c76-bf6c-f33076269eee" />
+
+---
+
+# О проекте
 
 **Мой Портфель** — fullstack-приложение для мониторинга и управления инвестиционным портфелем. Проект сочетает в себе модульный Frontend (React/FSD) и производительный, асинхронный Backend (Python/FastAPI), разворачиваемые в единой Docker-экосистеме.
 
